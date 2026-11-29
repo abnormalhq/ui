@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TriangleAlertIcon } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,21 +13,36 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The action and what it acts on, as a question: "Delete mailbox ada@example.com?", not just "Delete". */
   title: React.ReactNode;
+  /** What happens next, and whether it can be undone. */
   description: React.ReactNode;
-  /** Text of the confirm button; pass the translated word. */
+  /** Text of the confirm button: the same verb as the title, never "OK"; pass the translated word. */
   confirmLabel: React.ReactNode;
   /** Text of the cancel button; pass the translated word. */
   cancelLabel: React.ReactNode;
   onConfirm: () => void;
-  /** For what cannot be undone, such as delete and disable: the confirm button is red. */
+  /**
+   * For what cannot be undone, such as delete, revoke and disable: a warning mark beside the title and a solid red
+   * confirm button, so it reads apart from an everyday confirmation at a glance.
+   */
   destructive?: boolean;
   /** The confirm button cannot be clicked yet, such as while an extra option in the dialog is not chosen. */
   confirmDisabled?: boolean;
+  /**
+   * For the few actions that are the hardest to take back (a workspace, a domain, mail deleted for good): the confirm
+   * button waits until this exact text, usually the name of what goes, is typed. The field takes the focus.
+   */
+  confirmText?: string;
+  /** The label of that field, naming the text to type; pass the translated words. Required with `confirmText`. */
+  confirmTextLabel?: React.ReactNode;
   /** A controlled dialog has no trigger, and Radix would drop focus back to body: focus returns to this element instead. */
   returnFocusTo?: React.RefObject<HTMLElement | null>;
   /**
@@ -41,7 +57,8 @@ interface ConfirmDialogProps {
 
 /**
  * A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can
- * open it; after it closes, focus returns to the button that opened it.
+ * open it; after it closes, focus returns to the button that opened it. Cancel has the focus when it opens, so a
+ * stray Enter never confirms; with `confirmText`, the field to type it in has it instead.
  */
 function ConfirmDialog({
   open,
@@ -53,12 +70,31 @@ function ConfirmDialog({
   onConfirm,
   destructive = false,
   confirmDisabled = false,
+  confirmText,
+  confirmTextLabel,
   returnFocusTo,
   pending,
   className,
   children,
 }: ConfirmDialogProps) {
   const busy = pending === true;
+  const typedId = React.useId();
+  const typedRef = React.useRef<HTMLInputElement>(null);
+  const [typed, setTyped] = React.useState("");
+  // Each opening starts with an empty field: a name typed for one row must not confirm the next.
+  const [openedFor, setOpenedFor] = React.useState(open);
+  if (open !== openedFor) {
+    setOpenedFor(open);
+    if (open) setTyped("");
+  }
+  const typedMatches = confirmText === undefined || typed.trim() === confirmText;
+  const blocked = confirmDisabled || !typedMatches;
+
+  function confirm() {
+    if (blocked || busy) return;
+    onConfirm();
+  }
+
   return (
     <AlertDialog
       open={open}
@@ -69,27 +105,72 @@ function ConfirmDialog({
     >
       <AlertDialogContent
         className={className}
+        onOpenAutoFocus={(event) => {
+          if (confirmText === undefined) return;
+          event.preventDefault();
+          typedRef.current?.focus();
+        }}
         onCloseAutoFocus={(event) => {
           if (!returnFocusTo?.current) return;
           event.preventDefault();
           returnFocusTo.current.focus();
         }}
       >
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
+        <div className="flex gap-3">
+          {destructive && (
+            <span
+              aria-hidden
+              data-slot="confirm-dialog-mark"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+            >
+              <TriangleAlertIcon className="size-4" />
+            </span>
+          )}
+          <AlertDialogHeader className={cn("min-w-0 flex-1", destructive && "pt-0.5")}>
+            <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
+            <AlertDialogDescription>{description}</AlertDialogDescription>
+          </AlertDialogHeader>
+        </div>
         {children}
+        {confirmText !== undefined && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={typedId} className="font-normal text-muted-foreground">
+              {confirmTextLabel}
+            </Label>
+            <Input
+              ref={typedRef}
+              id={typedId}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                confirm();
+              }}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="font-mono"
+              disabled={busy}
+            />
+          </div>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
             loading={busy}
-            disabled={confirmDisabled}
+            disabled={blocked}
+            // The red of a row's delete button is a soft tint; the last step before it happens is the solid color.
+            className={cn(
+              destructive &&
+                "bg-destructive text-background hover:bg-destructive/88 active:bg-destructive/78 aria-expanded:bg-destructive/88",
+            )}
             onClick={(event) => {
               // Closing is the caller's: block the automatic close, and the caller closes it when done.
               if (pending !== undefined) event.preventDefault();
-              onConfirm();
+              confirm();
             }}
           >
             {confirmLabel}

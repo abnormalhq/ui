@@ -123,7 +123,7 @@
     "A key hint at the end of an option, hidden from assistive technology: it is a reminder, not part of the name.": "选项末尾的按键提示，对辅助技术隐藏：它只是提醒，不属于选项名称。"
   },
   "confirm-dialog": {
-    "A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can open it; after it closes, focus returns to the button that opened it.": "执行操作前的再次确认：标题、说明、取消与确认。采用受控状态，可由行菜单或表单打开；关闭后焦点返回触发按钮。",
+    "A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can open it; after it closes, focus returns to the button that opened it. Cancel has the focus when it opens, so a stray Enter never confirms; with `confirmText`, the field to type it in has it instead.": "执行操作前的再次确认：标题、说明、取消与确认。采用受控状态，可由行菜单或表单打开；关闭后焦点返回触发按钮。打开时焦点在「取消」上，误按回车不会确认；带 `confirmText` 时，焦点在输入确认文字的输入框里。",
     "A button that asks first: it owns the dialog's open state, and focus comes back to it when the dialog closes.": "先询问再执行的按钮，自行管理确认对话框开关，关闭后焦点返回按钮。"
   },
   "context-menu": {

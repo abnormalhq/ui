@@ -662,6 +662,51 @@ test("a ConfirmButton asks first, and runs the action only on confirm", async ()
   assert.equal(asking(), false);
 });
 
+test("a destructive ConfirmDialog marks itself and fills its confirm button", async () => {
+  await mount(<ConfirmDialog open onOpenChange={() => {}} onConfirm={() => {}} destructive {...confirmProps} />);
+  assert.ok(document.querySelector('[data-slot="confirm-dialog-mark"]'));
+  assert.match(button("Delete").className, /(^| )bg-destructive( |$)/);
+});
+
+test("a ConfirmDialog with confirmText waits for that exact text, and starts empty on every opening", async () => {
+  const onConfirm = mock.fn();
+  const dialog = (open: boolean) => (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={() => {}}
+      onConfirm={onConfirm}
+      destructive
+      confirmText="acme"
+      confirmTextLabel="Type acme to confirm"
+      {...confirmProps}
+    />
+  );
+  const { rerender } = await mount(dialog(true));
+  const field = () => document.querySelector<HTMLInputElement>('[data-slot="input"]')!;
+  const type = async (value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), value);
+      field().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  assert.equal(document.activeElement, field());
+  assert.equal(button("Delete").disabled, true);
+
+  await type("acm");
+  assert.equal(button("Delete").disabled, true);
+  await click(button("Delete"));
+  assert.equal(onConfirm.mock.callCount(), 0);
+
+  await type("acme");
+  assert.equal(button("Delete").disabled, false);
+  await click(button("Delete"));
+  assert.equal(onConfirm.mock.callCount(), 1);
+
+  await rerender(dialog(false));
+  await rerender(dialog(true));
+  assert.equal(field().value, "");
+  assert.equal(button("Delete").disabled, true);
+});
+
 test("useOpenCount counts opens, not closes or re-renders", async () => {
   const counts: number[] = [];
   function Probe({ open }: { open: boolean }) {

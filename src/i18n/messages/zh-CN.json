@@ -161,12 +161,18 @@
       "nobody": "无人"
     },
     "confirm-dialog": {
-      "title": "确定要删除此邮箱吗？",
+      "title": "要删除邮箱 ada@example.com 吗？",
       "description": "邮箱中的邮件将被永久删除，且无法恢复。",
-      "confirm": "删除",
+      "confirm": "删除邮箱",
       "cancel": "取消",
       "trigger": "删除邮箱",
-      "deleted": "已删除"
+      "deleted": "已删除",
+      "domainTrigger": "移除域名",
+      "domainTitle": "要移除域名 example.com 吗？",
+      "domainDescription": "它的邮箱、别名和邮件列表会一并移除，发往它的邮件从现在起会被退回。",
+      "domainConfirm": "移除域名",
+      "domainType": "输入 example.com 以确认",
+      "removed": "已移除"
     },
     "sonner": {
       "draftSaved": "草稿已保存",
