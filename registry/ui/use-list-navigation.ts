@@ -113,7 +113,8 @@ function useListNavigation({
 
   // Each callback decides whether the key was the list's (and only then prevents it), since a key the list does nothing
   // with, such as J in an empty list, stays the page's. Keys another handler already took are left to it, and none
-  // stops the key from reaching the page's other listeners.
+  // stops the key from reaching the page's other listeners. A page's own "/" or Escape beside these is expected, not a
+  // conflict to warn about.
   useHotkeys(
     [
       ...map.search.map((hotkey) => ({ hotkey, callback: (event: KeyboardEvent) => unlessOwned(event, search) })),
@@ -122,7 +123,14 @@ function useListNavigation({
       ...map.open.map((hotkey) => ({ hotkey, callback: (event: KeyboardEvent) => unlessOwned(event, open) })),
       ...map.close.map((hotkey) => ({ hotkey, callback: (event: KeyboardEvent) => unlessOwned(event, close) })),
     ],
-    { enabled, ignoreInputs: true, ignoreDefaultPrevented: true, preventDefault: false, stopPropagation: false },
+    {
+      enabled,
+      ignoreInputs: true,
+      ignoreDefaultPrevented: true,
+      preventDefault: false,
+      stopPropagation: false,
+      conflictBehavior: "allow",
+    },
   );
 }
 
