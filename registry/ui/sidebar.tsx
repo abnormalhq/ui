@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDownIcon, ChevronUpIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { Slot } from "radix-ui";
+import { useHotkeys, type LetterKey } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,13 +24,8 @@ type SidebarStateProps = {
    */
   cookieName?: string;
   /** A letter that toggles the sidebar with ⌘ (or Ctrl), such as "b". Not while typing in a field. */
-  shortcut?: string;
+  shortcut?: LetterKey | Lowercase<LetterKey>;
 };
-
-/** A key that belongs to what the person is typing in: a field, a select or an editor. */
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || target.closest("input, textarea, select, [contenteditable='true']") !== null);
 
 /**
  * Holds the collapsed state for a sidebar and everything that reads it. Sidebar brings its own; wrap a layout in this
@@ -67,17 +63,18 @@ function SidebarProvider({
   }, []);
   const toggle = React.useCallback(() => setCollapsed(!latest.current.collapsed), [setCollapsed]);
 
-  React.useEffect(() => {
-    if (!shortcut) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
-      if (event.key.toLowerCase() !== shortcut.toLowerCase() || isTyping(event.target)) return;
-      event.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shortcut, toggle]);
+  // ⌘ and Ctrl both toggle on every platform, as aria-keyshortcuts on SidebarToggle announces. A letter in a field is
+  // left to the field (bold in an editor), and a key another handler already took is left to it.
+  const key = shortcut?.toUpperCase() as LetterKey | undefined;
+  const options = { ignoreInputs: true, ignoreDefaultPrevented: true, stopPropagation: false } as const;
+  useHotkeys(
+    key
+      ? [
+          { hotkey: `Meta+${key}`, callback: toggle, options },
+          { hotkey: `Control+${key}`, callback: toggle, options },
+        ]
+      : [],
+  );
 
   const state = React.useMemo(
     () => ({ collapsed, setCollapsed, toggle, shortcut }),
