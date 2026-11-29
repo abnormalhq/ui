@@ -709,6 +709,31 @@ test("a ConfirmDialog with confirmText waits for that exact text, and starts emp
   assert.equal(button("Delete").disabled, true);
 });
 
+test("Enter in a matching confirmText field confirms once and closes a ConfirmButton's dialog, like a click", async () => {
+  const onConfirm = mock.fn();
+  await mount(
+    <ConfirmButton onConfirm={onConfirm} confirmText="acme" confirmTextLabel="Type acme to confirm" {...confirmProps}>
+      Remove
+    </ConfirmButton>,
+  );
+  await click(button("Remove"));
+  const field = document.querySelector<HTMLInputElement>('[data-slot="input"]')!;
+  const press = async () =>
+    act(async () => {
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+  await press();
+  assert.equal(onConfirm.mock.callCount(), 0);
+
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "acme");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await press();
+  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(document.querySelector('[data-slot="input"]'), null);
+});
+
 test("useOpenCount counts opens, not closes or re-renders", async () => {
   const counts: number[] = [];
   function Probe({ open }: { open: boolean }) {

@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-interface ConfirmDialogProps {
+interface BaseProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The action and what it acts on, as a question: "Delete mailbox ada@example.com?", not just "Delete". */
@@ -36,13 +36,6 @@ interface ConfirmDialogProps {
   destructive?: boolean;
   /** The confirm button cannot be clicked yet, such as while an extra option in the dialog is not chosen. */
   confirmDisabled?: boolean;
-  /**
-   * For the few actions that are the hardest to take back (a workspace, a domain, mail deleted for good): the confirm
-   * button waits until this exact text, usually the name of what goes, is typed. The field takes the focus.
-   */
-  confirmText?: string;
-  /** The label of that field, naming the text to type; pass the translated words. Required with `confirmText`. */
-  confirmTextLabel?: React.ReactNode;
   /** A controlled dialog has no trigger, and Radix would drop focus back to body: focus returns to this element instead. */
   returnFocusTo?: React.RefObject<HTMLElement | null>;
   /**
@@ -54,6 +47,24 @@ interface ConfirmDialogProps {
   /** Extra content between the description and the buttons, such as choosing a new role before demoting. */
   children?: React.ReactNode;
 }
+
+/**
+ * For the few actions that are the hardest to take back (a workspace, a domain, mail deleted for good): the confirm
+ * button waits until `confirmText`, usually the name of what goes, is typed. The field takes the focus, and it always
+ * has a label naming the text to type, so the two come together or not at all.
+ */
+type TypedConfirmation =
+  | { confirmText?: undefined; confirmTextLabel?: undefined }
+  | {
+      confirmText: string;
+      /** The label of that field, naming the text to type; pass the translated words. */
+      confirmTextLabel: React.ReactNode;
+    };
+
+type ConfirmDialogProps = BaseProps & TypedConfirmation;
+
+/** Omit over each member of a union, so the typed confirmation's two props stay tied together. */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /**
  * A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can
@@ -80,6 +91,7 @@ function ConfirmDialog({
   const busy = pending === true;
   const typedId = React.useId();
   const typedRef = React.useRef<HTMLInputElement>(null);
+  const actionRef = React.useRef<HTMLButtonElement>(null);
   const [typed, setTyped] = React.useState("");
   // Each opening starts with an empty field: a name typed for one row must not confirm the next.
   const [openedFor, setOpenedFor] = React.useState(open);
@@ -144,7 +156,8 @@ function ConfirmDialog({
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
                 event.preventDefault();
-                confirm();
+                // Through the button, so Enter closes the dialog (or leaves it to the caller) exactly as a click does.
+                actionRef.current?.click();
               }}
               autoComplete="off"
               autoCapitalize="off"
@@ -158,6 +171,7 @@ function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
+            ref={actionRef}
             variant={destructive ? "destructive" : "default"}
             loading={busy}
             disabled={blocked}
@@ -188,7 +202,7 @@ function ConfirmButton({
   size = "sm",
   buttonLabel,
   ...confirm
-}: Omit<ConfirmDialogProps, "open" | "onOpenChange" | "returnFocusTo" | "children" | "pending"> & {
+}: DistributiveOmit<ConfirmDialogProps, "open" | "onOpenChange" | "returnFocusTo" | "children" | "pending"> & {
   children: React.ReactNode;
   disabled?: boolean;
   variant?: React.ComponentProps<typeof Button>["variant"];

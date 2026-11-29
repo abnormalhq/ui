@@ -6,6 +6,7 @@ import { AvatarImage } from "@/components/ui/avatar";
 import { Breadcrumb, BreadcrumbEllipsis } from "@/components/ui/breadcrumb";
 import { Calendar } from "@/components/ui/calendar";
 import { Combobox } from "@/components/ui/combobox";
+import { ConfirmButton } from "@/components/ui/confirm-dialog";
 import { CommandInput } from "@/components/ui/command";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -144,4 +145,18 @@ export const sliders = [
   <Slider key="pair" value={pair} />,
   <Slider key="pair-named" value={pair} thumbLabels={["From", "To"]} />,
   <Slider key="three" defaultValue={[10, 20, 30]} thumbLabels={["Low", "Middle", "High"]} />,
+];
+
+const confirmCopy = { title: "Delete?", description: "Gone for good.", confirmLabel: "Delete", cancelLabel: "Cancel" };
+export const typedConfirmations = [
+  <ConfirmButton key="plain" onConfirm={() => {}} {...confirmCopy}>
+    Delete
+  </ConfirmButton>,
+  // @ts-expect-error The field to type the name in needs a label naming the text.
+  <ConfirmButton key="unlabelled" onConfirm={() => {}} confirmText="acme" {...confirmCopy}>
+    Delete
+  </ConfirmButton>,
+  <ConfirmButton key="labelled" onConfirm={() => {}} confirmText="acme" confirmTextLabel="Type acme" {...confirmCopy}>
+    Delete
+  </ConfirmButton>,
 ];
