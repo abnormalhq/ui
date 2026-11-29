@@ -116,21 +116,20 @@ function ConfirmDialog({
           returnFocusTo.current.focus();
         }}
       >
-        <div className="flex gap-3">
+        <AlertDialogHeader>
+          {/* Above the title rather than beside it, so the title, the description and any field below share one edge. */}
           {destructive && (
             <span
               aria-hidden
               data-slot="confirm-dialog-mark"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+              className="mb-1 flex size-8 items-center justify-center rounded-full bg-destructive/10 text-destructive"
             >
               <TriangleAlertIcon className="size-4" />
             </span>
           )}
-          <AlertDialogHeader className={cn("min-w-0 flex-1", destructive && "pt-0.5")}>
-            <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          </AlertDialogHeader>
-        </div>
+          <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
         {children}
         {confirmText !== undefined && (
           <div className="flex flex-col gap-1.5">

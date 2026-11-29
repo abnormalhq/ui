@@ -665,7 +665,9 @@ test("a ConfirmButton asks first, and runs the action only on confirm", async ()
 test("a destructive ConfirmDialog marks itself and fills its confirm button", async () => {
   await mount(<ConfirmDialog open onOpenChange={() => {}} onConfirm={() => {}} destructive {...confirmProps} />);
   assert.ok(document.querySelector('[data-slot="confirm-dialog-mark"]'));
+  // Merged with the variant's tint rather than appended to it, so the solid color is the only background left.
   assert.match(button("Delete").className, /(^| )bg-destructive( |$)/);
+  assert.doesNotMatch(button("Delete").className, /bg-destructive\/15/);
 });
 
 test("a ConfirmDialog with confirmText waits for that exact text, and starts empty on every opening", async () => {
