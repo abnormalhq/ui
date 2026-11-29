@@ -355,7 +355,14 @@
       "type": "registry:ui",
       "title": "Confirm Dialog",
       "description": "A second look before an action, controlled or behind a button, with focus returning to what opened it.",
-      "registryDependencies": ["@abnormal/alert-dialog", "@abnormal/button", "@abnormal/utils"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@abnormal/alert-dialog",
+        "@abnormal/button",
+        "@abnormal/input",
+        "@abnormal/label",
+        "@abnormal/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/confirm-dialog.tsx",

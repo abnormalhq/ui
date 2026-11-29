@@ -43,7 +43,7 @@
   },
   "alert-dialog": {
     "Confirmation dialog: the same surface tile as Dialog, with title and description left-aligned and buttons on the right.": "确认对话框：与 Dialog 使用相同的表面样式，标题和说明左对齐，按钮右对齐。",
-    "The confirm button. `loading` shows the work it started, for a dialog that closes only when that work is done. Under asChild the child's own props win over the Button's, so the disabled state is set here, on the primitive.": "确认按钮。`loading` 展示已开始的操作，适用于操作完成后才关闭的对话框。asChild 下子元素属性优先于 Button，因此在此直接向基础元素设置禁用状态。"
+    "The confirm button. `loading` shows the work it started, for a dialog that closes only when that work is done. Under asChild the child's own props win over the Button's, so the disabled state is set here, on the primitive. The className goes to the Button, where it is merged with the variant's classes, so it can change their colors: on the primitive it would only be appended, and which of two background colors wins would be left to the stylesheet.": "确认按钮。`loading` 展示已开始的操作，适用于操作完成后才关闭的对话框。asChild 下子元素属性优先于 Button，因此在此直接向基础元素设置禁用状态。className 交给 Button，与变体的类合并，因此可以改变它们的颜色；放在原语上只会被追加在后面，两个背景色谁生效就要看样式表的顺序。"
   },
   "avatar": {
     "A person or a workspace as a circle: its picture, and its initials until the picture has loaded or when it cannot. The size is fixed before anything loads, so nothing shifts. `square` is for a workspace or a brand, which are tiles rather than faces. It fetches nothing of its own. The picture is a plain <img> with the `src` the page gives, so it is in the server-rendered markup, loads once, and shows without JavaScript; there is no lookup of a picture from an address or a name. The initials are the caller's too: how to shorten a name depends on the language.": "用圆形展示个人或工作区：图片加载前或加载失败时显示姓名缩写。尺寸预先固定，避免布局偏移。`square` 用于工作区或品牌方块。组件不主动查询图片，而使用页面传入 src 的普通 <img>，因此图片存在于服务器 HTML、只加载一次且无需 JavaScript 即可展示。缩写也由调用者提供，因为姓名缩写规则取决于语言。",
@@ -123,7 +123,9 @@
     "A key hint at the end of an option, hidden from assistive technology: it is a reminder, not part of the name.": "选项末尾的按键提示，对辅助技术隐藏：它只是提醒，不属于选项名称。"
   },
   "confirm-dialog": {
-    "A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can open it; after it closes, focus returns to the button that opened it.": "执行操作前的再次确认：标题、说明、取消与确认。采用受控状态，可由行菜单或表单打开；关闭后焦点返回触发按钮。",
+    "A second look before an action: title, description, cancel and confirm. Controlled, so a row menu or a form can open it; after it closes, focus returns to the button that opened it. Cancel has the focus when it opens, so a stray Enter never confirms; with `confirmText`, the field to type it in has it instead.": "执行操作前的再次确认：标题、说明、取消与确认。采用受控状态，可由行菜单或表单打开；关闭后焦点返回触发按钮。打开时焦点在「取消」上，误按回车不会确认；带 `confirmText` 时，焦点在输入确认文字的输入框里。",
+    "For the few actions that are the hardest to take back (a workspace, a domain, mail deleted for good): the confirm button waits until `confirmText`, usually the name of what goes, is typed. The field takes the focus, and it always has a label naming the text to type, so the two come together or not at all.": "留给少数最难挽回的操作（删除工作区、域名、彻底删除邮件）：输入 `confirmText`（通常是要删除对象的名称）之后确认按钮才可用。输入框打开时获得焦点，并且总有一个写明要输入什么的标签，所以两者要么一起给，要么都不给。",
+    "Omit over each member of a union, so the typed confirmation's two props stay tied together.": "对联合类型的每个成员分别 Omit，让输入确认的两个属性始终绑在一起。",
     "A button that asks first: it owns the dialog's open state, and focus comes back to it when the dialog closes.": "先询问再执行的按钮，自行管理确认对话框开关，关闭后焦点返回按钮。"
   },
   "context-menu": {

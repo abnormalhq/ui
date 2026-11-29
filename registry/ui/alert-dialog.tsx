@@ -94,6 +94,8 @@ function AlertDialogDescription({
 /**
  * The confirm button. `loading` shows the work it started, for a dialog that closes only when that work is done.
  * Under asChild the child's own props win over the Button's, so the disabled state is set here, on the primitive.
+ * The className goes to the Button, where it is merged with the variant's classes, so it can change their colors: on
+ * the primitive it would only be appended, and which of two background colors wins would be left to the stylesheet.
  */
 function AlertDialogAction({
   className,
@@ -105,13 +107,8 @@ function AlertDialogAction({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "loading">) {
   return (
-    <Button variant={variant} size={size} loading={loading} asChild>
-      <AlertDialogPrimitive.Action
-        data-slot="alert-dialog-action"
-        className={cn(className)}
-        disabled={disabled || loading}
-        {...props}
-      />
+    <Button variant={variant} size={size} loading={loading} className={className} asChild>
+      <AlertDialogPrimitive.Action data-slot="alert-dialog-action" disabled={disabled || loading} {...props} />
     </Button>
   );
 }
@@ -124,8 +121,8 @@ function AlertDialogCancel({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Cancel data-slot="alert-dialog-cancel" className={cn(className)} {...props} />
+    <Button variant={variant} size={size} className={className} asChild>
+      <AlertDialogPrimitive.Cancel data-slot="alert-dialog-cancel" {...props} />
     </Button>
   );
 }

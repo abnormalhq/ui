@@ -332,7 +332,7 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     assert.equal(document.body.querySelector('[data-slot="dialog-close"]')?.getAttribute("aria-label"), "关闭");
 
     await clickButton(view.container.querySelector('[data-demo="confirm"]')!, "删除邮箱");
-    assert.ok(document.body.textContent?.includes("确定要删除此邮箱吗？"));
+    assert.ok(document.body.textContent?.includes("要删除邮箱 ada@example.com 吗？"));
 
     await clickButton(view.container.querySelector('[data-demo="alert-dialog"]')!, "删除邮箱");
     assert.ok(document.body.textContent?.includes("邮箱中的邮件将被永久删除，且无法恢复。"));
