@@ -1,20 +1,18 @@
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { detectPlatform, useDefaultHotkeysOptions } from "@tanstack/react-hotkeys";
 
 /*
  * The hook of Kbd. It lives in its own file without "use client", so kbd.tsx stays a file a Server Component can render, and the hook is
  * called from the Client Component that shows the shortcut. ModifierKeyProvider (modifier-key-provider.tsx) tells it the platform from the
- * request, for the server's render.
+ * request, for the server's render, through the platform of TanStack Hotkeys' HotkeysProvider.
  */
 
 type ModifierKey = "meta" | "control";
 
 const subscribe = () => () => {};
 
-// ⌘ on a Mac, an iPhone or an iPad, Ctrl elsewhere: from the browser's user agent, which the request's User-Agent header repeats.
-const modifierOf = (userAgent: string): ModifierKey => (/Mac|iPhone|iPad/.test(userAgent) ? "meta" : "control");
-
-// What the server told from the request (ModifierKeyProvider), for the server's render and hydration; null where no provider is given.
-const ServerModifierKey = createContext<ModifierKey | null>(null);
+// ⌘ on a Mac, an iPhone or an iPad, Ctrl elsewhere: TanStack Hotkeys' platform, which is also what "Mod" means in a hotkey.
+const modifierOf = (userAgent: string): ModifierKey => (detectPlatform(userAgent) === "mac" ? "meta" : "control");
 
 /**
  * Which modifier the platform's shortcuts use: `"meta"` (⌘) on a Mac, an iPhone or an iPad, `"control"` elsewhere. On the server and
@@ -23,13 +21,13 @@ const ServerModifierKey = createContext<ModifierKey | null>(null);
  * (⌘, Ctrl, Strg).
  */
 function useModifierKey(): ModifierKey | null {
-  const fromRequest = useContext(ServerModifierKey);
+  const fromRequest = useDefaultHotkeysOptions().platform;
   return useSyncExternalStore(
     subscribe,
-    () => modifierOf(navigator.userAgent),
-    () => fromRequest,
+    () => (detectPlatform() === "mac" ? "meta" : "control"),
+    () => (fromRequest ? (fromRequest === "mac" ? "meta" : "control") : null),
   );
 }
 
-export { modifierOf, ServerModifierKey, useModifierKey };
+export { modifierOf, useModifierKey };
 export type { ModifierKey };
