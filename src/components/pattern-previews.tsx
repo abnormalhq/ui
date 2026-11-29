@@ -12,29 +12,27 @@ export function DataPreview() {
     <Workspace>
       <WorkspaceNavigation className="md:w-32">
         <div className="flex items-center gap-2 font-semibold">
-          <BrandMark className="size-6" /> Doppel
+          <BrandMark className="size-6" /> {t("console")}
         </div>
-        <p className="rounded-control bg-highlight px-2 py-1.5 font-medium text-highlight-foreground">
-          {t("profiles")}
-        </p>
+        <p className="rounded-control bg-highlight px-2 py-1.5 font-medium text-highlight-foreground">{t("jobs")}</p>
         <p className="mt-auto text-xs text-muted-foreground">{t("sampleWorkspace")}</p>
       </WorkspaceNavigation>
       <WorkspacePane padding="compact" className="gap-4">
         <header>
-          <h3 className="font-heading text-2xl font-semibold">{t("browserProfiles")}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t("browserDescription")}</p>
+          <h3 className="font-heading text-2xl font-semibold">{t("jobs")}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t("jobsDescription")}</p>
         </header>
-        <Table variant="plain" aria-label={t("browserProfilesLabel")}>
+        <Table variant="plain" aria-label={t("jobsLabel")}>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("profile")}</TableHead>
+              <TableHead>{t("job")}</TableHead>
               <TableHead>{t("state")}</TableHead>
               <TableHead>{t("group")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow>
-              <TableCell className="font-medium">{t("research")}</TableCell>
+              <TableCell className="font-medium">{t("mailImport")}</TableCell>
               <TableCell>
                 <StatusLabel tone="success" variant="dot">
                   {t("running")}
@@ -43,7 +41,7 @@ export function DataPreview() {
               <TableCell>{t("work")}</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell className="font-medium">{t("reading")}</TableCell>
+              <TableCell className="font-medium">{t("calendarSync")}</TableCell>
               <TableCell>
                 <StatusLabel tone="pending" variant="dot">
                   {t("starting")}
@@ -52,7 +50,7 @@ export function DataPreview() {
               <TableCell>{t("personal")}</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell className="font-medium">{t("archive")}</TableCell>
+              <TableCell className="font-medium">{t("archiveExport")}</TableCell>
               <TableCell>
                 <StatusLabel tone="muted" variant="dot">
                   {t("stopped")}
@@ -83,7 +81,7 @@ export function StatusPreview() {
         </BannerText>
       </Banner>
       <div className="divide-y divide-border">
-        {(["mail", "doppel", "website"] as const).map((service) => (
+        {(["mail", "console", "website"] as const).map((service) => (
           <div key={service} className="grid gap-2 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{t("services." + service)}</span>

@@ -39,7 +39,7 @@
     "description": "Abnormal 家族共用的设计令牌、基础组件与品牌元素。每个条目都会以源代码形式安装到项目中。",
     "browseGallery": "浏览组件画廊",
     "familyHeading": "纸张、墨色与明确用途。",
-    "familyDescription": "为网站、Mail、Doppel 和 Status 共用的视觉规范：温暖的纸色、墨色结构，以及克制的荧光黄。同属一个家族，各有不同布局。",
+    "familyDescription": "为网站、Mail、管理后台和 Status 共用的视觉规范：温暖的纸色、墨色结构，以及克制的荧光黄。同属一个家族，各有不同布局。",
     "exploreFamily": "探索家族风格与组合示例",
     "getStarted": "开始使用"
   },
@@ -364,7 +364,6 @@
       "console": "管理后台",
       "developers": "开发者",
       "status": "状态页",
-      "doppel": "Doppel",
       "takeone": "开镜",
       "nodus": "Nodus"
     },
@@ -1232,7 +1231,7 @@
         "description": "墨色导航与纸色列表 / 阅读面板。选中状态用柔和颜色，邮件正文留出充足空间，只在需要时显示上下文工具。"
       },
       {
-        "title": "Doppel",
+        "title": "管理后台",
         "tone": "紧凑的操作工作区",
         "description": "沿用相同的外壳语言，但使用便于扫描的列表、稳定的状态列和可选检查器。不要为了匹配布局而照搬邮件阅读器。"
       },
@@ -1266,12 +1265,12 @@
     ]
   },
   "Previews": {
-    "profiles": "配置文件",
+    "console": "管理后台",
     "sampleWorkspace": "示例工作区",
-    "browserProfiles": "浏览器配置文件",
-    "browserDescription": "在连续的界面中浏览名称、状态与上下文。",
-    "browserProfilesLabel": "浏览器配置文件示例",
-    "profile": "配置文件",
+    "jobs": "任务",
+    "jobsDescription": "在连续的界面中浏览名称、状态与上下文。",
+    "jobsLabel": "任务示例",
+    "job": "任务",
     "state": "状态",
     "group": "分组",
     "serviceStatus": "服务状态",
@@ -1284,18 +1283,18 @@
     "exampleMessages": "示例消息",
     "from": "发件人：{sender}",
     "mail": "邮件",
-    "research": "研究",
+    "mailImport": "邮件导入",
     "running": "运行中",
     "work": "工作",
-    "reading": "阅读",
+    "calendarSync": "日历同步",
     "starting": "启动中",
     "personal": "个人",
-    "archive": "归档",
+    "archiveExport": "归档导出",
     "stopped": "已停止",
     "operational": "运行正常",
     "services": {
       "mail": "Mail",
-      "doppel": "Doppel",
+      "console": "管理后台",
       "website": "网站"
     },
     "messages": {

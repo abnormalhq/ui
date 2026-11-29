@@ -121,7 +121,7 @@ export const productGuidance = [
     "Ink navigation and paper list / reading panes. Use muted selection, keep message copy generous, and show contextual tools only where they are needed.",
   ],
   [
-    "Doppel",
+    "Console",
     "Compact operational workspace",
     "The same shell vocabulary, but scan-friendly lists, stable status columns and an optional inspector. Do not copy a mail reader just to match its layout.",
   ],

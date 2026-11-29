@@ -72,7 +72,7 @@ Patterns are the pieces the projects kept rewriting: they hold no product state 
 
 ## Family style and workspace compositions
 
-The family direction is **paper-like tool minimalism**: warm paper, ink structure and a restrained yellow highlighter. Keep the existing palette and type; share visual rules without forcing the website, Mail, Doppel and Status into the same layout. The [family guide](https://ui.abnormalhq.com/design) contains the palette's roles, type hierarchy, density and responsive rules, and working composition examples. Agents can read the same contract at [/md/design.md](https://ui.abnormalhq.com/md/design.md).
+The family direction is **paper-like tool minimalism**: warm paper, ink structure and a restrained yellow highlighter. Keep the existing palette and type; share visual rules without forcing the website, Mail, the console and Status into the same layout. The [family guide](https://ui.abnormalhq.com/design) contains the palette's roles, type hierarchy, density and responsive rules, and working composition examples. Agents can read the same contract at [/md/design.md](https://ui.abnormalhq.com/md/design.md).
 
 `workspace` supplies the ink frame and paper surfaces without adding product state:
 
