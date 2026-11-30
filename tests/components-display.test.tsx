@@ -841,3 +841,68 @@ test("a TimeSeriesChart's arrow keys stop on every step, gaps and zero bars too,
   await press(barSvg, "ArrowRight");
   assert.equal(tooltip()?.textContent, "T1Sent0Received0");
 });
+
+test("inside a dialog, Escape closes a chart's reading before the dialog", async () => {
+  const onOpenChange = mock.fn();
+  await mount(
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false}>
+        <DialogTitle>Traffic</DialogTitle>
+        <TimeSeriesChart
+          label="Delay"
+          times={[0, 1, 2]}
+          series={[{ key: "delay", label: "Delay", color: "var(--chart-1)", values: [4, 5, 6] }]}
+          formatValue={String}
+          formatTime={(time) => `T${time}`}
+          initialWidth={480}
+        />
+      </DialogContent>
+    </Dialog>,
+  );
+  const svg = document.querySelector('[role="dialog"] svg[role]')!;
+  const press = () =>
+    act(async () => {
+      svg.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+  await act(async () => (svg as SVGElement).focus());
+  assert.equal(document.querySelector<HTMLElement>(".ts-chart-tooltip")?.hidden, false);
+  await press();
+  assert.equal(document.querySelector<HTMLElement>(".ts-chart-tooltip")?.hidden, true);
+  assert.equal(onOpenChange.mock.callCount(), 0);
+  await press();
+  assert.deepEqual(onOpenChange.mock.calls[0]?.arguments, [false]);
+});
+
+test("a TimeSeriesChart's arrow keys go on from the step the pointer last pointed at", async () => {
+  const view = await mount(
+    <TimeSeriesChart
+      label="Messages"
+      times={[0, 1, 2, 3]}
+      series={[{ key: "sent", label: "Sent", color: "var(--chart-1)", values: [2, 9, 1, 9] }]}
+      kind="bars"
+      formatValue={String}
+      formatTime={(time) => `T${time}`}
+      initialWidth={400}
+      height={200}
+    />,
+  );
+  const svg = view.container.querySelector("svg[role]")!;
+  // happy-dom lays nothing out, so the SVG is given the box it was drawn for.
+  const box = { x: 0, y: 0, left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200 };
+  svg.getBoundingClientRect = () => ({ ...box, toJSON: () => box });
+  await act(async () => (svg as SVGElement).focus());
+  // Low on the short third bar, where TanStack's own grouped focus would have picked the bar over the step's target.
+  const bar = svg.querySelectorAll(".ts-chart__bar-y path")[2]!;
+  const x = Number(/^M([\d.]+)/.exec(bar.getAttribute("d") ?? "")?.[1]) + 4;
+  await act(async () => {
+    svg.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: x, clientY: 190 }),
+    );
+  });
+  const title = () => document.querySelector(".ts-chart-tooltip__title")?.textContent;
+  assert.equal(title(), "T2");
+  await act(async () => {
+    svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  });
+  assert.equal(title(), "T3");
+});

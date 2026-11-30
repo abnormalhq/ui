@@ -3,6 +3,7 @@
 import * as React from "react";
 import { areaY, bandX, barY, defineChart, dot, group, lineY, ruleY, whenFocused } from "@tanstack/charts";
 import { crosshair } from "@tanstack/charts/crosshair";
+import { focusGroupX } from "@tanstack/charts/focus";
 import { Chart } from "@tanstack/charts/react";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
@@ -53,6 +54,22 @@ const GRID = { stroke: "var(--border)", strokeOpacity: 1 };
 // Tick labels in the theme's smallest text, at full strength since the host's color is already the secondary text
 // color, and thinned so that neighbours keep a gap between them on a narrow screen.
 const TICK_LABELS = { fontSize: 12, opacity: 1, thin: { minGap: 12 } };
+
+// Every step has an invisible target (see TimeSeriesChart), and focus always lands on it: the pointer and the arrow
+// keys then agree on one point per step, where TanStack's grouped focus would let the pointer pick a bar or a line
+// point that the arrow keys' order, which keeps the highest point of each step, does not hold, and restart from the
+// first step. The step's values follow the target in the focused group.
+const STEP_TARGET = "chart-step";
+const isStepTarget = (point: { markId: string }) => point.markId === STEP_TARGET;
+function targetFirst<TPoint extends { markId: string }>(points: readonly TPoint[]): TPoint[] {
+  const target = points.find(isStepTarget);
+  return target ? [target, ...points.filter((point) => point !== target)] : [...points];
+}
+const STEP_FOCUS: typeof focusGroupX = {
+  resolve: (points, context) => targetFirst(focusGroupX.resolve(points, context)),
+  group: (points, context) => targetFirst(focusGroupX.group(points, context)),
+  navigation: (points) => focusGroupX.navigation(points.filter(isStepTarget)),
+};
 
 /** The value axis's top: the largest single value, or the largest sum of one step when the bars are stacked. */
 function seriesPeak(series: readonly ChartSeries[], count: number, stacked: boolean): number {
@@ -202,7 +219,7 @@ function TimeSeriesChart({
     // arrow keys also stop at a step where no series has a value: a gap in a line, or a step of zero bars.
     const targets = bandX(
       times.map((time) => ({ time })),
-      { x: "time", key: (row) => String(row.time), fill: "transparent", fillOpacity: 0 },
+      { id: STEP_TARGET, x: "time", key: (row) => String(row.time), fill: "transparent", fillOpacity: 0 },
     );
     const step = new Map(times.map((time, index) => [time, index]));
     const top = ticks[ticks.length - 1] ?? 1;
@@ -230,7 +247,7 @@ function TimeSeriesChart({
       };
     };
     const interaction = {
-      focus: "group-x" as const,
+      focus: STEP_FOCUS,
       maxFocusDistance: Number.POSITIVE_INFINITY,
       // The built-in ring marks one point, which may be an empty step's target; lines ring every value of the focused
       // step themselves, and bars have the band behind them instead.
@@ -347,22 +364,31 @@ function TimeSeriesChart({
     });
   }, [series, times, count, kind, stacked, area, ticks, xTicks, formatValue, formatTick, formatTime, formatStep]);
 
-  // TanStack Charts closes only a pinned tooltip on Escape, so the one that follows the arrow keys is closed here, and
-  // the key is left to an enclosing dialog when no step is focused.
+  // TanStack Charts closes only a pinned tooltip on Escape, so the one that follows the arrow keys is closed here. The
+  // listener runs on the window as the key goes down, ahead of a dialog's own listener on the document, so Escape closes
+  // the reading first and the dialog only once no step is focused.
+  const box = React.useRef<HTMLDivElement>(null);
   const clearFocus = React.useRef<(() => void) | null>(null);
   const focused = React.useRef(false);
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key !== "Escape" || !focused.current || !clearFocus.current) return;
-    event.preventDefault();
-    event.stopPropagation();
-    clearFocus.current();
-  };
+  React.useEffect(() => {
+    const view = box.current?.ownerDocument.defaultView;
+    if (!view) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !focused.current || !clearFocus.current) return;
+      if (!(event.target instanceof Node) || !box.current?.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      clearFocus.current();
+    };
+    view.addEventListener("keydown", onKeyDown, true);
+    return () => view.removeEventListener("keydown", onKeyDown, true);
+  }, []);
 
   return (
     <div
+      ref={box}
       data-slot="chart"
       className={cn("relative min-w-0 text-2xs text-muted-foreground tabular-nums", className)}
-      onKeyDown={onKeyDown}
     >
       <Chart
         definition={definition}
