@@ -1289,7 +1289,13 @@
       "title": "Theme Picker",
       "description": "The system, light and dark menu behind a header button, holding no state: the page passes the saved preference and writes back the choice.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@abnormal/button", "@abnormal/dropdown-menu", "@abnormal/tooltip", "@abnormal/utils"],
+      "registryDependencies": [
+        "@abnormal/button",
+        "@abnormal/default-mark",
+        "@abnormal/dropdown-menu",
+        "@abnormal/tooltip",
+        "@abnormal/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/theme-picker.tsx",

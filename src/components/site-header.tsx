@@ -29,6 +29,7 @@ function SiteThemePicker() {
       value={value}
       onValueChange={setValue}
       labels={labels}
+      defaultMark={t("themeDefault")}
       label={t("themeLabel", { theme: labels[value ?? "system"] })}
     />
   );

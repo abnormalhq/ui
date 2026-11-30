@@ -59,6 +59,7 @@
     "closeNavigation": "关闭导航",
     "overview": "UI 概览",
     "themeSystem": "跟随系统",
+    "themeDefault": "默认",
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeLabel": "主题：{theme}"
@@ -836,6 +837,7 @@
       "system": "系统",
       "light": "浅色",
       "dark": "深色",
+      "default": "默认",
       "themeLabel": "主题：{theme}"
     },
     "theme-script": {
