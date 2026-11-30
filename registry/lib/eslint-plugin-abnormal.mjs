@@ -57,8 +57,10 @@
  * no-parent-imports reports a module path that climbs out of its file's folder (`../`), in imports, exports, import(),
  * import types, require() and Vitest's vi.mock family. A climbing path is hard to read and breaks when a file moves:
  * import through the project's `~` alias for its source root instead (`~/lib/utils`), and across workspace packages
- * through the package's name. A path into the same folder (`./`) stays allowed. Given the alias, `eslint --fix`
- * rewrites a path whose target sits under it; the folder is relative to where ESLint runs:
+ * through the package's name. A path into the same folder (`./`) stays allowed. Given `aliases` (folders relative to
+ * where ESLint runs), it reports a climbing path into one of those folders and `eslint --fix` rewrites it through the
+ * alias; a path to a file outside all of them (a config file at the root, a test helper beside the tests) has no alias
+ * to take and may climb. Without `aliases` every climbing path is reported:
  *
  *   { files: ["**\/*.{ts,tsx,mts,mjs}"], plugins: { abnormal },
  *     rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }] } },
@@ -629,6 +631,9 @@ const noParentImports = {
             : undefined;
       if (typeof value !== "string" || !value.startsWith("../")) return;
       const replacement = node.type === "Literal" ? aliased(value) : undefined;
+      // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
+      // the tests) has no alias to take, so it may climb. A template is checked by its fixed start.
+      if (aliases.length > 0 && aliased(value) === undefined) return;
       context.report({
         node,
         message: replacement

@@ -209,7 +209,7 @@ test("icon buttons need IconButton or a tooltip around them", () => {
   assert.match(messages[0]!.message, /IconButton/);
 });
 
-test("module paths that climb out of their folder are reported, and fixed through the alias that covers them", () => {
+test("module paths that climb into an aliased folder are reported, and fixed through the alias", () => {
   const linter = new Linter({ cwd: "/repo" });
   const config: Linter.Config = {
     plugins: { abnormal },
@@ -229,7 +229,7 @@ test("module paths that climb out of their folder are reported, and fixed throug
   const messages = linter.verify(source, config, "/repo/src/components/page.js");
   assert.deepEqual(
     messages.map(({ line }) => line),
-    [1, 3, 4, 5, 6, 7],
+    [1, 3, 4, 5, 6],
   );
   assert.match(messages[0]!.message, /import it as "~\/lib\/a"/);
   assert.match(messages[3]!.message, /~ alias/);
@@ -245,4 +245,16 @@ test("module paths that climb out of their folder are reported, and fixed throug
     'import f from "~/lib/f";',
     'const g = readFileSync("../notes.md");',
   ]);
+});
+
+test("without aliases every climbing module path is reported", () => {
+  const messages = new Linter({ cwd: "/repo" }).verify(
+    'import a from "../a";\nimport b from "./b";\nexport * from "../../c";',
+    { plugins: { abnormal }, rules: { "abnormal/no-parent-imports": "error" } },
+    "/repo/src/x/page.js",
+  );
+  assert.deepEqual(
+    messages.map(({ line }) => line),
+    [1, 3],
+  );
 });
