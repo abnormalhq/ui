@@ -114,7 +114,7 @@ test("the gallery exports live examples and the active registry's token values",
   for (const row of ["| `var(--background)` | #f7f7f4 | #141412 |", "| `var(--highlight)` | #ffe14d | #ffe14d |"]) {
     assert.ok(markdown.includes(row), row);
   }
-  assert.match(markdown, /`text-display-lg` — 56px \/ 1.2/);
+  assert.match(markdown, /`text-display-lg` — 3\.5rem \(56px\) \/ 1.2/);
   const response = await request("/gallery", "text/markdown");
   assert.equal(response.asked, "/md/gallery.md");
 });

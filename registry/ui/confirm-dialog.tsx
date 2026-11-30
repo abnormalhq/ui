@@ -154,7 +154,9 @@ function ConfirmDialog({
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                // Enter that confirms an input method's composition is not a submit. Safari can deliver it after
+                // compositionend, with isComposing already false, so the keyCode 229 of a composition key counts too.
+                if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                 event.preventDefault();
                 // Through the button, so Enter closes the dialog (or leaves it to the caller) exactly as a click does.
                 actionRef.current?.click();

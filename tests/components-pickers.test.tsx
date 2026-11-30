@@ -315,6 +315,9 @@ test("a Command moves the highlight with the arrows, past disabled options and a
   // Enter that confirms an input method's composition is not a choice.
   await press(input, "Enter", { isComposing: true });
   assert.equal(onSelect.mock.callCount(), 1);
+  // Safari can deliver it after compositionend, with isComposing false but the keyCode of a composition key.
+  await press(input, "Enter", { keyCode: 229 });
+  assert.equal(onSelect.mock.callCount(), 1);
 
   // A click chooses too; a disabled option does not.
   await click(one('[role="option"][aria-disabled="true"]'));

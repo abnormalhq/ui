@@ -4,6 +4,12 @@ import { markdownResponse } from "~/markdown";
 
 export const dynamic = "force-static";
 
+/** A size in rem, with the pixels it is at the browser's default 16px beside it. */
+function withPixels(size: string) {
+  const rem = /^([\d.]+)rem$/.exec(size);
+  return rem ? `${size} (${Number(rem[1]) * 16}px)` : size;
+}
+
 export async function GET() {
   const { colors, sizes } = await galleryTokens();
   return markdownResponse(
@@ -22,7 +28,7 @@ export async function GET() {
       ].join("\n"),
       "## Typography",
       `[Font families and usage](${siteUrl}/md/components/fonts.md)`,
-      sizes.map(({ name, size, leading }) => `- \`${name}\` — ${size} / ${leading}`).join("\n"),
+      sizes.map(({ name, size, leading }) => `- \`${name}\` — ${withPixels(size)} / ${leading}`).join("\n"),
     ].join("\n\n") + "\n",
   );
 }

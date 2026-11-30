@@ -176,8 +176,10 @@ function CommandInput({
         onChange={(event) => setSearch(event.target.value)}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          // Enter while an input method is composing confirms the composition, not the option.
-          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          // Enter while an input method is composing confirms the composition, not the option. Safari can deliver
+          // that Enter after compositionend, with isComposing already false, so the keyCode 229 of a composition key
+          // counts too.
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             move(event.key === "ArrowDown" ? 1 : -1);
