@@ -666,7 +666,7 @@ test("phone inputs stay at 16px outside any layer, on touch screens only", () =>
   assert.ok(theme.slice(theme.lastIndexOf("}\n\n", rule)).startsWith("}\n\n"));
   // iOS zooms on a tap, so a narrow window with a mouse keeps its inputs at the size of the buttons beside them.
   const block = theme.slice(theme.lastIndexOf("@media", rule), theme.indexOf("}\n}", rule));
-  assert.match(block, /^@media \(max-width: 639px\) and \(pointer: coarse\) \{/);
+  assert.match(block, /^@media \(width < 40rem\) and \(pointer: coarse\) \{/);
   assert.match(block, /font-size: 16px;/);
 });
 
