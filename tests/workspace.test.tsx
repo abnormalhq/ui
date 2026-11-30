@@ -10,7 +10,7 @@ import { ItemListRow } from "@/components/ui/item-list";
 import { ListToolbarFilter } from "@/components/ui/list-toolbar";
 import { Sidebar, SidebarGroup, SidebarItem, SidebarMore, SidebarNav } from "@/components/ui/sidebar";
 import { Workspace, WorkspaceNavigation, WorkspacePane } from "@/components/ui/workspace";
-import { ReadingPreview } from "@/site/components/reading-preview";
+import { ReadingPreview } from "~/components/reading-preview";
 import { click, render } from "./support/render.tsx";
 
 const englishMessages = JSON.parse(readFileSync("src/i18n/messages/en.json", "utf8"));

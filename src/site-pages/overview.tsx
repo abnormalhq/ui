@@ -2,11 +2,11 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eyebrow, HeadingMark, SectionTitle } from "@/components/ui/section-heading";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
-import { catalog, items, setupSteps } from "@/site/catalog";
-import { CodeBlock } from "@/site/components/code-block";
-import { registryCopy } from "@/site/registry-copy";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
+import { catalog, items, setupSteps } from "~/catalog";
+import { CodeBlock } from "~/components/code-block";
+import { registryCopy } from "~/registry-copy";
 
 export default async function OverviewPage({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "Overview" });

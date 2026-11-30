@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import GalleryPage from "@/site/site-pages/gallery-page";
-import { pageMetadata } from "@/site/metadata";
+import GalleryPage from "~/site-pages/gallery-page";
+import { pageMetadata } from "~/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata("en", "gallery");

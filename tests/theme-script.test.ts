@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createThemeScript, themeScript } from "../registry/ui/theme-script.tsx";
+import { createThemeScript, themeScript } from "@/components/ui/theme-script.tsx";
 
 type Preference = "system" | "light" | "dark";
 type ThemeEvent = {

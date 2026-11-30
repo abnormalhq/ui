@@ -12,20 +12,29 @@ const root = new URL("../../", import.meta.url);
 const tsconfig = JSON.parse(readFileSync(new URL("tsconfig.json", root), "utf8")) as {
   compilerOptions: { paths: Record<string, string[]> };
 };
-// "@/components/ui/*": ["./registry/ui/*", ...] becomes a prefix and the folders it may point at.
-const aliases = Object.entries(tsconfig.compilerOptions.paths).map(([pattern, targets]) => ({
-  prefix: pattern.replace(/\*$/, ""),
-  folders: targets.map((target) => new URL(target.replace(/\*$/, ""), root)),
-}));
+// "@/components/ui/*": ["./registry/ui/*", ...] becomes a prefix and the folders it may point at; an exact path
+// ("~/registry.json") names one file. The longest prefix is tried first, as TypeScript does.
+const aliases = Object.entries(tsconfig.compilerOptions.paths)
+  .map(([pattern, targets]) => ({
+    prefix: pattern.replace(/\*$/, ""),
+    exact: !pattern.endsWith("*"),
+    folders: targets.map((target) => new URL(target.replace(/\*$/, ""), root)),
+  }))
+  .sort((a, b) => b.prefix.length - a.prefix.length);
 
 const resolveAlias = (specifier: string) => {
-  for (const { prefix, folders } of aliases) {
+  for (const { prefix, exact, folders } of aliases) {
+    if (exact) {
+      if (specifier === prefix && folders[0]) return folders[0].href;
+      continue;
+    }
     if (!specifier.startsWith(prefix)) continue;
     const rest = specifier.slice(prefix.length);
     for (const folder of folders) {
-      // Imports usually leave the extension out, as Next allows; a plain module (.mjs) keeps it.
+      // Imports usually leave the extension out, as Next allows; a plain module (.mjs), JSON and a dynamic import of a
+      // demo (`~/demos/${name}.tsx`) keep it.
       for (const extension of ["", ".tsx", ".ts"]) {
-        if (extension === "" && !/\.m?js$/.test(rest)) continue;
+        if (extension === "" && !/\.(?:m?js|json|tsx?)$/.test(rest)) continue;
         const candidate = new URL(rest + extension, folder);
         if (existsSync(candidate)) return candidate.href;
       }

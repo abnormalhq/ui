@@ -1,5 +1,5 @@
-import { items, getItem } from "@/site/catalog";
-import { itemMarkdown, markdownResponse } from "@/site/markdown";
+import { items, getItem } from "~/catalog";
+import { itemMarkdown, markdownResponse } from "~/markdown";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;

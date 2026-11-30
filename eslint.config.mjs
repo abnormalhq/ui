@@ -76,6 +76,24 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Module paths never climb out of their folder (../): the site and tests import through ~ (src) and the registry's
+    // own @/ paths, the ones the CLI rewrites to each project's aliases. `eslint --fix` rewrites a climbing path.
+    files: ["**/*.{ts,tsx,mts,mjs}"],
+    plugins: { abnormal },
+    rules: {
+      "abnormal/no-parent-imports": [
+        "error",
+        {
+          aliases: {
+            "~/": "src",
+            "@/lib/": "registry/lib",
+            "@/components/ui/": "registry/ui",
+          },
+        },
+      ],
+    },
+  },
+  {
     // The theme itself is where the literal values live.
     files: ["**/*.css"],
     ignores: ["registry/styles/abnormal.css", "registry/styles/abnormal-fonts.css"],

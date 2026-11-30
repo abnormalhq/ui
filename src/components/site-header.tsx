@@ -9,10 +9,10 @@ import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger }
 import { TextLink } from "@/components/ui/text-link";
 import { ThemePicker, type ThemePreference } from "@/components/ui/theme-picker";
 import { useThemePreference } from "@/components/ui/use-theme-preference";
-import { LanguageSwitch } from "@/site/components/language-switch";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
-import { SiteNav, type NavGroup } from "@/site/components/site-nav";
+import { LanguageSwitch } from "~/components/language-switch";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
+import { SiteNav, type NavGroup } from "~/components/site-nav";
 import { IconButton } from "@/components/ui/icon-button";
 
 /** The registry's ThemePicker over the preference the registry's ThemeScript keeps. */

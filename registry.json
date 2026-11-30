@@ -89,7 +89,7 @@
       "name": "eslint-plugin",
       "type": "registry:item",
       "title": "ESLint Plugin",
-      "description": "Lint rules that keep hand-picked colors, font sizes, spacing, radii, shadows and layers out of classes and CSS, pointing at the theme's names instead, and every hint in the theme's tooltip: no native title, and a name shown on hover for every icon button.",
+      "description": "Lint rules that keep hand-picked colors, font sizes, spacing, radii, shadows and layers out of classes and CSS, pointing at the theme's names instead; every hint in the theme's tooltip: no native title, and a name shown on hover for every icon button; and module paths on the project's ~ alias instead of ../.",
       "devDependencies": ["@eslint/css@^2.0.1", "tailwind-csstree@^0.4.2"],
       "files": [
         {

@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { SearchInput } from "@/components/ui/search-input";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
 import { cn } from "@/lib/utils";
 
 export type NavGroup = { title: string; items: { name: string; title: string }[] };

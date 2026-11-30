@@ -7,15 +7,15 @@ import { Disclosure, DisclosureContent, DisclosureTrigger } from "@/components/u
 import { Marker } from "@/components/ui/marker";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
-import { catalog, getItem, items } from "@/site/catalog";
-import { CodeBlock } from "@/site/components/code-block";
-import BadgeDemo from "@/site/demos/badge";
-import ButtonDemo from "@/site/demos/button";
-import SwitchDemo from "@/site/demos/switch";
-import { featured, galleryTokens } from "@/site/gallery";
-import { registryCopy } from "@/site/registry-copy";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
+import { catalog, getItem, items } from "~/catalog";
+import { CodeBlock } from "~/components/code-block";
+import BadgeDemo from "~/demos/badge";
+import ButtonDemo from "~/demos/button";
+import SwitchDemo from "~/demos/switch";
+import { featured, galleryTokens } from "~/gallery";
+import { registryCopy } from "~/registry-copy";
 
 type DemoProps = { copy?: Record<string, string>; locale?: string };
 const demos: Record<string, ComponentType<DemoProps>> = {

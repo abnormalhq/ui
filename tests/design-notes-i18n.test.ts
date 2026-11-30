@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { designNotes } from "../src/notes.ts";
-import { localizedDesignNotes } from "../src/i18n/design-notes.ts";
+import { designNotes } from "~/notes.ts";
+import { localizedDesignNotes } from "~/i18n/design-notes.ts";
 
 test("Chinese design notes cover every source note, with no stale entries or English fallback", () => {
   const { items } = JSON.parse(readFileSync("registry.json", "utf8")) as {

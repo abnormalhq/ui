@@ -4,13 +4,13 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Marker } from "@/components/ui/marker";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
 import { StatusLabel } from "@/components/ui/status-label";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
-import { installCommand } from "@/site/catalog";
-import { CodeBlock } from "@/site/components/code-block";
-import { DataPreview, StatusPreview } from "@/site/components/pattern-previews";
-import { ReadingPreview } from "@/site/components/reading-preview";
-import { implementationRules, palette, principles, productGuidance, typography } from "@/site/design";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
+import { installCommand } from "~/catalog";
+import { CodeBlock } from "~/components/code-block";
+import { DataPreview, StatusPreview } from "~/components/pattern-previews";
+import { ReadingPreview } from "~/components/reading-preview";
+import { implementationRules, palette, principles, productGuidance, typography } from "~/design";
 
 function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (

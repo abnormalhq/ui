@@ -1,6 +1,6 @@
-import { getItem, siteUrl } from "@/site/catalog";
-import { featured, galleryTokens } from "@/site/gallery";
-import { markdownResponse } from "@/site/markdown";
+import { getItem, siteUrl } from "~/catalog";
+import { featured, galleryTokens } from "~/gallery";
+import { markdownResponse } from "~/markdown";
 
 export const dynamic = "force-static";
 

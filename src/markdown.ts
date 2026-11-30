@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
-import { catalog, getItem, installCommand, items, type Item, setupSteps, siteUrl } from "@/site/catalog";
-import { designNotes, variantsOf } from "@/site/notes";
+import { catalog, getItem, installCommand, items, type Item, setupSteps, siteUrl } from "~/catalog";
+import { designNotes, variantsOf } from "~/notes";
 
 const codeBlock = (code: string, lang: string) => `\`\`\`${lang}\n${code.trimEnd()}\n\`\`\``;
 

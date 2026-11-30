@@ -3,39 +3,39 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { act } from "react";
-import AccordionDemo, { defaultCopy as accordionCopy } from "@/site/demos/accordion";
-import AlertDialogDemo, { defaultCopy as alertDialogCopy } from "@/site/demos/alert-dialog";
-import AlertDemo, { defaultCopy as alertCopy } from "@/site/demos/alert";
-import AvatarDemo, { defaultCopy as avatarCopy } from "@/site/demos/avatar";
-import BannerDemo, { defaultCopy as bannerCopy } from "@/site/demos/banner";
-import BreadcrumbDemo, { defaultCopy as breadcrumbCopy } from "@/site/demos/breadcrumb";
-import CardDemo, { defaultCopy as cardCopy } from "@/site/demos/card";
-import CheckboxDemo, { defaultCopy as checkboxCopy } from "@/site/demos/checkbox";
-import CollapsibleDemo, { defaultCopy as collapsibleCopy } from "@/site/demos/collapsible";
-import ComboboxDemo, { defaultCopy as comboboxCopy } from "@/site/demos/combobox";
-import ButtonDemo, { defaultCopy as buttonCopy } from "@/site/demos/button";
-import CalendarDemo, { defaultCopy as calendarCopy } from "@/site/demos/calendar";
-import CommandDemo, { defaultCopy as commandCopy } from "@/site/demos/command";
-import ConfirmDialogDemo, { defaultCopy as confirmCopy } from "@/site/demos/confirm-dialog";
-import ContextMenuDemo, { defaultCopy as contextMenuCopy } from "@/site/demos/context-menu";
-import CopyButtonDemo, { defaultCopy as copyButtonCopy } from "@/site/demos/copy-button";
-import DatePickerDemo, { defaultCopy as datePickerCopy } from "@/site/demos/date-picker";
-import DateRangePickerDemo, { defaultCopy as dateRangeCopy } from "@/site/demos/date-range-picker";
-import DateTimePickerDemo, { defaultCopy as dateTimeCopy } from "@/site/demos/date-time-picker";
-import TimePickerDemo, { defaultCopy as timeCopy } from "@/site/demos/time-picker";
-import DescriptionListDemo, { defaultCopy as descriptionListCopy } from "@/site/demos/description-list";
-import DisclosureDemo, { defaultCopy as disclosureCopy } from "@/site/demos/disclosure";
-import DialogDemo, { defaultCopy as dialogCopy } from "@/site/demos/dialog";
-import DropdownMenuDemo, { defaultCopy as dropdownMenuCopy } from "@/site/demos/dropdown-menu";
-import EmptyStateDemo, { defaultCopy as emptyStateCopy } from "@/site/demos/empty-state";
-import ExpandableTextDemo, { defaultCopy as expandableTextCopy } from "@/site/demos/expandable-text";
-import FieldDemo, { defaultCopy as fieldCopy } from "@/site/demos/field";
-import FieldMessageDemo, { defaultCopy as fieldMessageCopy } from "@/site/demos/field-message";
-import LinkRowDemo from "@/site/demos/link-row";
-import SonnerDemo, { defaultCopy as sonnerCopy } from "@/site/demos/sonner";
-import TableDemo, { defaultCopy as tableCopy } from "@/site/demos/table";
-import BadgeDemo, { defaultCopy as badgeCopy } from "@/site/demos/badge";
-import SwitchDemo, { defaultCopy as switchCopy } from "@/site/demos/switch";
+import AccordionDemo, { defaultCopy as accordionCopy } from "~/demos/accordion";
+import AlertDialogDemo, { defaultCopy as alertDialogCopy } from "~/demos/alert-dialog";
+import AlertDemo, { defaultCopy as alertCopy } from "~/demos/alert";
+import AvatarDemo, { defaultCopy as avatarCopy } from "~/demos/avatar";
+import BannerDemo, { defaultCopy as bannerCopy } from "~/demos/banner";
+import BreadcrumbDemo, { defaultCopy as breadcrumbCopy } from "~/demos/breadcrumb";
+import CardDemo, { defaultCopy as cardCopy } from "~/demos/card";
+import CheckboxDemo, { defaultCopy as checkboxCopy } from "~/demos/checkbox";
+import CollapsibleDemo, { defaultCopy as collapsibleCopy } from "~/demos/collapsible";
+import ComboboxDemo, { defaultCopy as comboboxCopy } from "~/demos/combobox";
+import ButtonDemo, { defaultCopy as buttonCopy } from "~/demos/button";
+import CalendarDemo, { defaultCopy as calendarCopy } from "~/demos/calendar";
+import CommandDemo, { defaultCopy as commandCopy } from "~/demos/command";
+import ConfirmDialogDemo, { defaultCopy as confirmCopy } from "~/demos/confirm-dialog";
+import ContextMenuDemo, { defaultCopy as contextMenuCopy } from "~/demos/context-menu";
+import CopyButtonDemo, { defaultCopy as copyButtonCopy } from "~/demos/copy-button";
+import DatePickerDemo, { defaultCopy as datePickerCopy } from "~/demos/date-picker";
+import DateRangePickerDemo, { defaultCopy as dateRangeCopy } from "~/demos/date-range-picker";
+import DateTimePickerDemo, { defaultCopy as dateTimeCopy } from "~/demos/date-time-picker";
+import TimePickerDemo, { defaultCopy as timeCopy } from "~/demos/time-picker";
+import DescriptionListDemo, { defaultCopy as descriptionListCopy } from "~/demos/description-list";
+import DisclosureDemo, { defaultCopy as disclosureCopy } from "~/demos/disclosure";
+import DialogDemo, { defaultCopy as dialogCopy } from "~/demos/dialog";
+import DropdownMenuDemo, { defaultCopy as dropdownMenuCopy } from "~/demos/dropdown-menu";
+import EmptyStateDemo, { defaultCopy as emptyStateCopy } from "~/demos/empty-state";
+import ExpandableTextDemo, { defaultCopy as expandableTextCopy } from "~/demos/expandable-text";
+import FieldDemo, { defaultCopy as fieldCopy } from "~/demos/field";
+import FieldMessageDemo, { defaultCopy as fieldMessageCopy } from "~/demos/field-message";
+import LinkRowDemo from "~/demos/link-row";
+import SonnerDemo, { defaultCopy as sonnerCopy } from "~/demos/sonner";
+import TableDemo, { defaultCopy as tableCopy } from "~/demos/table";
+import BadgeDemo, { defaultCopy as badgeCopy } from "~/demos/badge";
+import SwitchDemo, { defaultCopy as switchCopy } from "~/demos/switch";
 
 const registry = JSON.parse(readFileSync("registry.json", "utf8")) as { items: { name: string }[] };
 const demoMessages = JSON.parse(readFileSync("src/i18n/messages/zh-CN.json", "utf8")).Demos;
@@ -88,7 +88,7 @@ const typeInput = async (input: HTMLInputElement, value: string) => {
 test("demo sources remain independently runnable without site catalogs or next-intl", () => {
   for (const { name } of registry.items) {
     const source = readFileSync("src/demos/" + name + ".tsx", "utf8");
-    assert.doesNotMatch(source, /from ["']@\/site\/|from ["']next-intl/);
+    assert.doesNotMatch(source, /from ["'](?:@\/site\/|~\/|\.\.\/)|from ["']next-intl/);
   }
 });
 
@@ -132,7 +132,7 @@ test("LinkRow demo keeps English defaults and prefixes both row and nested link 
 test("every localized demo copy key matches and is used by its standalone demo", async () => {
   for (const [name, copy] of Object.entries<Record<string, string>>(demoMessages)) {
     const source = readFileSync("src/demos/" + name + ".tsx", "utf8");
-    const exported = defaults[name] ?? (await import("../src/demos/" + name + ".tsx")).defaultCopy;
+    const exported = defaults[name] ?? (await import("~/demos/" + name + ".tsx")).defaultCopy;
     assert.ok(exported, name + " exports defaultCopy");
     assert.deepEqual(Object.keys(copy).toSorted(), Object.keys(exported).toSorted(), name);
     for (const key of Object.keys(copy)) {
@@ -378,7 +378,7 @@ test("remaining demos render Chinese copy and stateful labels stay localized", a
   const examples = await Promise.all(
     names.map(async (name) => ({
       name,
-      Demo: (await import("../src/demos/" + name + ".tsx")).default,
+      Demo: (await import("~/demos/" + name + ".tsx")).default,
     })),
   );
   const SidebarDemo = examples.find(({ name }) => name === "sidebar")!.Demo;

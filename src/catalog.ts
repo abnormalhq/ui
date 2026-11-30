@@ -1,5 +1,5 @@
-import registry from "../registry.json";
-import { groups } from "@/site/groups";
+import registry from "~/registry.json";
+import { groups } from "~/groups";
 
 export type Item = {
   name: string;

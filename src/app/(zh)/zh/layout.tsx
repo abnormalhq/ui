@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { SiteLayout } from "@/site/components/site-layout";
-import { siteMetadata } from "@/site/metadata";
-import "../../globals.css";
+import { SiteLayout } from "~/components/site-layout";
+import { siteMetadata } from "~/metadata";
+import "~/app/globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   return siteMetadata("zh-CN");

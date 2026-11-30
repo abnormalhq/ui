@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { galleryTokensFromCss } from "../src/gallery.ts";
-import worker from "../src/worker.ts";
+import { galleryTokensFromCss } from "~/gallery.ts";
+import worker from "~/worker.ts";
 
 const registry: { items: { name: string; title: string; files: { path: string }[] }[] } = JSON.parse(
   readFileSync("registry.json", "utf8"),

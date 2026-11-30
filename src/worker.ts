@@ -1,4 +1,4 @@
-import registry from "../registry.json" with { type: "json" };
+import registry from "~/registry.json" with { type: "json" };
 
 /**
  * Serves the exported files and renders nothing. Static assets can't vary on a request header, so the

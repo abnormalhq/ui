@@ -1,12 +1,12 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { preload } from "react-dom";
-import type { Locale } from "@/site/i18n/locales";
+import type { Locale } from "~/i18n/locales";
 import { ThemeScript } from "@/components/ui/theme-script";
-import { catalog } from "@/site/catalog";
-import { SiteHeader } from "@/site/components/site-header";
-import { SiteNav } from "@/site/components/site-nav";
-import { registryCopy } from "@/site/registry-copy";
+import { catalog } from "~/catalog";
+import { SiteHeader } from "~/components/site-header";
+import { SiteNav } from "~/components/site-nav";
+import { registryCopy } from "~/registry-copy";
 
 const fontOptions = { as: "font", type: "font/woff2", crossOrigin: "anonymous" } as const;
 

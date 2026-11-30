@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/ui/copy-button";
-import { type CodeLang, highlight } from "@/site/highlight";
+import { type CodeLang, highlight } from "~/highlight";
 
 export async function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
   const t = await getTranslations("Common");

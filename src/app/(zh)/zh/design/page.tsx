@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import DesignPage from "@/site/site-pages/design-page";
-import { pageMetadata } from "@/site/metadata";
+import DesignPage from "~/site-pages/design-page";
+import { pageMetadata } from "~/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata("zh-CN", "design");

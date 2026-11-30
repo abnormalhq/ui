@@ -24,7 +24,7 @@ import { scrollIntoRow } from "@/components/ui/use-scroll-fade";
 import { useListNavigation } from "@/components/ui/use-list-navigation";
 import { useSidebar } from "@/components/ui/use-sidebar";
 import { SidePane, SidePaneContent, SidePaneHeader, SidePaneTitle, SidePaneToggle } from "@/components/ui/side-pane";
-import FacetListDemo from "@/site/demos/facet-list";
+import FacetListDemo from "~/demos/facet-list";
 
 const mounted: { unmount: () => Promise<void> }[] = [];
 const mount = async (ui: React.ReactNode) => {

@@ -23,7 +23,8 @@
     "paths": {
       "@/lib/*": ["./registry/lib/*"],
       "@/components/ui/*": ["./registry/ui/*", "./registry/marketing/*", "./registry/brand/*"],
-      "@/site/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "~/registry.json": ["./registry.json"]
     },
     "allowJs": true,
     "incremental": true,

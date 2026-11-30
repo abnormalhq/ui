@@ -1,4 +1,4 @@
-import { markdownResponse, overviewMarkdown } from "@/site/markdown";
+import { markdownResponse, overviewMarkdown } from "~/markdown";
 
 export const dynamic = "force-static";
 
