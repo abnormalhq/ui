@@ -327,6 +327,9 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
  * for something waiting on the person (unread, pending). `countLabel` is how it is read ("12 unread"), in place of the
  * bare number. `dot` marks the row without a number. On the rail the row is its icon, the name and count move to a
  * tooltip and stay in its accessible name, and `attention` or `dot` shows as a dot on the icon.
+ * `hint` follows the name in that tooltip, such as a `<kbd>` with the shortcut that opens the page. With a hint the
+ * expanded row has a tooltip too, holding the hint alone, since the row already shows its name; give the row
+ * `aria-keyshortcuts` for the shortcut, as the caps are decorative.
  */
 function SidebarItem({
   icon,
@@ -337,6 +340,7 @@ function SidebarItem({
   dot = false,
   current = false,
   asChild = false,
+  hint,
   className,
   children,
   ...props
@@ -354,21 +358,30 @@ function SidebarItem({
   dot?: boolean;
   current?: boolean;
   asChild?: boolean;
+  /** Shown after the name in the tooltip, such as the shortcut; with one the expanded row shows it in a tooltip too. */
+  hint?: React.ReactNode;
   /** With asChild, the element that becomes the row, such as a link. */
   children?: React.ReactElement;
 }) {
   const { collapsed } = useSidebar();
+  const hasHint = hint !== undefined && hint !== null && hint !== false && hint !== "";
+  // The expanded row already shows its name, so it has a tooltip only for a hint.
+  const tooltipShown = collapsed || hasHint;
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
+  const [tooltipCollapsed, setTooltipCollapsed] = React.useState(collapsed);
   // Radix reports a change only against the `open` it was given, so a tooltip shut by an expanded row never hears its
-  // close. Forget it on expanding, or every row hovered meanwhile opens at once on the rail.
-  if (tooltipOpen && !collapsed) setTooltipOpen(false);
+  // close. Forget it whenever the column changes, or every row hovered meanwhile opens at once on the rail.
+  if (tooltipCollapsed !== collapsed) {
+    setTooltipCollapsed(collapsed);
+    if (tooltipOpen) setTooltipOpen(false);
+  }
   const Comp = asChild ? Slot.Root : "button";
   const hasCount = count !== undefined && count !== null && count !== false;
   const marked = collapsed ? attention || dot : dot && !hasCount;
 
   return (
-    // Always controlled, so the tooltip never opens over the expanded row that already shows its name.
-    <Tooltip open={collapsed && tooltipOpen} onOpenChange={(open) => setTooltipOpen(collapsed && open)}>
+    // Always controlled, so a tooltip with nothing new never opens over the expanded row that already shows its name.
+    <Tooltip open={tooltipShown && tooltipOpen} onOpenChange={(open) => setTooltipOpen(tooltipShown && open)}>
       <TooltipTrigger asChild>
         <Comp
           data-slot="sidebar-item"
@@ -421,9 +434,14 @@ function SidebarItem({
           <Slot.Slottable>{children}</Slot.Slottable>
         </Comp>
       </TooltipTrigger>
-      <TooltipContent side="right">
-        {label}
-        {hasCount && <span className="ml-1.5 text-muted-foreground tabular-nums">{countLabel ?? count}</span>}
+      <TooltipContent side="right" className={hasHint ? "flex items-center gap-2" : undefined}>
+        {collapsed && (
+          <span>
+            {label}
+            {hasCount && <span className="ml-1.5 text-muted-foreground tabular-nums">{countLabel ?? count}</span>}
+          </span>
+        )}
+        {hint}
       </TooltipContent>
     </Tooltip>
   );
