@@ -158,6 +158,44 @@ test("rows hovered while the Sidebar is expanded do not open their tooltips on t
   assert.deepEqual(tooltips(), []);
 });
 
+test("a row's hint shows alone in the expanded row's tooltip, and after the name on the rail", async () => {
+  const pointer = async (element: Element, type: "pointermove" | "pointerout") => {
+    await act(async () => {
+      const init = { bubbles: true, pointerType: "mouse", relatedTarget: document.body };
+      element.dispatchEvent(new PointerEvent(type, init));
+    });
+    await tick(350);
+  };
+  const tooltips = () =>
+    [...document.querySelectorAll('[data-slot="tooltip-content"]')].map((tooltip) => tooltip.textContent);
+  await mount(
+    <Sidebar>
+      <SidebarNav label="Main">
+        <SidebarItem icon={<svg />} label="Inbox" count={12} hint={<kbd>⌘1</kbd>} aria-keyshortcuts="Meta+1" />
+        <SidebarItem icon={<svg />} label="Archive" />
+      </SidebarNav>
+      <SidebarFooter>
+        <SidebarToggle expandLabel="Expand sidebar" collapseLabel="Collapse sidebar" />
+      </SidebarFooter>
+    </Sidebar>,
+  );
+  const inbox = label("Inbox").closest("button")!;
+  assert.equal(inbox.getAttribute("aria-keyshortcuts"), "Meta+1");
+  await pointer(inbox, "pointermove");
+  assert.deepEqual(tooltips(), ["⌘1"]);
+  await pointer(inbox, "pointerout");
+  // A row without a hint still has no tooltip while its name shows.
+  await pointer(label("Archive").closest("button")!, "pointermove");
+  assert.deepEqual(tooltips(), []);
+  await pointer(label("Archive").closest("button")!, "pointerout");
+
+  await click(named("Collapse sidebar"));
+  await tick(350);
+  assert.deepEqual(tooltips(), []);
+  await pointer(label("Inbox").closest("button")!, "pointermove");
+  assert.deepEqual(tooltips(), ["Inbox12⌘1"]);
+});
+
 test("the Sidebar shortcut toggles it from the page, but not while typing in a field", async () => {
   await mount(
     <>
