@@ -235,7 +235,14 @@ function TimeSeriesChart({
       // The built-in ring marks one point, which may be an empty step's target; lines ring every value of the focused
       // step themselves, and bars have the band behind them instead.
       focusRing: false,
-      tooltip: { use: tooltip, content, anchor: "group-center" as const, placement: ["right", "left"] as const },
+      // A click or Enter would otherwise pin the tooltip, and a pinned reading stays put as the pointer moves on.
+      tooltip: {
+        use: tooltip,
+        content,
+        anchor: "group-center" as const,
+        placement: ["right", "left"] as const,
+        sticky: false,
+      },
     };
 
     if (kind === "bars") {
@@ -340,10 +347,31 @@ function TimeSeriesChart({
     });
   }, [series, times, count, kind, stacked, area, ticks, xTicks, formatValue, formatTick, formatTime, formatStep]);
 
+  // TanStack Charts closes only a pinned tooltip on Escape, so the one that follows the arrow keys is closed here, and
+  // the key is left to an enclosing dialog when no step is focused.
+  const clearFocus = React.useRef<(() => void) | null>(null);
+  const focused = React.useRef(false);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Escape" || !focused.current || !clearFocus.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearFocus.current();
+  };
+
   return (
-    <div data-slot="chart" className={cn("relative min-w-0 text-2xs text-muted-foreground tabular-nums", className)}>
+    <div
+      data-slot="chart"
+      className={cn("relative min-w-0 text-2xs text-muted-foreground tabular-nums", className)}
+      onKeyDown={onKeyDown}
+    >
       <Chart
         definition={definition}
+        onRender={(context) => {
+          clearFocus.current = () => context.interaction.setControlledFocus(null);
+        }}
+        onFocusChange={(point) => {
+          focused.current = point !== null;
+        }}
         ariaLabel={label}
         ariaDescription={description}
         height={height}
