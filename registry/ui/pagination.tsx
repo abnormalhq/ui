@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
  * Page links under a list or a table: a navigation landmark with a list of links, so every page has an address,
  * opens in a new tab and works without JavaScript. `label` names the landmark ("Pagination"), in the page's language.
  * Nothing here knows how many pages there are: the page decides which numbers to show and where the gaps go.
+ * The nav is a container: narrower than 28rem (a phone, a side pane), Previous and Next that carry an icon show only the
+ * icon, so the row stays one line; their words stay in the link for a screen reader.
  */
 function Pagination({
   label,
@@ -14,7 +16,12 @@ function Pagination({
   ...props
 }: Omit<React.ComponentProps<"nav">, "aria-label"> & { label: string }) {
   return (
-    <nav data-slot="pagination" aria-label={label} className={cn("flex w-full justify-center", className)} {...props} />
+    <nav
+      data-slot="pagination"
+      aria-label={label}
+      className={cn("@container/pagination flex w-full justify-center", className)}
+      {...props}
+    />
   );
 }
 
@@ -76,13 +83,20 @@ function PaginationLink({
   );
 }
 
-/** Previous and Next are PaginationLinks with words in them: pass the words, and an icon if wanted, as children. */
+/**
+ * Previous and Next are PaginationLinks with words in them: pass the words, and an icon if wanted, as children. In a
+ * narrow pagination one with an icon folds to it: the words shrink to nothing rather than leave, so the link keeps its
+ * name; one without an icon keeps its words.
+ */
+const foldToIcon =
+  "@max-md/pagination:has-[>svg]:gap-0 @max-md/pagination:has-[>svg]:px-2 @max-md/pagination:has-[>svg]:text-[0px]";
+
 function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink
       data-slot="pagination-previous"
       size="default"
-      className={cn("pl-2 [&>svg]:rtl:rotate-180", className)}
+      className={cn("pl-2 [&>svg]:rtl:rotate-180", foldToIcon, className)}
       {...props}
     />
   );
@@ -93,7 +107,7 @@ function PaginationNext({ className, ...props }: React.ComponentProps<typeof Pag
     <PaginationLink
       data-slot="pagination-next"
       size="default"
-      className={cn("pr-2 [&>svg]:rtl:rotate-180", className)}
+      className={cn("pr-2 [&>svg]:rtl:rotate-180", foldToIcon, className)}
       {...props}
     />
   );

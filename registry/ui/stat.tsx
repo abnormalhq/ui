@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
  * The headline numbers of a page: a row of tiles, each a small name, the number and a line saying what it covers.
  * StatGrid is the `dl` that holds them, two to a row on a phone and then as many as `columns` says. `tiles` keeps each
  * one a card of its own; `joined` draws them as cells of one bordered block, for an overview that reads as one thing.
+ * In the two-to-a-row layout a joined block with an odd count lets its last cell take the whole row, so the block has
+ * no empty hole in it.
  * Values come formatted from the page (its locale's digits, units and separators), and "—" for nothing to show.
  */
 const statGridVariants = cva("grid min-w-0 grid-cols-2", {
@@ -21,6 +23,14 @@ const statGridVariants = cva("grid min-w-0 grid-cols-2", {
       6: "sm:grid-cols-3 xl:grid-cols-6",
     },
   },
+  compoundVariants: [
+    // The last of an odd number of cells spans the row while there are two columns, and gives it back once the
+    // grid has more.
+    { variant: "joined", className: "[&>:last-child:nth-child(odd)]:col-span-2" },
+    { variant: "joined", columns: 3, className: "sm:[&>:last-child:nth-child(odd)]:col-span-1" },
+    { variant: "joined", columns: 4, className: "md:[&>:last-child:nth-child(odd)]:col-span-1" },
+    { variant: "joined", columns: 6, className: "sm:[&>:last-child:nth-child(odd)]:col-span-1" },
+  ],
   defaultVariants: { variant: "tiles", columns: 4 },
 });
 
