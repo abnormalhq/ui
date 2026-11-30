@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fillTemplate, type Template } from "../registry/lib/template.ts";
+import { fillTemplate, type Template } from "@/lib/template.ts";
 
 test("fillTemplate swaps every slot, hyphenated names included, and keeps the copy around them", () => {
   const copy: Template<"terms-link" | "privacy"> = "See the {terms-link} and {privacy}.";

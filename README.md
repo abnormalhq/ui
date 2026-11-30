@@ -14,6 +14,22 @@ Add the registry to the project's `components.json`:
 }
 ```
 
+Projects import their own code through a `~` alias for the source root, never through `../`. Point tsconfig's `paths` at it (`"~/*": ["./src/*"]`) and give `components.json` the same aliases, so the CLI writes each item's imports that way:
+
+```json
+{
+  "aliases": {
+    "components": "~/components",
+    "ui": "~/components/ui",
+    "lib": "~/lib",
+    "utils": "~/lib/utils",
+    "hooks": "~/hooks"
+  }
+}
+```
+
+Items are written with `@/lib/utils` and `@/components/ui/*`, the paths the CLI rewrites to a project's aliases, so an installed copy matches the registry byte for byte. The `eslint-plugin` item's `abnormal/no-parent-imports` keeps `../` out.
+
 Install the theme, and import it once right after Tailwind in the project's CSS entry:
 
 ```bash
@@ -157,7 +173,7 @@ GitHub's [supported-ecosystem documentation](https://docs.github.com/en/code-sec
 
 Type checking uses TypeScript 7.0.2's `tsc`, like the projects: `@typescript/native` points at TypeScript 7, while `typescript` aliases `@typescript/typescript6` 6.0.2, the latest TypeScript 6 API compatibility package loaded by Next.js and typescript-eslint ([Microsoft's dual-package guidance](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0)). The test loader calls `transpileModule`, so keep this alias on TypeScript 6; Dependabot allows its patch/minor updates but ignores major updates. Keep both aliases when upgrading, so items are checked by the same compiler here and in every project. `tsconfig.json` sets `useDefineForClassFields` to `true` explicitly, as the projects do: tsc and the tests already give class fields define semantics for ES2022, but Next.js's SWC reads only an explicit value and compiles them as assignments otherwise.
 
-`pnpm test` builds the registry and the site, then runs `node --test` with `tests/support/register.ts`, which resolves the `@/` aliases and compiles `.tsx` the way a project would. Besides the static checks, `tests/server-render.test.tsx` renders items with no DOM, as a Server Component page would, and `tests/components*.test.tsx` mount the stateful ones in happy-dom, click them and press their keys (`components-layout` for tabs, accordions and the like, `components-pickers` for the fields that choose a value). `tests/types.check.tsx` is only type-checked: it pins props that must stay required, such as `closeLabel`, a landmark's `label`, a calendar's `locale` and the `thumbLabels` of a range slider.
+`pnpm test` builds the registry and the site, then runs `node --test` with `tests/support/register.ts`, which resolves tsconfig's path aliases (the registry's `@/` paths and the site's `~/`) and compiles `.tsx` the way a project would. Besides the static checks, `tests/server-render.test.tsx` renders items with no DOM, as a Server Component page would, and `tests/components*.test.tsx` mount the stateful ones in happy-dom, click them and press their keys (`components-layout` for tabs, accordions and the like, `components-pickers` for the fields that choose a value). `tests/types.check.tsx` is only type-checked: it pins props that must stay required, such as `closeLabel`, a landmark's `label`, a calendar's `locale` and the `thumbLabels` of a range slider.
 
 The site at `ui.abnormalhq.com` is a Next.js app in `src/`. It renders each item from `registry/` directly, so a change shows up as soon as you save it. Every item needs a demo in `src/demos/<name>.tsx` and a place in `src/groups.ts`; `tests/site.test.ts` enforces both, and each demo's source is also the usage example on its page. The page also reads the item's source: the block comments at the top level become its design notes, and the `variants` of each `cva()` call become its variants table (`src/notes.ts`), so the reasoning in a comment reaches the page and the Markdown without being written twice.
 

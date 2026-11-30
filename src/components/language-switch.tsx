@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { Locale } from "@/site/i18n/locales";
-import { localeSwitchHref } from "@/site/i18n/locale-path";
+import type { Locale } from "~/i18n/locales";
+import { localeSwitchHref } from "~/i18n/locale-path";
 
 export function LanguageSwitch({ locale }: { locale: Locale }) {
   const pathname = usePathname() ?? "/";

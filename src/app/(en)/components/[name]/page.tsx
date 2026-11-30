@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import ComponentPage, { componentMetadata } from "@/site/site-pages/component-page";
-import { items } from "@/site/catalog";
+import ComponentPage, { componentMetadata } from "~/site-pages/component-page";
+import { items } from "~/catalog";
 
 type Props = { params: Promise<{ name: string }> };
 

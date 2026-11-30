@@ -1,4 +1,4 @@
-import { llmsTxt } from "@/site/markdown";
+import { llmsTxt } from "~/markdown";
 
 export const dynamic = "force-static";
 

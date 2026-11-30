@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { test } from "node:test";
 import { compile } from "tailwindcss";
-import { cn } from "../registry/lib/utils.ts";
+import { cn } from "@/lib/utils.ts";
 import ts from "typescript";
 import { satisfies } from "./support/semver.ts";
 

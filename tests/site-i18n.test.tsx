@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { act } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { SiteNav } from "@/site/components/site-nav";
-import { localeHref, localeSwitchHref } from "@/site/i18n/locale-path";
+import { SiteNav } from "~/components/site-nav";
+import { localeHref, localeSwitchHref } from "~/i18n/locale-path";
 
 const registry = JSON.parse(readFileSync("registry.json", "utf8")) as { items: { name: string }[] };
 const mounted: { unmount: () => Promise<void> }[] = [];

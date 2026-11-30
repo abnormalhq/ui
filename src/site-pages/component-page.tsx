@@ -8,14 +8,14 @@ import type { ComponentType } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "@/components/ui/disclosure";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
-import type { Locale } from "@/site/i18n/locales";
-import { localeHref } from "@/site/i18n/locale-path";
-import { catalog, getItem, installCommand } from "@/site/catalog";
-import { CodeBlock } from "@/site/components/code-block";
-import type { CodeLang } from "@/site/highlight";
-import { designNotes, variantsOf } from "@/site/notes";
-import { localizedDesignNotes } from "@/site/i18n/design-notes";
-import { registryCopy } from "@/site/registry-copy";
+import type { Locale } from "~/i18n/locales";
+import { localeHref } from "~/i18n/locale-path";
+import { catalog, getItem, installCommand } from "~/catalog";
+import { CodeBlock } from "~/components/code-block";
+import type { CodeLang } from "~/highlight";
+import { designNotes, variantsOf } from "~/notes";
+import { localizedDesignNotes } from "~/i18n/design-notes";
+import { registryCopy } from "~/registry-copy";
 
 type DemoProps = { copy?: Record<string, string>; locale?: string; hrefPrefix?: string };
 
@@ -56,7 +56,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
   const item = getItem(name);
   if (!item) notFound();
 
-  const { default: Demo } = (await import(`../demos/${item.name}.tsx`)) as { default: ComponentType<DemoProps> };
+  const { default: Demo } = (await import(`~/demos/${item.name}.tsx`)) as { default: ComponentType<DemoProps> };
   const groupIndex = catalog.findIndex(({ items: members }) => members.includes(item));
   const t = await getTranslations({ locale, namespace: "ItemPage" });
   const catalogT = await getTranslations({ locale, namespace: "Catalog" });

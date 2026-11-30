@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { groups } from "../src/groups.ts";
-import { type CodeLang, highlight, tokenClasses } from "../src/highlight.ts";
+import { groups } from "~/groups.ts";
+import { type CodeLang, highlight, tokenClasses } from "~/highlight.ts";
 
 const registry: { items: { name: string }[] } = JSON.parse(readFileSync("registry.json", "utf8"));
 const names = registry.items.map(({ name }) => name);
@@ -66,7 +66,7 @@ test("each token class draws exactly the color the theme would have written inli
 });
 
 test("the item pages read the design notes and the cva variants out of the sources", async () => {
-  const { designNotes, variantsOf } = await import("../src/notes.ts");
+  const { designNotes, variantsOf } = await import("~/notes.ts");
   const button = readFileSync("registry/ui/button.tsx", "utf8");
   assert.match(designNotes(button)[0]!, /^A uniform 32px height/);
   assert.deepEqual(variantsOf(button), [
@@ -102,7 +102,7 @@ test("the item pages read the design notes and the cva variants out of the sourc
 });
 
 test("variantsOf reads only static property assignments from each bare cva call", async () => {
-  const { variantsOf } = await import("../src/notes.ts");
+  const { variantsOf } = await import("~/notes.ts");
   const code = String.raw`
     const misleading = "cva('string', { variants: { fake: { value: {} } } })";
     // cva("comment", { variants: { fake: { value: {} } } });

@@ -1,5 +1,5 @@
-import { designMarkdown } from "@/site/design";
-import { markdownResponse } from "@/site/markdown";
+import { designMarkdown } from "~/design";
+import { markdownResponse } from "~/markdown";
 
 export const dynamic = "force-static";
 
