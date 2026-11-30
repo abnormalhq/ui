@@ -21,6 +21,7 @@ import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/compone
 import { Toggle } from "@/components/ui/toggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DefaultMark } from "@/components/ui/default-mark";
+import { TimeSeriesChart } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
@@ -777,4 +778,66 @@ test("a disabled child stays the same element as its tooltip opens", async () =>
   await hover(container.querySelector('[data-slot="tooltip-disabled-trigger"]')!);
   assert.ok(before.getAttribute("aria-describedby"));
   assert.equal(container.querySelector("button"), before);
+});
+
+test("a TimeSeriesChart's arrow keys stop on every step, gaps and zero bars too, and Escape closes the reading", async () => {
+  const tooltip = () => document.querySelector<HTMLElement>(".ts-chart-tooltip");
+  const press = (target: Element, key: string) =>
+    act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    });
+  const lines = await mount(
+    <TimeSeriesChart
+      label="Delay"
+      times={[0, 1, 2, 3]}
+      series={[{ key: "delay", label: "Delay", color: "var(--chart-1)", values: [4, null, null, 6] }]}
+      formatValue={(value) => `${value} ms`}
+      formatTime={(time) => `T${time}`}
+      initialWidth={480}
+    />,
+  );
+  const svg = lines.container.querySelector("svg[role]")!;
+  await act(async () => (svg as SVGElement).focus());
+  assert.equal(tooltip()?.textContent, "T0Delay4 ms");
+  await press(svg, "ArrowRight");
+  assert.equal(tooltip()?.textContent, "T1Delay—");
+  await press(svg, "ArrowRight");
+  assert.equal(tooltip()?.textContent, "T2Delay—");
+  // Escape closes the reading and leaves the chart focused; the arrows open it again.
+  const outer = mock.fn((event: KeyboardEvent) => event.key);
+  document.addEventListener("keydown", outer);
+  await press(svg, "Escape");
+  assert.equal(tooltip()?.hidden, true);
+  assert.equal(document.activeElement, svg);
+  const escapes = () => outer.mock.calls.filter((call) => call.result === "Escape").length;
+  assert.equal(escapes(), 0);
+  await press(svg, "ArrowRight");
+  assert.equal(tooltip()?.hidden, false);
+  // With nothing focused, Escape is left to an enclosing dialog.
+  await press(svg, "Escape");
+  await press(svg, "Escape");
+  assert.equal(escapes(), 1);
+  document.removeEventListener("keydown", outer);
+  await lines.unmount();
+  mounted.splice(mounted.indexOf(lines), 1);
+
+  const bars = await mount(
+    <TimeSeriesChart
+      label="Messages"
+      times={[0, 1, 2]}
+      series={[
+        { key: "sent", label: "Sent", color: "var(--chart-1)", values: [3, 0, 5] },
+        { key: "received", label: "Received", color: "var(--chart-2)", values: [1, 0, 2] },
+      ]}
+      kind="bars"
+      stacked
+      formatValue={String}
+      formatTime={(time) => `T${time}`}
+      initialWidth={480}
+    />,
+  );
+  const barSvg = bars.container.querySelector("svg[role]")!;
+  await act(async () => (barSvg as SVGElement).focus());
+  await press(barSvg, "ArrowRight");
+  assert.equal(tooltip()?.textContent, "T1Sent0Received0");
 });
