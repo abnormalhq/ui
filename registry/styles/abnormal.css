@@ -948,9 +948,11 @@
 
 /*
  * Keep phone inputs at 16px, to stop iOS zooming the whole page on focus.
+ * Only where the primary pointer is touch: the zoom comes with a tap, so a narrow desktop window keeps its inputs at the size
+ * of the buttons and chips beside them instead of a field 3-4px larger than its row.
  * Outside any layer on purpose: the controls set their size with text-base, and a utility beats anything in @layer base.
  */
-@media (max-width: 639px) {
+@media (max-width: 639px) and (pointer: coarse) {
   [data-slot="input"],
   [data-slot="textarea"],
   [data-slot="native-select"],
