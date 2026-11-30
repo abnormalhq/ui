@@ -169,7 +169,7 @@ test("a row's hint shows alone in the expanded row's tooltip, and after the name
   const tooltips = () =>
     [...document.querySelectorAll('[data-slot="tooltip-content"]')].map((tooltip) => tooltip.textContent);
   await mount(
-    <Sidebar>
+    <Sidebar shortcut="b">
       <SidebarNav label="Main">
         <SidebarItem icon={<svg />} label="Inbox" count={12} hint={<kbd>⌘1</kbd>} aria-keyshortcuts="Meta+1" />
         <SidebarItem icon={<svg />} label="Archive" />
@@ -183,6 +183,13 @@ test("a row's hint shows alone in the expanded row's tooltip, and after the name
   assert.equal(inbox.getAttribute("aria-keyshortcuts"), "Meta+1");
   await pointer(inbox, "pointermove");
   assert.deepEqual(tooltips(), ["⌘1"]);
+  // Folding under the open hint forgets it, so the rail does not show it until the row is hovered again.
+  await press(document.body, "b", { metaKey: true });
+  await tick(350);
+  assert.deepEqual(tooltips(), []);
+  await press(document.body, "b", { metaKey: true });
+  await tick(350);
+  assert.deepEqual(tooltips(), []);
   await pointer(inbox, "pointerout");
   // A row without a hint still has no tooltip while its name shows.
   await pointer(label("Archive").closest("button")!, "pointermove");
