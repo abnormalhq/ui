@@ -50,8 +50,9 @@ const CHART_THEME = {
 } as React.CSSProperties;
 
 const GRID = { stroke: "var(--border)", strokeOpacity: 1 };
-// Tick labels in the theme's smallest text, at full strength: the host's color is already the secondary text color.
-const TICK_LABELS = { fontSize: 12, opacity: 1 };
+// Tick labels in the theme's smallest text, at full strength since the host's color is already the secondary text
+// color, and thinned so that neighbours keep a gap between them on a narrow screen.
+const TICK_LABELS = { fontSize: 12, opacity: 1, thin: { minGap: 12 } };
 
 /** The value axis's top: the largest single value, or the largest sum of one step when the bars are stacked. */
 function seriesPeak(series: readonly ChartSeries[], count: number, stacked: boolean): number {
@@ -217,7 +218,8 @@ function TimeSeriesChart({
     const interaction = {
       focus: "group-x" as const,
       maxFocusDistance: Number.POSITIVE_INFINITY,
-      focusRing: false,
+      // A line marks the hovered values with rings; bars have the band behind them instead.
+      focusRing: kind !== "bars",
       tooltip: { use: tooltip, content, anchor: "group-center" as const, placement: ["right", "left"] as const },
     };
 
@@ -288,10 +290,23 @@ function TimeSeriesChart({
       ...ends,
       crosshair({ x: true, y: false }),
     ];
+    // A label centred on a tick at either end of the line would run past the plot and under the value axis's labels,
+    // so those lean inward.
+    const first = times[0] ?? 0;
+    const last = times[count - 1] ?? 1;
+    const edge = (last - first) * 0.04;
+    const lineAxis = {
+      ...xAxis,
+      tickLabels: {
+        ...TICK_LABELS,
+        anchor: ({ value }: { value: number }) =>
+          value - first <= edge ? ("start" as const) : last - value <= edge ? ("end" as const) : ("middle" as const),
+      },
+    };
     return defineChart({
       marks,
       scales: {
-        x: { scale: scaleLinear().domain([times[0] ?? 0, times[count - 1] ?? 1]), axis: xAxis },
+        x: { scale: scaleLinear().domain([first, last]), axis: lineAxis },
         y,
       },
       ...interaction,
