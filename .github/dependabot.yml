@@ -8,10 +8,6 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Shanghai
-    # Open a PR only a few days after a new version is released, to avoid versions that are withdrawn or poisoned right after release.
-    cooldown:
-      default-days: 3
-      semver-major-days: 14
     open-pull-requests-limit: 10
     commit-message:
       prefix: chore
@@ -37,8 +33,6 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Shanghai
-    cooldown:
-      default-days: 3
     commit-message:
       prefix: ci
     groups:
