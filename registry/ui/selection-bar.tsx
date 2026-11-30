@@ -103,13 +103,15 @@ function SelectionBar({
       )}
       {some && (
         <>
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
-          {/* A disabled fieldset disables every control in it, from the server markup on; inert also stops a link. */}
+          <span aria-hidden="true" className="mx-1 h-4 w-px bg-border max-sm:hidden" />
+          {/* A disabled fieldset disables every control in it, from the server markup on; inert also stops a link.
+              On a phone the actions take a row of their own under the count and the clear button, rather than being
+              squeezed beside them into a column of one button each. */}
           <fieldset
             data-slot="selection-bar-actions"
             disabled={disabled}
             inert={disabled}
-            className="m-0 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 border-0 p-0"
+            className="m-0 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 border-0 p-0 max-sm:order-last max-sm:basis-full"
           >
             {children}
           </fieldset>

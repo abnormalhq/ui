@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
  * `warning` the amber of something about to happen or under way, `destructive` and `success` the outcome of the
  * whole page. It is a status region, so a screen reader reads it when it appears without interrupting; pass
  * `role="alert"` for one that must interrupt.
- * The text takes the free width and is cut to one line on a narrow pane; a BannerAction and a BannerClose follow it.
+ * The text takes the free width; a BannerMeta, a BannerAction and a BannerClose follow it. On a narrow pane the text
+ * keeps the first 12rem of the row and what follows moves under it, so the message is never cut to a word for the sake
+ * of a time; a message longer than the row wraps to a second line and is cut after it.
  * `panel` is the same message as a block of its own, rounded and bordered all round, in larger type: the verdict at
  * the top of a status page, where the tint is the signal. BannerDot leads it with a dot in the tone's color.
  * Icons come in as children: the banner imports none, so a page that shows one ships no script for it.
@@ -73,7 +75,7 @@ function BannerText({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="banner-text"
       className={cn(
-        "min-w-0 flex-1 truncate group-data-[variant=panel]/banner:flex group-data-[variant=panel]/banner:items-center group-data-[variant=panel]/banner:gap-2 group-data-[variant=panel]/banner:text-lg group-data-[variant=panel]/banner:font-medium group-data-[variant=panel]/banner:whitespace-normal",
+        "line-clamp-2 min-w-0 flex-1 basis-[min(12rem,100%)] group-data-[variant=panel]/banner:flex group-data-[variant=panel]/banner:items-center group-data-[variant=panel]/banner:gap-2 group-data-[variant=panel]/banner:text-lg group-data-[variant=panel]/banner:font-medium group-data-[variant=panel]/banner:whitespace-normal",
         className,
       )}
       {...props}
@@ -101,7 +103,11 @@ function BannerMeta({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="banner-meta"
-      className={cn("shrink-0 text-xs text-muted-foreground tabular-nums", className)}
+      className={cn(
+        // In a strip led by an icon, a time that moves under the text lines up with the text, not the icon.
+        "shrink-0 text-xs text-muted-foreground tabular-nums group-data-[variant=strip]/banner:group-has-[>svg]/banner:ps-7",
+        className,
+      )}
       {...props}
     />
   );
