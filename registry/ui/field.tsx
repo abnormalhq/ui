@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { DefaultMark } from "@/components/ui/default-mark";
 import { FieldMessage } from "@/components/ui/field-message";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -105,10 +106,31 @@ function FieldControl({ "aria-describedby": describedBy, ...props }: React.Compo
 /**
  * The line under the control: its children are the description, and the Field's error replaces them while there is
  * one. It keeps its place in the DOM while empty, so the control's aria-describedby has something to find.
+ * `defaultMark` is the field's default in the page's words ("Default: 30 days"), set as a DefaultMark at the end of the
+ * line, so the control describes it too.
  */
-function FieldHint({ className, children, ...props }: Omit<React.ComponentProps<typeof FieldMessage>, "tone" | "id">) {
+function FieldHint({
+  className,
+  children,
+  defaultMark,
+  ...props
+}: Omit<React.ComponentProps<typeof FieldMessage>, "tone" | "id"> & {
+  /** The default, in the page's words, shown as a DefaultMark after the description. */
+  defaultMark?: React.ReactNode;
+}) {
   const field = useField("FieldHint");
   const error = field.error;
+  const marked =
+    defaultMark === undefined || defaultMark === null || defaultMark === false ? (
+      children
+    ) : (
+      // One inline run, so the mark follows the last word and wraps with it instead of standing in a column of its own.
+      <span>
+        {children}
+        {children === undefined || children === null || children === false || children === "" ? null : " "}
+        <DefaultMark>{defaultMark}</DefaultMark>
+      </span>
+    );
   return (
     <FieldMessage
       // A new element when an error arrives: an alert is read out as it is inserted, even when its words were the hint's.
@@ -120,19 +142,20 @@ function FieldHint({ className, children, ...props }: Omit<React.ComponentProps<
       className={className}
       {...props}
     >
-      {error ?? children}
+      {error ?? marked}
     </FieldMessage>
   );
 }
 
 /**
  * A setting row with a Switch: the name and a line about it on the left, the switch on the right, and the whole row
- * a Field, so the name labels the switch and the line describes it. Every Switch prop reaches the switch; `label` and
- * `description` are the page's words, and `className` styles the row.
+ * a Field, so the name labels the switch and the line describes it. Every Switch prop reaches the switch; `label`,
+ * `description` and `defaultMark` ("Default: on") are the page's words, and `className` styles the row.
  */
 function SwitchField({
   label,
   description,
+  defaultMark,
   error,
   id,
   className,
@@ -141,12 +164,14 @@ function SwitchField({
 }: Omit<React.ComponentProps<typeof Switch>, "aria-label" | "aria-labelledby"> & {
   label: React.ReactNode;
   description?: React.ReactNode;
+  /** Whether the switch starts on or off, in the page's words, shown as a DefaultMark after the description. */
+  defaultMark?: React.ReactNode;
   error?: React.ReactNode;
 }) {
   return (
     <Field id={id} error={error} disabled={disabled} orientation="row" className={className}>
       <FieldLabel>{label}</FieldLabel>
-      <FieldHint>{description}</FieldHint>
+      <FieldHint defaultMark={defaultMark}>{description}</FieldHint>
       <FieldControl>
         <Switch {...props} />
       </FieldControl>

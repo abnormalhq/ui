@@ -88,12 +88,24 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   );
 }
 
-function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+/**
+ * One option. `mark` sits after its name in the list but not on the trigger, which shows the name alone: a
+ * DefaultMark on the option a setting starts with.
+ */
+function SelectItem({
+  className,
+  children,
+  mark,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+  /** Shown after the name in the list only, such as a DefaultMark. */
+  mark?: React.ReactNode;
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 min-h-7 rounded-chip py-1 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-2 min-h-7 rounded-chip py-1 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}
@@ -103,7 +115,9 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
           <CheckIcon className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {/* Laid out here rather than from the item, so that a mark after the name is not taken for it. */}
+      <SelectPrimitive.ItemText className="flex min-w-0 items-center gap-2">{children}</SelectPrimitive.ItemText>
+      {mark}
     </SelectPrimitive.Item>
   );
 }
