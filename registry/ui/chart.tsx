@@ -66,9 +66,11 @@ function targetFirst<TPoint extends { markId: string }>(points: readonly TPoint[
   return target ? [target, ...points.filter((point) => point !== target)] : [...points];
 }
 // The pointer over a value's dot focuses that value's step, even where the dot reaches past the halfway mark to the
-// step before it on a dense chart; elsewhere it focuses the nearest step. The radius covers the dot and its ring.
+// step before it on a dense chart; elsewhere it focuses the nearest step. The radius is the dot's painted edge, ring
+// included. The step's target still anchors the group: a dot and a target share the same empty group, a group keeps
+// one point of each, and the arrow keys know only targets.
 const VALUE_DOT = "chart-value-dot";
-const VALUE_HIT_RADIUS = 6;
+const VALUE_HIT_RADIUS = 5;
 function valueUnder<TPoint extends { markId: string; x: number; y: number }>(
   points: readonly TPoint[],
   x: number,
@@ -88,7 +90,9 @@ function valueUnder<TPoint extends { markId: string; x: number; y: number }>(
 const STEP_FOCUS: typeof focusGroupX = {
   resolve: (points, context) => {
     const value = valueUnder(points, context.x, context.y);
-    return targetFirst(value ? focusGroupX.group(points, { point: value }) : focusGroupX.resolve(points, context));
+    if (!value) return targetFirst(focusGroupX.resolve(points, context));
+    const target = points.find((point) => isStepTarget(point) && point.xValue === value.xValue);
+    return targetFirst(focusGroupX.group(points, { point: target ?? value }));
   },
   group: (points, context) => targetFirst(focusGroupX.group(points, context)),
   navigation: (points) => focusGroupX.navigation(points.filter(isStepTarget)),

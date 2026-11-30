@@ -932,4 +932,9 @@ test("on a dense TimeSeriesChart, pointing at the edge of a value's dot reads th
     );
   });
   assert.equal(document.querySelector(".ts-chart-tooltip__title")?.textContent, "T59");
+  // The arrow keys go on from that step.
+  await act(async () => {
+    svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+  });
+  assert.equal(document.querySelector(".ts-chart-tooltip__title")?.textContent, "T58");
 });
