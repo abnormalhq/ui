@@ -39,20 +39,21 @@ export default function DefaultMarkDemo({ copy: overrides = {} }: { copy?: Parti
     <div className="grid w-full max-w-sm gap-6">
       <Field>
         <FieldLabel>{copy.retention}</FieldLabel>
-        <FieldControl>
-          <Select defaultValue="90">
+        <Select defaultValue="90">
+          {/* The label's id goes to the trigger: Select itself renders no element to take it. */}
+          <FieldControl>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {retentionOptions.map(({ value, label }) => (
-                <SelectItem key={value} value={value} mark={mark(value, DEFAULT_RETENTION)}>
-                  {copy[label]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldControl>
+          </FieldControl>
+          <SelectContent>
+            {retentionOptions.map(({ value, label }) => (
+              <SelectItem key={value} value={value} mark={mark(value, DEFAULT_RETENTION)}>
+                {copy[label]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <RadioGroup defaultValue="compact" aria-label={copy.density}>
         {(["comfortable", "compact"] as const).map((value) => (

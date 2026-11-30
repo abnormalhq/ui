@@ -19,14 +19,17 @@ const options = [
   { value: "zh", labelKey: "chinese", lang: "zh-CN" },
 ] as const;
 
+/* Following the browser is where a visitor starts, so it is both the first choice and the one marked as the default. */
+const DEFAULT_LOCALE = "auto";
+
 /* The page holds the choice (a cookie, a saved preference) and writes it back; following the browser is where a visitor starts. */
 export default function LanguagePickerDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };
-  const [locale, setLocale] = useState("en");
+  const [locale, setLocale] = useState<string>(DEFAULT_LOCALE);
   const localizedOptions = options.map(({ labelKey, ...option }) => ({
     ...option,
     label: copy[labelKey],
-    mark: option.value === "auto" ? <DefaultMark>{copy.default}</DefaultMark> : undefined,
+    mark: option.value === DEFAULT_LOCALE ? <DefaultMark>{copy.default}</DefaultMark> : undefined,
   }));
   const current = localizedOptions.find((option) => option.value === locale)!;
   return (

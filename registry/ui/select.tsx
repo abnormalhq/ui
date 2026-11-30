@@ -96,14 +96,19 @@ function SelectItem({
   className,
   children,
   mark,
+  "aria-describedby": describedBy,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Item> & {
   /** Shown after the name in the list only, such as a DefaultMark. */
   mark?: React.ReactNode;
 }) {
+  // The option's name is its ItemText alone (Radix labels it by that), so the mark is announced as its description instead.
+  const markId = React.useId();
+  const hasMark = mark !== undefined && mark !== null && mark !== false;
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      aria-describedby={hasMark ? [describedBy, markId].filter(Boolean).join(" ") : describedBy}
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 min-h-7 rounded-chip py-1 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
@@ -117,7 +122,7 @@ function SelectItem({
       </span>
       {/* Laid out here rather than from the item, so that a mark after the name is not taken for it. */}
       <SelectPrimitive.ItemText className="flex min-w-0 items-center gap-2">{children}</SelectPrimitive.ItemText>
-      {mark}
+      {hasMark ? <span id={markId}>{mark}</span> : null}
     </SelectPrimitive.Item>
   );
 }
