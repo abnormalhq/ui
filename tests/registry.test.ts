@@ -470,16 +470,17 @@ test("the type scale is variable-based, and the compact density tightens spacing
       value!,
     ]),
   );
-  assert.equal(compact["--spacing"], "3.5px");
-  assert.equal(compact["--text-base"], "13px");
+  // In rem, as the default scale is, so both follow the reader's own text size: 3.5px and 13px at the default 16px.
+  assert.equal(compact["--spacing"], "0.21875rem");
+  assert.equal(compact["--text-base"], "0.8125rem");
   assert.equal(compact["--leading-body"], "1.45");
   // 2xs is the floor for meta text and the display scale is for marketing lines: neither shrinks.
   assert.ok(!Object.keys(compact).some((name) => name.startsWith("--text-2xs") || name.startsWith("--text-display")));
   // Every interface size it changes is smaller than the default it replaces.
   for (const [name, value] of Object.entries(compact)) {
     if (!/^--text-[a-z0-9]+$/.test(name)) continue;
-    const base = theme.match(new RegExp(`\\n  ${name}: (\\d+)px;`))![1]!;
-    assert.ok(Number.parseFloat(value) < Number(base), `${name} ${value} is not below ${base}px`);
+    const base = theme.match(new RegExp(`\\n  ${name}: ([\\d.]+)rem;`))![1]!;
+    assert.ok(Number.parseFloat(value) < Number(base), `${name} ${value} is not below ${base}rem`);
   }
   // The smallest targets keep the 24px WCAG minimum when the spacing step shrinks.
   const button = readFileSync("registry/ui/button.tsx", "utf8");
@@ -660,14 +661,15 @@ test("reduced motion keeps an indeterminate progress bar alive, without a sweep"
   assert.doesNotMatch(frames, /transform|translate/);
 });
 
-test("phone inputs stay at 16px outside any layer, on touch screens only", () => {
+test("phone inputs stay at 16px or more outside any layer, on touch screens only", () => {
   const rule = theme.lastIndexOf('[data-slot="native-select"]');
   assert.ok(rule > theme.lastIndexOf("@layer base"));
   assert.ok(theme.slice(theme.lastIndexOf("}\n\n", rule)).startsWith("}\n\n"));
   // iOS zooms on a tap, so a narrow window with a mouse keeps its inputs at the size of the buttons beside them.
   const block = theme.slice(theme.lastIndexOf("@media", rule), theme.indexOf("}\n}", rule));
   assert.match(block, /^@media \(width < 40rem\) and \(pointer: coarse\) \{/);
-  assert.match(block, /font-size: 16px;/);
+  // Never below 16px, and larger with a larger default or system text size.
+  assert.match(block, /font-size: max\(16px, 1rem\);/);
 });
 
 test("figures are proportional by default, so Inter's hyphens and dashes keep their width", () => {

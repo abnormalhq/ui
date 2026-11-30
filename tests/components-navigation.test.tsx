@@ -37,6 +37,15 @@ afterEach(async () => {
   mock.restoreAll();
 });
 
+/**
+ * Answers CSS.supports for the rest of a test. happy-dom hands out a new CSS object on every read of the global, so
+ * the method is replaced on their prototype; afterEach restores it.
+ */
+const cssSupports = (answer: (property: string, value?: string) => boolean) =>
+  mock.method(Object.getPrototypeOf(CSS) as { supports: typeof CSS.supports }, "supports", answer);
+/** The script's fade, as in a browser without scroll-driven animations; the theme draws it where they exist. */
+const scriptedFade = () => cssSupports(() => false);
+
 /** A key, the way a keyboard sends it, then a tick for Radix to move a roving focus. */
 const press = async (element: Element, key: string, init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
@@ -621,6 +630,7 @@ test("Tabs with the pill look keep the tab keyboard and mark the current tab", a
 });
 
 test("a ScrollArea strip turns a vertical wheel sideways until an end, and fades the edges with more content", async () => {
+  scriptedFade();
   await mount(
     <ScrollArea aria-label="Filters" strip fade>
       <div className="flex">filters</div>
@@ -654,6 +664,7 @@ test("a ScrollArea strip turns a vertical wheel sideways until an end, and fades
 
 /** A strip whose viewport is 100px wide over 300px of content, and a wheel turn on it. */
 async function strip(direction: "ltr" | "rtl") {
+  scriptedFade();
   await mount(
     <ScrollArea aria-label="Filters" strip fade>
       <div className="flex">filters</div>
@@ -749,6 +760,7 @@ test("a Toc that stays mounted follows the links of the next document rendered i
 });
 
 test("a ScrollFade under PageHeaderActions fades the cut-off end of the row and turns a wheel sideways", async () => {
+  scriptedFade();
   const ref = { current: null as HTMLDivElement | null };
   await mount(
     <PageHeaderActions scroll asChild>
@@ -770,6 +782,25 @@ test("a ScrollFade under PageHeaderActions fades the cut-off end of the row and 
   row.dispatchEvent(event);
   assert.equal(event.defaultPrevented, true);
   assert.equal(row.scrollLeft, 40);
+});
+
+test("where scroll-driven animations exist, the theme draws the fade and no script masks the row", async () => {
+  cssSupports((property, value) => property === "animation-timeline" && value === "scroll()");
+  await mount(
+    <ScrollArea aria-label="Filters" orientation="both" fade>
+      <div>rows</div>
+    </ScrollArea>,
+  );
+  const viewport = document.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+  assert.equal(viewport.dataset.scrollFade, "both");
+  Object.defineProperty(viewport, "scrollWidth", { configurable: true, value: 300 });
+  Object.defineProperty(viewport, "clientWidth", { configurable: true, value: 100 });
+  viewport.scrollLeft = 50;
+  await act(async () => void viewport.dispatchEvent(new Event("scroll")));
+  await tick(30);
+  assert.equal(viewport.style.maskImage, "");
+  await mounted.pop()!.unmount();
+  assert.equal(viewport.dataset.scrollFade, undefined, "the attribute goes with the hook");
 });
 
 function NavigableList({
