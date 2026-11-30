@@ -150,7 +150,7 @@ function TabsTrigger({
         // The list's direction, not a tab's own: a tab whose label is set dir="ltr" must not turn the arrows round.
         const rtl = list.closest("[dir]")?.getAttribute("dir") === "rtl";
         const forward = intent === "first" || (intent === "next" && !rtl) || (intent === "prev" && rtl);
-        const ordered = forward ? tabs : tabs.toReversed();
+        const ordered = forward ? tabs : tabs.slice().reverse();
         let candidates = ordered;
         if (intent === "prev" || intent === "next") {
           const after = ordered.indexOf(tab) + 1;
