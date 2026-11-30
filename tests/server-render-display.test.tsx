@@ -19,6 +19,7 @@ import {
   clipTrackMinWidth,
 } from "@/components/ui/clip-track";
 import { ProductMark, productFaviconSvg, type Product } from "@/components/ui/brand-mark";
+import { ChartLegend, Sparkline, TimeSeriesChart } from "@/components/ui/chart";
 import { CodeBlock } from "@/components/ui/code-block";
 import { DescriptionDetails, DescriptionItem, DescriptionList } from "@/components/ui/description-list";
 import { EmptyState, EmptyStateTitle } from "@/components/ui/empty-state";
@@ -57,6 +58,91 @@ test("a BadgeDot is decoration unless it is given a label", () => {
   assert.match(named, /role="img"/);
   assert.match(named, /aria-label="New replies"/);
   assert.doesNotMatch(named, /aria-hidden/);
+});
+
+test("a TimeSeriesChart renders its SVG on the server: named, with the caller's ticks and words", () => {
+  const series = [
+    { key: "sent", label: "Sent", color: "var(--chart-1)", values: [3, null, 5, 8] },
+    { key: "received", label: "Received", color: "var(--chart-2)", values: [1, 2, null, 4] },
+  ];
+  const html = renderToStaticMarkup(
+    <TimeSeriesChart
+      label="Messages per hour"
+      times={[0, 1, 2, 3]}
+      series={series}
+      kind="bars"
+      stacked
+      xTicks={[0, 2]}
+      formatValue={(value) => `${value} msgs`}
+      formatTick={(value) => `${value}`}
+      formatTime={(time) => `T${time}`}
+      initialWidth={480}
+    />,
+  );
+  assert.match(html, /^<div data-slot="chart"/);
+  assert.match(html, /<svg[^>]*aria-label="Messages per hour"/);
+  assert.match(html, /--ts-chart-1:var\(--chart-1\)/);
+  // The time axis labels only the times it was given; the value axis runs in round steps to just above the stacked
+  // peak, 12, and to no more.
+  assert.match(html, />T0</);
+  assert.match(html, />T2</);
+  assert.doesNotMatch(html, />T1</);
+  assert.match(html, />15</);
+  assert.doesNotMatch(html, />20</);
+  // No series is empty, so the empty line stays away.
+  assert.doesNotMatch(html, /No data/);
+
+  const empty = renderToStaticMarkup(
+    <TimeSeriesChart
+      label="Delay"
+      times={[0, 1]}
+      series={[{ key: "delay", label: "Delay", color: "var(--chart-3)", values: [null, null] }]}
+      formatValue={String}
+      formatTime={String}
+      empty="No data"
+    />,
+  );
+  assert.match(empty, />No data<\/p>/);
+});
+
+test("a TimeSeriesChart can focus every step, draws series that share a key, and tops its axis above a fractional peak", () => {
+  const html = renderToStaticMarkup(
+    <TimeSeriesChart
+      label="Messages per hour"
+      times={[0, 1, 2, 3]}
+      series={[
+        { key: "same", label: "Sent", color: "var(--chart-1)", values: [3, 0, null, 15.001] },
+        { key: "same", label: "Received", color: "var(--chart-2)", values: [1, 0, null, 2] },
+      ]}
+      kind="bars"
+      formatValue={String}
+      formatTime={(time) => `T${time}`}
+      initialWidth={480}
+    />,
+  );
+  // An invisible target stands at each of the four steps, the two with no bars among them.
+  const targets = html.match(/<g[^>]*ts-chart__band-x[^>]*>(.*?)<\/g>/)?.[1] ?? "";
+  assert.equal(targets.match(/<rect/g)?.length, 4);
+  // Both series draw their bars although their keys are the same: two for each of the two steps with values.
+  const bars = html.match(/<g[^>]*ts-chart__bar-y[^>]*>(.*?)<\/g>/)?.[1] ?? "";
+  assert.equal(bars.match(/<(rect|path)/g)?.length, 4);
+  // A peak just over 15 needs a tick above it.
+  assert.match(html, />20</);
+});
+
+test("a ChartLegend names each series beside its color; a Sparkline is hidden from screen readers", () => {
+  const legend = renderToStaticMarkup(
+    <ChartLegend
+      series={[{ key: "a", label: "Sent", color: "var(--chart-1)", values: [] }]}
+      kind="bars"
+      extra={() => "12"}
+    />,
+  );
+  assert.match(legend, /background:var\(--chart-1\)/);
+  assert.match(legend, />Sent<\/span><span class="tabular-nums">12<\/span>/);
+  const spark = renderToStaticMarkup(<Sparkline label="Delay" times={[0, 1, 2]} values={[4, null, 6]} alerts={[1]} />);
+  assert.match(spark, /^<div aria-hidden="true" data-slot="sparkline"/);
+  assert.match(spark, /<svg/);
 });
 
 test("an UptimeBar is one named image of titled bars, colored by status, with no script", () => {

@@ -1157,6 +1157,20 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Values over time as lines or stacked bars, drawn with TanStack Charts in the theme's chart colors, with a crosshair and tooltip by pointer or keyboard, a legend and a sparkline.",
+      "dependencies": ["@tanstack/charts@1.5.0"],
+      "registryDependencies": ["@abnormal/utils"],
+      "files": [
+        {
+          "path": "registry/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "status-label",
       "type": "registry:ui",
       "title": "Status Label",
