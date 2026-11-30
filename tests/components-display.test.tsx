@@ -906,3 +906,30 @@ test("a TimeSeriesChart's arrow keys go on from the step the pointer last pointe
   });
   assert.equal(title(), "T3");
 });
+
+test("on a dense TimeSeriesChart, pointing at the edge of a value's dot reads that value, not its neighbour's", async () => {
+  const times = Array.from({ length: 60 }, (_, index) => index);
+  const view = await mount(
+    <TimeSeriesChart
+      label="Speed"
+      times={times}
+      series={[{ key: "speed", label: "Speed", color: "var(--chart-1)", values: times }]}
+      formatValue={String}
+      formatTime={(time) => `T${time}`}
+      initialWidth={240}
+      height={200}
+    />,
+  );
+  const svg = view.container.querySelector("svg[role]")!;
+  const box = { x: 0, y: 0, left: 0, top: 0, right: 240, bottom: 200, width: 240, height: 200 };
+  svg.getBoundingClientRect = () => ({ ...box, toJSON: () => box });
+  // The latest value's dot; its left edge lies nearer the step before it than its own.
+  const dot = [...svg.querySelectorAll("circle")].at(-1)!;
+  const [cx, cy] = [Number(dot.getAttribute("cx")), Number(dot.getAttribute("cy"))];
+  await act(async () => {
+    svg.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: cx - 3, clientY: cy }),
+    );
+  });
+  assert.equal(document.querySelector(".ts-chart-tooltip__title")?.textContent, "T59");
+});

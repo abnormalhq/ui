@@ -65,8 +65,31 @@ function targetFirst<TPoint extends { markId: string }>(points: readonly TPoint[
   const target = points.find(isStepTarget);
   return target ? [target, ...points.filter((point) => point !== target)] : [...points];
 }
+// The pointer over a value's dot focuses that value's step, even where the dot reaches past the halfway mark to the
+// step before it on a dense chart; elsewhere it focuses the nearest step. The radius covers the dot and its ring.
+const VALUE_DOT = "chart-value-dot";
+const VALUE_HIT_RADIUS = 6;
+function valueUnder<TPoint extends { markId: string; x: number; y: number }>(
+  points: readonly TPoint[],
+  x: number,
+  y: number,
+): TPoint | undefined {
+  let nearest: TPoint | undefined;
+  let distance = VALUE_HIT_RADIUS;
+  for (const point of points) {
+    if (!point.markId.startsWith(VALUE_DOT)) continue;
+    const next = Math.hypot(point.x - x, point.y - y);
+    if (next > distance) continue;
+    nearest = point;
+    distance = next;
+  }
+  return nearest;
+}
 const STEP_FOCUS: typeof focusGroupX = {
-  resolve: (points, context) => targetFirst(focusGroupX.resolve(points, context)),
+  resolve: (points, context) => {
+    const value = valueUnder(points, context.x, context.y);
+    return targetFirst(value ? focusGroupX.group(points, { point: value }) : focusGroupX.resolve(points, context));
+  },
   group: (points, context) => targetFirst(focusGroupX.group(points, context)),
   navigation: (points) => focusGroupX.navigation(points.filter(isStepTarget)),
 };
@@ -296,14 +319,22 @@ function TimeSeriesChart({
 
     const lone = series.length === 1;
     // A value with no neighbour draws nothing as a line, so it gets a dot, as does each line's latest value.
-    const ends = series.map((item) => {
+    const ends = series.map((item, position) => {
       const last = item.values.findLastIndex((value) => value !== null);
       const rows = item.values.flatMap((value, index) =>
         value !== null && (index === last || (item.values[index - 1] == null && item.values[index + 1] == null))
           ? [{ time: times[index] ?? 0, value }]
           : [],
       );
-      return dot(rows, { x: "time", y: "value", fill: item.color, stroke: "var(--card)", strokeWidth: 2, r: 4 });
+      return dot(rows, {
+        id: `${VALUE_DOT}-${position}`,
+        x: "time",
+        y: "value",
+        fill: item.color,
+        stroke: "var(--card)",
+        strokeWidth: 2,
+        r: 4,
+      });
     });
     // A ring on each series' value at the focused step.
     const rings = series.map((item) =>
