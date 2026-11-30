@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 /**
  * Says which value a setting has until someone changes it, so changing it never feels like a step into the unknown.
  * It is a quiet outlined chip in the page's words, and it goes where the choice is named:
- * after the default option of a Select (SelectItem's `mark`, so the list shows it and the trigger does not), after the
- * label of the default radio, or in a field's hint for a switch, a number or a segmented control ("Default: on",
- * "Default: 30 days"; FieldHint's and SwitchField's `defaultMark`). A native `<option>` cannot hold it: write the word
- * into the option's text instead. Read the default from the constant the save path uses, never from a copy of it.
+ * after the default option of a Select (SelectItem's `mark`, so the list shows it and the trigger does not) or of a
+ * language menu (LanguageOption's `mark`), after the label of the default radio, or in a field's hint for a switch, a
+ * number or a segmented control ("Default: on", "Default: 30 days"; FieldHint's and SwitchField's `defaultMark`). A
+ * native `<option>` cannot hold it: write the word into the option's text instead. Read the default from the constant
+ * the save path uses, never from a copy of it.
  */
 function DefaultMark({ className, ...props }: React.ComponentProps<"span">) {
   return (

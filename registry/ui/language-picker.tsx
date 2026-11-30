@@ -24,6 +24,11 @@ type LanguageOption = {
   lang?: string;
   /** For a site with a page per language: the same page in this language, which the option opens as a link. */
   href?: string;
+  /**
+   * After the name in the menu but not on the button: a DefaultMark on the option a visitor starts with ("auto",
+   * following the browser), as SelectItem's `mark`.
+   */
+  mark?: React.ReactNode;
 };
 
 type LanguageOptionsProps = {
@@ -48,6 +53,7 @@ function LanguageOptions({ options, value, onValueChange }: LanguageOptionsProps
         option.href === undefined ? (
           <DropdownMenuRadioItem key={option.value} value={option.value} lang={option.lang}>
             {option.label}
+            {option.mark}
           </DropdownMenuRadioItem>
         ) : (
           // A link in the menu, which opens the page in that language; the current one is marked as such, with
@@ -65,6 +71,7 @@ function LanguageOptions({ options, value, onValueChange }: LanguageOptionsProps
               aria-current={option.value === value ? "true" : undefined}
             >
               {option.label}
+              {option.mark}
               {option.value === value && <CheckIcon aria-hidden="true" className="absolute right-2" />}
             </a>
           </DropdownMenuItem>

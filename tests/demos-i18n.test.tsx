@@ -409,7 +409,7 @@ test("remaining demos render Chinese copy and stateful labels stay localized", a
     );
     assert.ok(view.container.querySelector('[data-demo="item-list"]')?.textContent?.includes("macOS 上的 Firefox"));
     assert.ok(view.container.querySelector('[data-demo="item-list"]')?.textContent?.includes("iPhone 上的 Mail"));
-    assert.ok(view.container.querySelector('[data-demo="language-picker"]')?.textContent?.includes("English"));
+    assert.ok(view.container.querySelector('[data-demo="language-picker"]')?.textContent?.includes("跟随浏览器"));
     assert.ok(view.container.querySelector('[data-demo="theme"]')?.textContent?.includes("墨色外壳"));
     assert.ok(view.container.querySelector('[data-demo="workspace"]')?.textContent?.includes("宽敞的阅读区域"));
     assert.ok(

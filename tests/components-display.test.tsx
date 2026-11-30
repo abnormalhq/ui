@@ -19,6 +19,8 @@ import { SortableHead } from "@/components/ui/table";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toggle } from "@/components/ui/toggle";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DefaultMark } from "@/components/ui/default-mark";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
@@ -113,6 +115,28 @@ test("a SwitchField's default is a DefaultMark at the end of the line that descr
   const hint = document.getElementById(control.getAttribute("aria-describedby")!)!;
   assert.equal(hint.textContent, "Every Monday. Default: on");
   assert.equal(hint.querySelector('[data-slot="default-mark"]')?.textContent, "Default: on");
+});
+
+test("a SelectItem's mark describes the option and stays out of its name and the trigger", async () => {
+  await mount(
+    <Select defaultValue="30" defaultOpen>
+      <SelectTrigger aria-label="Keep for">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="30" mark={<DefaultMark>Default</DefaultMark>}>
+          30 days
+        </SelectItem>
+        <SelectItem value="90">90 days</SelectItem>
+      </SelectContent>
+    </Select>,
+  );
+  const [marked, plain] = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+  const label = document.getElementById(marked!.getAttribute("aria-labelledby")!);
+  assert.equal(label?.textContent, "30 days");
+  assert.equal(document.getElementById(marked!.getAttribute("aria-describedby")!)?.textContent, "Default");
+  assert.equal(plain!.hasAttribute("aria-describedby"), false);
+  assert.equal(document.querySelector('[data-slot="select-trigger"]')?.textContent, "30 days");
 });
 
 test("a FieldHint shows its default alone when there is no description, and gives way to the error", async () => {
