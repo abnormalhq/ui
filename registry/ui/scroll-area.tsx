@@ -112,9 +112,10 @@ function ScrollBar({
       )}
       {...props}
     >
+      {/* The theme's scrollbar color, as native scrollbars use, keeps the thumb at 3:1 against the page. */}
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-muted-foreground/40 transition-colors duration-100 hover:bg-muted-foreground/70"
+        className="relative flex-1 rounded-full bg-(--scrollbar-thumb) transition-colors duration-100 hover:bg-muted-foreground"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );
