@@ -120,8 +120,10 @@ function SelectItem({
           <CheckIcon className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      {/* Laid out here rather than from the item, so that a mark after the name is not taken for it. */}
-      <SelectPrimitive.ItemText className="flex min-w-0 items-center gap-2">{children}</SelectPrimitive.ItemText>
+      {/* Radix drops ItemText's className, so the name (an icon and its words) is laid out by a span inside it; the trigger shows the same span. */}
+      <SelectPrimitive.ItemText>
+        <span className="flex min-w-0 items-center gap-2">{children}</span>
+      </SelectPrimitive.ItemText>
       {hasMark ? <span id={markId}>{mark}</span> : null}
     </SelectPrimitive.Item>
   );
