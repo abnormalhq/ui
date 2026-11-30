@@ -948,9 +948,13 @@
 
 /*
  * Keep phone inputs at 16px, to stop iOS zooming the whole page on focus.
+ * Only where the primary pointer is touch: the zoom comes with a tap, so a narrow desktop window keeps its inputs at the size
+ * of the buttons and chips beside them instead of a field 3-4px larger than its row.
+ * The width is Tailwind's sm breakpoint as Tailwind writes it (in rem), so a `max-sm:pointer-coarse:` class beside these controls
+ * switches at the same width whatever the browser's default text size.
  * Outside any layer on purpose: the controls set their size with text-base, and a utility beats anything in @layer base.
  */
-@media (max-width: 639px) {
+@media (width < 40rem) and (pointer: coarse) {
   [data-slot="input"],
   [data-slot="textarea"],
   [data-slot="native-select"],
