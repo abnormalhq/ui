@@ -457,6 +457,19 @@
       ]
     },
     {
+      "name": "default-mark",
+      "type": "registry:ui",
+      "title": "Default Mark",
+      "description": "A quiet chip that says which value a setting has until someone changes it: after an option's name, or in a field's hint.",
+      "registryDependencies": ["@abnormal/utils"],
+      "files": [
+        {
+          "path": "registry/ui/default-mark.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "description-list",
       "type": "registry:ui",
       "title": "Description List",
@@ -559,7 +572,13 @@
       "title": "Field",
       "description": "A label, a control and the line under it with their ids wired, the error replacing the description, and a setting row with a switch.",
       "dependencies": ["radix-ui"],
-      "registryDependencies": ["@abnormal/field-message", "@abnormal/label", "@abnormal/switch", "@abnormal/utils"],
+      "registryDependencies": [
+        "@abnormal/default-mark",
+        "@abnormal/field-message",
+        "@abnormal/label",
+        "@abnormal/switch",
+        "@abnormal/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/field.tsx",
@@ -1270,7 +1289,13 @@
       "title": "Theme Picker",
       "description": "The system, light and dark menu behind a header button, holding no state: the page passes the saved preference and writes back the choice.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@abnormal/button", "@abnormal/dropdown-menu", "@abnormal/tooltip", "@abnormal/utils"],
+      "registryDependencies": [
+        "@abnormal/button",
+        "@abnormal/default-mark",
+        "@abnormal/dropdown-menu",
+        "@abnormal/tooltip",
+        "@abnormal/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/theme-picker.tsx",

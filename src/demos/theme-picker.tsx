@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { ThemePicker, type ThemePreference } from "@/components/ui/theme-picker";
 
-export const defaultCopy = { system: "System", light: "Light", dark: "Dark", themeLabel: "Theme: {theme}" };
+export const defaultCopy = {
+  system: "System",
+  light: "Light",
+  dark: "Dark",
+  default: "Default",
+  themeLabel: "Theme: {theme}",
+};
 
 /* The page holds the preference (here in state; a project keeps it with theme-script, next-themes or a cookie). */
 export default function ThemePickerDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
@@ -16,6 +22,7 @@ export default function ThemePickerDemo({ copy: overrides = {} }: { copy?: Parti
         value={preference}
         onValueChange={setPreference}
         labels={labels}
+        defaultMark={copy.default}
         label={copy.themeLabel.replace("{theme}", labels[preference])}
       />
       <span className="text-sm text-muted-foreground">{labels[preference]}</span>

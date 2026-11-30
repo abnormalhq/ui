@@ -123,6 +123,10 @@
     "title": "日期时间选择器",
     "description": "在一个字段中选择日期与时间，值为本地日期时间文本，格式与 datetime-local 输入一致；支持表单重置。"
   },
+  "default-mark": {
+    "title": "默认值标记",
+    "description": "安静的描边小标签，标出设置在被修改前取的值：放在选项名称之后，或字段说明之中。"
+  },
   "description-list": {
     "title": "描述列表",
     "description": "使用 dl 展示名称与对应值，所有值从同一行开始；每项旁边可选放置控件。"

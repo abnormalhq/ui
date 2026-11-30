@@ -59,6 +59,7 @@
     "closeNavigation": "Close navigation",
     "overview": "UI overview",
     "themeSystem": "System",
+    "themeDefault": "Default",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeLabel": "Theme: {theme}"

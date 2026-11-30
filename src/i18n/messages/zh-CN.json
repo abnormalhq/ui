@@ -59,6 +59,7 @@
     "closeNavigation": "关闭导航",
     "overview": "UI 概览",
     "themeSystem": "跟随系统",
+    "themeDefault": "默认",
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeLabel": "主题：{theme}"
@@ -363,6 +364,22 @@
       "checkingAddress": "正在检查此地址。",
       "addressFree": "此地址可用。",
       "addressTaken": "此邮箱地址已被使用。"
+    },
+    "default-mark": {
+      "default": "默认",
+      "retention": "已删除邮件保留",
+      "days7": "7 天",
+      "days30": "30 天",
+      "days90": "90 天",
+      "density": "行高",
+      "comfortable": "宽松",
+      "compact": "紧凑",
+      "readReceipts": "发送已读回执",
+      "readReceiptsDescription": "打开邮件时告知发件人。",
+      "readReceiptsDefault": "默认关闭",
+      "attachmentLimit": "附件大小上限",
+      "attachmentLimitHint": "单位为 MB，最大 150。",
+      "attachmentLimitDefault": "默认 25 MB"
     },
     "brand-mark": {
       "openWebmail": "打开网页版邮箱",
@@ -820,6 +837,7 @@
       "system": "系统",
       "light": "浅色",
       "dark": "深色",
+      "default": "默认",
       "themeLabel": "主题：{theme}"
     },
     "theme-script": {

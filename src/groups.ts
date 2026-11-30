@@ -14,6 +14,7 @@ export const groups = [
       "file-button",
       "field",
       "field-message",
+      "default-mark",
       "tag",
       "textarea",
       "select",

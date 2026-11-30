@@ -105,6 +105,40 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments, [true]);
 });
 
+test("a SwitchField's default is a DefaultMark at the end of the line that describes the switch", async () => {
+  const { container } = await mount(
+    <SwitchField label="Weekly digest" description="Every Monday." defaultMark="Default: on" />,
+  );
+  const control = container.querySelector<HTMLButtonElement>('[role="switch"]')!;
+  const hint = document.getElementById(control.getAttribute("aria-describedby")!)!;
+  assert.equal(hint.textContent, "Every Monday. Default: on");
+  assert.equal(hint.querySelector('[data-slot="default-mark"]')?.textContent, "Default: on");
+});
+
+test("a FieldHint shows its default alone when there is no description, and gives way to the error", async () => {
+  const { container } = await mount(
+    <>
+      <Field>
+        <FieldLabel>Limit</FieldLabel>
+        <FieldControl>
+          <input />
+        </FieldControl>
+        <FieldHint defaultMark="Default: 25 MB" />
+      </Field>
+      <Field error="Too large.">
+        <FieldLabel>Limit</FieldLabel>
+        <FieldControl>
+          <input />
+        </FieldControl>
+        <FieldHint defaultMark="Default: 25 MB">In megabytes.</FieldHint>
+      </Field>
+    </>,
+  );
+  const [plain, invalid] = container.querySelectorAll<HTMLElement>('[data-slot="field-message"]');
+  assert.equal(plain!.textContent, "Default: 25 MB");
+  assert.equal(invalid!.textContent, "Too large.");
+});
+
 test("a disabled SwitchField disables its switch", async () => {
   const { container } = await mount(<SwitchField label="Weekly digest" disabled />);
   assert.equal(container.querySelector<HTMLButtonElement>('[role="switch"]')!.disabled, true);
