@@ -665,7 +665,7 @@ const noParentImports = {
       // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
       // the tests) has no alias to take, so it may climb.
       if (aliases.length > 0 && !local && !alias) return;
-      const rest = (folder) => target.slice(folder.length + 1) + (/\/\.{0,2}$/.test(start.value) ? "/" : "");
+      const rest = (folder) => target.slice(folder.length + 1) + (/(?:^|\/)\.{0,2}$/.test(start.value) ? "/" : "");
       // A string is rewritten; a template or a joined path is reported and left to a hand edit.
       const replacement =
         start.exact && node.type === "Literal" && (local || alias)
