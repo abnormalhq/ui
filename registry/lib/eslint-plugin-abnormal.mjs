@@ -657,14 +657,15 @@ const noParentImports = {
       // Text that follows at run time names something inside the folder the fixed start reaches, so a stand-in segment
       // takes its place: `../${name}` points into the parent folder, not at it.
       const target = resolvePath(folderOfFile, start.exact ? start.value : start.value + "\u0000");
-      if (!climbs(start.value)) return;
+      // Only finished segments count: in `./..${name}` the last one may still become a file name.
+      if (!climbs(start.exact ? start.value : start.value.slice(0, start.value.lastIndexOf("/") + 1))) return;
       // A path that climbs and comes back into its own folder becomes ./; one into an aliased folder takes the alias.
       const local = within(folderOfFile, target);
       const alias = local ? undefined : aliasFor(target);
       // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
       // the tests) has no alias to take, so it may climb.
       if (aliases.length > 0 && !local && !alias) return;
-      const rest = (folder) => target.slice(folder.length + 1) + (start.value.endsWith("/") ? "/" : "");
+      const rest = (folder) => target.slice(folder.length + 1) + (/\/\.{0,2}$/.test(start.value) ? "/" : "");
       // A string is rewritten; a template or a joined path is reported and left to a hand edit.
       const replacement =
         start.exact && node.type === "Literal" && (local || alias)

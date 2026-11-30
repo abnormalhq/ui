@@ -264,12 +264,14 @@ test("paths that climb in a roundabout way or join at run time are caught too", 
     'import h from "../components/card";',
     'const i = await import(".." + "/demos/" + name);',
     'const j = require("../" + "../package.json");',
+    'const k = require("../components/cards/.");',
+    "const l = await import(`./..${name}.js`);",
   ].join("\n");
   const filename = "/repo/src/components/page.js";
   const messages = linter.verify(source, config, filename);
   assert.deepEqual(
     messages.map(({ line }) => line),
-    [1, 3, 4, 6, 7, 8, 9],
+    [1, 3, 4, 6, 7, 8, 9, 11],
   );
   const { output } = linter.verifyAndFix(source, config, filename);
   assert.deepEqual(output.split("\n"), [
@@ -283,6 +285,8 @@ test("paths that climb in a roundabout way or join at run time are caught too", 
     'import h from "./card";',
     'const i = await import(".." + "/demos/" + name);',
     'const j = require("../" + "../package.json");',
+    'const k = require("./cards/");',
+    "const l = await import(`./..${name}.js`);",
   ]);
 });
 
