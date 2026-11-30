@@ -247,6 +247,39 @@ test("module paths that climb into an aliased folder are reported, and fixed thr
   ]);
 });
 
+test("paths that climb in a roundabout way or join at run time are caught too", () => {
+  const linter = new Linter({ cwd: "/repo" });
+  const config: Linter.Config = {
+    plugins: { abnormal },
+    rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "/repo/src" } }] },
+  };
+  const source = [
+    'import a from "./../lib/a";',
+    'import b from "./x/../b";',
+    "const c = await import(`../${name}.tsx`);",
+    'const d = await import("../demos/" + name);',
+    'const e = await import("./demos/" + name);',
+    'const f = require.resolve("../styles/");',
+    "import g from '../it\\'s';",
+  ].join("\n");
+  const filename = "/repo/src/components/page.js";
+  const messages = linter.verify(source, config, filename);
+  assert.deepEqual(
+    messages.map(({ line }) => line),
+    [1, 3, 4, 6, 7],
+  );
+  const { output } = linter.verifyAndFix(source, config, filename);
+  assert.deepEqual(output.split("\n"), [
+    'import a from "~/lib/a";',
+    'import b from "./x/../b";',
+    "const c = await import(`../${name}.tsx`);",
+    'const d = await import("../demos/" + name);',
+    'const e = await import("./demos/" + name);',
+    'const f = require.resolve("~/styles/");',
+    "import g from '~/it\\'s';",
+  ]);
+});
+
 test("without aliases every climbing module path is reported", () => {
   const messages = new Linter({ cwd: "/repo" }).verify(
     'import a from "../a";\nimport b from "./b";\nexport * from "../../c";',

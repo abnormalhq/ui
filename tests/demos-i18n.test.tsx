@@ -88,7 +88,7 @@ const typeInput = async (input: HTMLInputElement, value: string) => {
 test("demo sources remain independently runnable without site catalogs or next-intl", () => {
   for (const { name } of registry.items) {
     const source = readFileSync("src/demos/" + name + ".tsx", "utf8");
-    assert.doesNotMatch(source, /from ["']@\/site\/|from ["']next-intl/);
+    assert.doesNotMatch(source, /from ["'](?:@\/site\/|~\/|\.\.\/)|from ["']next-intl/);
   }
 });
 
