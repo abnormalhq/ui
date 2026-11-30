@@ -9,9 +9,11 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
-# pnpm 12.23 asks before linking the agent skills a package ships into the repository; this one stays off.
+# pnpm 12.23 asks before linking the agent skills a package ships into the repository; these stay off.
 permissions:
   "@tanstack/react-hotkeys":
+    skills: false
+  "@tanstack/charts":
     skills: false
 
 minimumReleaseAgeExclude:

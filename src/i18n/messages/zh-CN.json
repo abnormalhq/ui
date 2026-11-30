@@ -1132,6 +1132,13 @@
       "home": "返回首页",
       "help": "帮助中心",
       "pricing": "套餐与价格"
+    },
+    "chart": {
+      "sent": "已发送",
+      "received": "已接收",
+      "volume": "每小时邮件数",
+      "delay": "网关延迟",
+      "noData": "暂无数据"
     }
   },
   "GalleryPage": {

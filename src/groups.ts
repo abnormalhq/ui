@@ -65,6 +65,7 @@ export const groups = [
       "skeleton",
       "spinner",
       "stat",
+      "chart",
       "status-label",
       "status-bar",
       "table",
