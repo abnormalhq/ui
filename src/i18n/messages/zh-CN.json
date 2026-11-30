@@ -506,7 +506,8 @@
       "english": "English",
       "chinese": "中文",
       "languageLabel": "语言：{value}",
-      "language": "语言"
+      "language": "语言",
+      "default": "默认"
     },
     "link-row": {
       "item": "项目",
