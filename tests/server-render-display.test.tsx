@@ -105,6 +105,31 @@ test("a TimeSeriesChart renders its SVG on the server: named, with the caller's 
   assert.match(empty, />No data<\/p>/);
 });
 
+test("a TimeSeriesChart can focus every step, draws series that share a key, and tops its axis above a fractional peak", () => {
+  const html = renderToStaticMarkup(
+    <TimeSeriesChart
+      label="Messages per hour"
+      times={[0, 1, 2, 3]}
+      series={[
+        { key: "same", label: "Sent", color: "var(--chart-1)", values: [3, 0, null, 15.001] },
+        { key: "same", label: "Received", color: "var(--chart-2)", values: [1, 0, null, 2] },
+      ]}
+      kind="bars"
+      formatValue={String}
+      formatTime={(time) => `T${time}`}
+      initialWidth={480}
+    />,
+  );
+  // An invisible target stands at each of the four steps, the two with no bars among them.
+  const targets = html.match(/<g[^>]*ts-chart__band-x[^>]*>(.*?)<\/g>/)?.[1] ?? "";
+  assert.equal(targets.match(/<rect/g)?.length, 4);
+  // Both series draw their bars although their keys are the same: two for each of the two steps with values.
+  const bars = html.match(/<g[^>]*ts-chart__bar-y[^>]*>(.*?)<\/g>/)?.[1] ?? "";
+  assert.equal(bars.match(/<(rect|path)/g)?.length, 4);
+  // A peak just over 15 needs a tick above it.
+  assert.match(html, />20</);
+});
+
 test("a ChartLegend names each series beside its color; a Sparkline is hidden from screen readers", () => {
   const legend = renderToStaticMarkup(
     <ChartLegend

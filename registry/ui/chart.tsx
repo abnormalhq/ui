@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { areaY, barY, defineChart, dot, group, lineY, ruleY } from "@tanstack/charts";
+import { areaY, bandX, barY, defineChart, dot, group, lineY, ruleY, whenFocused } from "@tanstack/charts";
 import { crosshair } from "@tanstack/charts/crosshair";
 import { Chart } from "@tanstack/charts/react";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -79,9 +79,8 @@ function niceTicks(peak: number, count = 4): number[] {
   const normalized = rough / magnitude;
   const step =
     (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10) * magnitude;
-  const ticks: number[] = [];
-  for (let value = 0; value < peak + step * 0.999; value += step) ticks.push(Number(value.toPrecision(12)));
-  if (ticks.length < 2) ticks.push(step);
+  const ticks = [0];
+  while ((ticks[ticks.length - 1] ?? 0) < peak) ticks.push(Number((ticks.length * step).toPrecision(12)));
   return ticks;
 }
 
@@ -106,8 +105,8 @@ function ChartLegend({
       className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground", className)}
       {...props}
     >
-      {series.map((item) => (
-        <li key={item.key} className="flex items-center gap-1.5">
+      {series.map((item, index) => (
+        <li key={`${index}:${item.key}`} className="flex items-center gap-1.5">
           <span
             aria-hidden
             className={kind === "bars" ? "size-2.5 rounded-xs" : "h-0.5 w-3 rounded-full"}
@@ -165,7 +164,10 @@ function TimeSeriesChart({
   initialWidth?: number;
   /** The value axis's ticks, from 0 up; the last one is its top. Round steps from niceTicks when left out. */
   yTicks?: readonly number[];
-  /** The times to label on the time axis, each one of `times` or between them. Spaced automatically when left out. */
+  /**
+   * The times to label on the time axis, spaced automatically when left out. Each is one of `times` in a bar chart, whose
+   * axis has a slot for each step and none between them; a line chart also labels a time between two steps.
+   */
   xTicks?: readonly number[];
   /** A value in the tooltip, such as "1,204" or "38 ms". */
   formatValue: (value: number) => string;
@@ -187,8 +189,20 @@ function TimeSeriesChart({
   );
 
   const definition = React.useMemo(() => {
-    const rows: ChartRow[] = series.flatMap((item) =>
-      times.map((time, index) => ({ series: item.key, color: item.color, time, value: item.values[index] ?? null })),
+    // Rows name their series by position, so two series that share a key still draw as two.
+    const rows: ChartRow[] = series.flatMap((item, position) =>
+      times.map((time, index) => ({
+        series: String(position),
+        color: item.color,
+        time,
+        value: item.values[index] ?? null,
+      })),
+    );
+    // A target the height of the plot at every step, painted under the data and never seen, so the pointer and the
+    // arrow keys also stop at a step where no series has a value: a gap in a line, or a step of zero bars.
+    const targets = bandX(
+      times.map((time) => ({ time })),
+      { x: "time", key: (row) => String(row.time), fill: "transparent", fillOpacity: 0 },
     );
     const step = new Map(times.map((time, index) => [time, index]));
     const top = ticks[ticks.length - 1] ?? 1;
@@ -218,8 +232,9 @@ function TimeSeriesChart({
     const interaction = {
       focus: "group-x" as const,
       maxFocusDistance: Number.POSITIVE_INFINITY,
-      // A line marks the hovered values with rings; bars have the band behind them instead.
-      focusRing: kind !== "bars",
+      // The built-in ring marks one point, which may be an empty step's target; lines ring every value of the focused
+      // step themselves, and bars have the band behind them instead.
+      focusRing: false,
       tooltip: { use: tooltip, content, anchor: "group-center" as const, placement: ["right", "left"] as const },
     };
 
@@ -227,9 +242,10 @@ function TimeSeriesChart({
       // A missing or zero value draws no bar, rather than a sliver on the axis.
       const bars = rows.filter((row) => row.value);
       return defineChart({
-        // The band behind the hovered step comes first, so it is painted under its bars.
+        // The band behind the hovered step comes before every other mark, so it is painted under the bars.
         marks: [
           crosshair({ x: { band: true }, y: false }),
+          targets,
           barY(bars, {
             x: "time",
             y: "value",
@@ -237,7 +253,6 @@ function TimeSeriesChart({
             key: (row) => `${row.series}:${row.time}`,
             fill: (row) => row.color,
             maxThickness: 24,
-            inset: 1,
             radius: { end: 4 },
             ...(stacked ? {} : { layout: group() }),
           }),
@@ -266,7 +281,18 @@ function TimeSeriesChart({
       );
       return dot(rows, { x: "time", y: "value", fill: item.color, stroke: "var(--card)", strokeWidth: 2, r: 4 });
     });
+    // A ring on each series' value at the focused step.
+    const rings = series.map((item) =>
+      whenFocused(
+        dot(
+          item.values.flatMap((value, index) => (value === null ? [] : [{ time: times[index] ?? 0, value }])),
+          { x: "time", y: "value", fill: "var(--card)", stroke: item.color, strokeWidth: 2, r: 4 },
+        ),
+        { match: "x" },
+      ),
+    );
     const marks = [
+      targets,
       ...(area && lone
         ? [
             areaY(rows, {
@@ -289,6 +315,7 @@ function TimeSeriesChart({
       }),
       ...ends,
       crosshair({ x: true, y: false }),
+      ...rings,
     ];
     // A label centred on a tick at either end of the line would run past the plot and under the value axis's labels,
     // so those lean inward.
