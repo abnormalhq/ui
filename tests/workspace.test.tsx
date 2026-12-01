@@ -179,7 +179,10 @@ test("a button group is one named group whose buttons share the edge where they 
   // last its end corners, also through a disabled IconButton's tooltip wrapper.
   assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:-ms-px/);
   assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:rounded-s-none/);
-  assert.match(html, /\[&amp;&gt;\*:not\(:last-child\)&gt;\[data-slot=button\]\]:rounded-e-none/);
+  assert.match(html, /\[&amp;&gt;\[data-slot=tooltip-disabled-trigger\]:not\(:last-child\)&gt;\*\]:rounded-e-none/);
+  // Focus outranks hover, so a hovered neighbor never paints over the focus ring.
+  assert.match(html, /\*:hover:z-raised/);
+  assert.match(html, /\*:focus-visible:z-\[calc\(var\(--z-index-raised\)\+1\)\]/);
 });
 
 test("a filter chip shows its field and value, and the add chip has no chevron", () => {
