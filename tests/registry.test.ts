@@ -682,7 +682,7 @@ test("forced colors keep every state a background or shadow draws, outside any l
   const block = theme.slice(start, theme.indexOf("\n}\n", start));
   // The option the arrow keys are on, a chosen day, a pressed toggle, the open tab and the current page: the system's selection pair.
   const selection = block.slice(0, block.indexOf("}"));
-  for (const state of [
+  const selectedStates = [
     '[data-slot="command-item"][data-active]',
     '[data-slot="time-picker-option"][data-active]',
     '[data-slot="calendar-day"][data-selected]',
@@ -691,7 +691,8 @@ test("forced colors keep every state a background or shadow draws, outside any l
     '[data-slot="tabs-trigger"][data-state="active"]',
     '[data-slot="nav-tab"][aria-current]',
     '[data-slot="sidebar-item"][data-current]',
-  ]) {
+  ];
+  for (const state of selectedStates) {
     assert.ok(selection.includes(state), state);
   }
   assert.match(selection, /forced-color-adjust: none;\s*background-color: Highlight;\s*color: HighlightText;/);
@@ -712,7 +713,9 @@ test("forced colors keep every state a background or shadow draws, outside any l
     /\)\s*\* \{\s*border-color: currentColor;\s*background-color: transparent;\s*color: inherit;\s*\}/,
   );
   // The ring of a focused selected control is drawn on the fill, whatever side its variant uses.
-  assert.match(block, /\):focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -2px;/);
+  const onFill = block.match(/:is\(([^)]*)\):focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -2px;/);
+  assert.ok(onFill, "a HighlightText ring inside the fill");
+  for (const state of selectedStates) assert.ok(onFill[1]!.includes(state), `ring on the fill: ${state}`);
   // A day inside a picked range and a checked switch keep their colors as written too: their outside ring needs a system color.
   assert.match(
     block,
