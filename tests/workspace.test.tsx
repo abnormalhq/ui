@@ -155,16 +155,20 @@ test("a toggle group item takes the page's own corners and pressed surface over 
   assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-popover|data-\[state=on\]:hover:bg-popover/);
 });
 
-test("a toggle group item starts at its own label's width, so a fitted group never cramps its longest label", () => {
+test("a toggle group item never shrinks below its label, and the pressed one is raised in the segment color", () => {
   const html = renderToStaticMarkup(
     <ToggleGroup type="single" variant="outline" defaultValue="a">
       <ToggleGroupItem value="a">Traffic</ToggleGroupItem>
       <ToggleGroupItem value="b">Subscription</ToggleGroupItem>
     </ToggleGroup>,
   );
-  // flex-1 grows from zero, which split a fitted group into equal parts whatever their labels.
-  assert.match(html, /\bflex-auto\b/);
-  assert.doesNotMatch(html, /\bflex-1\b/);
+  // Equal parts when the group is wider than its labels, but never narrower than a label: min-w-0 let a fitted group
+  // split into equal parts whatever their labels.
+  assert.match(html, /\bflex-1\b/);
+  assert.match(html, /\bmin-w-max\b/);
+  assert.doesNotMatch(html, /\bmin-w-0\b/);
+  // The pressed segment uses the segment token, a raised step in dark dialogs too, not the popover color.
+  assert.match(html, /data-\[state=on\]:bg-segment/);
 });
 
 test("a button group is one named group whose buttons share the edge where they meet", () => {

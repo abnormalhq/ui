@@ -538,7 +538,7 @@ test("the ink shell carries the dark values and maps every semantic name again",
     new Map([...block.matchAll(/(--[a-z0-9-]+): ([^;]+);/g)].map(([, name, value]) => [name!, value!]));
   const dark = declarations(theme.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n\}/)![1]!);
   const ink = declarations(theme.match(/\n\.ink \{([\s\S]*?)\n\}/)![1]!);
-  // Its own surface is --ink, so bg, sidebar and canvas point there; control and selected are a step stronger on
+  // Its own surface is --ink, so bg, sidebar and canvas point there; control, segment and selected are a step stronger on
   // purpose, and the current item takes selected, since the shell's paper is its canvas; a shadow falls on the page,
   // so it keeps the page's; charts are not for a shell, and neither is the overlay, which dims the page behind a
   // dialog portaled to <body>.
@@ -547,6 +547,7 @@ test("the ink shell carries the dark values and maps every semantic name again",
     "--sidebar",
     "--canvas",
     "--control",
+    "--segment",
     "--selected",
     "--sidebar-accent",
     "--ink",
