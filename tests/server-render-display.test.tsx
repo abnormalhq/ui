@@ -31,7 +31,7 @@ import { PricingCard, PricingPrice } from "@/components/ui/pricing-card";
 import { QrCode } from "@/components/ui/qr-code";
 import { SkipLink } from "@/components/ui/skip-link";
 import { Stat, StatDelta, StatGrid } from "@/components/ui/stat";
-import { SortableHead, Table, TableHeader, TableRow } from "@/components/ui/table";
+import { SortableHead, Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Timeline, TimelineItem, TimelineTime } from "@/components/ui/timeline";
 import { UptimeBar, UptimeValue, uptimeStatus } from "@/components/ui/uptime-bar";
 import { ModifierKeyProvider } from "@/components/ui/modifier-key-provider";
@@ -219,6 +219,25 @@ test("a QrCode draws uqr's matrix as one path on white, named as an image", () =
   );
   assert.match(html, /<rect[^>]*class="fill-white"/);
   assert.match(html, /<path d="M\d+ \d+h1v1h-1z[^"]*" class="fill-black"/);
+});
+
+test("a TableHead is a column header unless it says it heads a row", () => {
+  const html = renderToStaticMarkup(
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Plan</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableHead scope="row">Storage</TableHead>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  assert.match(html, /<th[^>]*scope="col"[^>]*>Plan<\/th>/);
+  assert.match(html, /<th[^>]*scope="row"[^>]*>Storage<\/th>/);
 });
 
 test("a SortableHead marks its column's sort and links to the other direction", () => {

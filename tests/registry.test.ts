@@ -678,6 +678,60 @@ test("phone inputs stay at 16px or more outside any layer, on touch screens only
   assert.match(block, /font-size: max\(16px, 1rem\);/);
 });
 
+test("forced colors keep every state a background or shadow draws, outside any layer", () => {
+  const start = theme.indexOf("@media (forced-colors: active) {");
+  assert.ok(
+    start > theme.lastIndexOf("@layer base"),
+    "after every base layer, so the components' utilities do not win",
+  );
+  const block = theme.slice(start, theme.indexOf("\n}\n", start));
+  // The option the arrow keys are on, a chosen day, a pressed toggle, the open tab and the current page: the system's selection pair.
+  const selection = block.slice(0, block.indexOf("}"));
+  const selectedStates = [
+    '[data-slot="command-item"][data-active]',
+    '[data-slot="time-picker-option"][data-active]',
+    '[data-slot="calendar-day"][data-selected]',
+    '[data-slot="toggle"][data-state="on"]',
+    '[data-slot="toggle-group-item"][data-state="on"]',
+    '[data-slot="tabs-trigger"][data-state="active"]',
+    '[data-slot="nav-tab"][aria-current]',
+    '[data-slot="sidebar-item"][data-current]',
+  ];
+  for (const state of selectedStates) {
+    assert.ok(selection.includes(state), state);
+  }
+  assert.match(selection, /forced-color-adjust: none;\s*background-color: Highlight;\s*color: HighlightText;/);
+  // Fills that carry a value, and the switch's thumb and the radio's dot, which are only a colored block.
+  for (const fill of [
+    '[data-slot="progress-indicator"]',
+    '[data-slot="slider-range"]',
+    '[data-slot="switch"] > span',
+    '[data-slot="switch"][data-state="checked"]',
+    '[data-slot="radio-group-indicator"] > span',
+    '[data-slot="uptime-bar"]',
+  ]) {
+    assert.ok(block.includes(fill), fill);
+  }
+  // What sits inside a selected control takes its text color, and a focused one rings in a system color.
+  assert.match(block, /\)\s*\* \{\s*color: inherit;\s*\}/);
+  // A key chip inside one keeps only its frame; other fills (colored dots) are left as they are.
+  assert.match(
+    block,
+    /\)\s*\[data-slot="kbd"\] \{\s*border-color: currentColor;\s*background-color: transparent;\s*\}/,
+  );
+  // The ring of a focused selected control is drawn on the fill, whatever side its variant uses.
+  const onFill = block.match(/:is\(([^)]*)\):focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -2px;/);
+  assert.ok(onFill, "a HighlightText ring inside the fill");
+  for (const state of selectedStates) assert.ok(onFill[1]!.includes(state), `ring on the fill: ${state}`);
+  // A day inside a picked range and a checked switch keep their colors as written too: their outside ring needs a system color.
+  assert.match(
+    block,
+    /:is\(\[data-slot="calendar-day"\]\[data-range="middle"\], \[data-slot="switch"\]\[data-state="checked"\]\):focus-visible \{\s*outline-color: CanvasText;/,
+  );
+  // The uptime figure is text: only the strip of buckets keeps its own colors.
+  assert.ok(!block.includes('[data-slot="uptime-value"]'));
+});
+
 test("figures are proportional by default, so Inter's hyphens and dashes keep their width", () => {
   const body = theme.match(/\n {2}body \{([\s\S]*?)\n {2}\}/)![1]!;
   assert.doesNotMatch(body, /tabular-nums/);

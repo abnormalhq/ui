@@ -44,26 +44,48 @@ function Slider<const Values extends number[] = number[]>({
   getValueText?: (value: number) => string;
 } & ThumbLabels<Values>) {
   const values: number[] = value ?? defaultValue ?? [min];
-  // Uncontrolled, the thumbs still need their current values for aria-valuetext.
+  // Uncontrolled, the thumbs still need their current values for aria-valuetext, and the primitive is always given the
+  // value so that a cancelled touch can put it back (see onPointerCancel).
   const [current, setCurrent] = React.useState(values);
   const shown: number[] = value ?? current;
-  const { onValueChange } = props;
+  const { onValueChange, onPointerDown, onPointerUp, onPointerCancel } = props;
+  // A finger that lands on the track moves the nearest thumb there at once. When the browser then takes the gesture for
+  // a scroll of the page (touch-pan-y), it cancels the pointer: the value the touch began from comes back.
+  const beforeTouch = React.useRef<number[] | null>(null);
 
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+      value={shown}
       min={min}
       max={max}
+      // Touch keeps only the slider's own axis for dragging: a finger that lands on a horizontal slider still scrolls the
+      // page up and down (touch-none blocked that).
       className={cn(
-        "relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=horizontal]:h-6 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-32 data-[orientation=vertical]:w-6 data-[orientation=vertical]:flex-col",
+        "relative flex w-full items-center select-none data-disabled:opacity-50 data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:touch-pan-y data-[orientation=vertical]:touch-pan-x data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-32 data-[orientation=vertical]:w-6 data-[orientation=vertical]:flex-col",
         className,
       )}
       {...props}
       onValueChange={(next) => {
         setCurrent(next);
         onValueChange?.(next);
+      }}
+      onPointerDown={(event) => {
+        beforeTouch.current = event.pointerType === "touch" ? shown : null;
+        onPointerDown?.(event);
+      }}
+      onPointerUp={(event) => {
+        beforeTouch.current = null;
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        const before = beforeTouch.current;
+        beforeTouch.current = null;
+        if (before && before.some((number, index) => number !== shown[index])) {
+          setCurrent(before);
+          onValueChange?.(before);
+        }
+        onPointerCancel?.(event);
       }}
     >
       <SliderPrimitive.Track
