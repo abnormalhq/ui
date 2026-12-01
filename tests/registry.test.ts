@@ -705,6 +705,12 @@ test("forced colors keep every state a background or shadow draws, outside any l
   ]) {
     assert.ok(block.includes(fill), fill);
   }
+  // What sits inside a selected control takes its text color, and a focused one rings in a system color.
+  assert.match(block, /\)\s*\* \{\s*color: inherit;\s*\}/);
+  assert.match(block, /\):focus-visible \{\s*outline-color: CanvasText;/);
+  assert.match(block, /\):focus-visible \{\s*outline-color: HighlightText;/);
+  // The uptime figure is text: only the strip of buckets keeps its own colors.
+  assert.ok(!block.includes('[data-slot="uptime-value"]'));
 });
 
 test("figures are proportional by default, so Inter's hyphens and dashes keep their width", () => {

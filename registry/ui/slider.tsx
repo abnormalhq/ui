@@ -44,16 +44,19 @@ function Slider<const Values extends number[] = number[]>({
   getValueText?: (value: number) => string;
 } & ThumbLabels<Values>) {
   const values: number[] = value ?? defaultValue ?? [min];
-  // Uncontrolled, the thumbs still need their current values for aria-valuetext.
+  // Uncontrolled, the thumbs still need their current values for aria-valuetext, and the primitive is always given the
+  // value so that a cancelled touch can put it back (see onPointerCancel).
   const [current, setCurrent] = React.useState(values);
   const shown: number[] = value ?? current;
-  const { onValueChange } = props;
+  const { onValueChange, onPointerDown, onPointerUp, onPointerCancel } = props;
+  // A finger that lands on the track moves the nearest thumb there at once. When the browser then takes the gesture for
+  // a scroll of the page (touch-pan-y), it cancels the pointer: the value the touch began from comes back.
+  const beforeTouch = React.useRef<number[] | null>(null);
 
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+      value={shown}
       min={min}
       max={max}
       // Touch keeps only the slider's own axis for dragging: a finger that lands on a horizontal slider still scrolls the
@@ -66,6 +69,23 @@ function Slider<const Values extends number[] = number[]>({
       onValueChange={(next) => {
         setCurrent(next);
         onValueChange?.(next);
+      }}
+      onPointerDown={(event) => {
+        beforeTouch.current = event.pointerType === "touch" ? shown : null;
+        onPointerDown?.(event);
+      }}
+      onPointerUp={(event) => {
+        beforeTouch.current = null;
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        const before = beforeTouch.current;
+        beforeTouch.current = null;
+        if (before && before.some((number, index) => number !== shown[index])) {
+          setCurrent(before);
+          onValueChange?.(before);
+        }
+        onPointerCancel?.(event);
       }}
     >
       <SliderPrimitive.Track
