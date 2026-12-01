@@ -708,9 +708,11 @@ test("forced colors keep every state a background or shadow draws, outside any l
     assert.ok(block.includes(fill), fill);
   }
   // What sits inside a selected control takes its text color, and a focused one rings in a system color.
+  assert.match(block, /\)\s*\* \{\s*color: inherit;\s*\}/);
+  // A key chip inside one keeps only its frame; other fills (colored dots) are left as they are.
   assert.match(
     block,
-    /\)\s*\* \{\s*border-color: currentColor;\s*background-color: transparent;\s*color: inherit;\s*\}/,
+    /\)\s*\[data-slot="kbd"\] \{\s*border-color: currentColor;\s*background-color: transparent;\s*\}/,
   );
   // The ring of a focused selected control is drawn on the fill, whatever side its variant uses.
   const onFill = block.match(/:is\(([^)]*)\):focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -2px;/);

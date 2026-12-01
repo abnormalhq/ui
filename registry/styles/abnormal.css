@@ -1118,10 +1118,10 @@
  * box-shadow, so a state drawn only by a tinted background or a raised shadow disappears. The option the arrow keys are
  * on, a chosen day, a pressed toggle, the open tab, the current page take the system's selection colors instead
  * (forced-color-adjust: none keeps that pair as written), and fills that carry a value keep a system color.
- * forced-color-adjust is inherited, so what sits inside a selected control (a shortcut or its key chip, a count, a
- * diff's +/- figures) would keep its own colors on the selection fill: it takes the control's text color with no fill of
- * its own (a chip keeps its frame), and a current sidebar item's attention count and dot swap the pair (HighlightText
- * filled, Highlight text). A focused selected control draws its ring inside, on the fill, in the selection's text color,
+ * forced-color-adjust is inherited, so what sits inside a selected control (a shortcut, a count, a diff's +/- figures)
+ * would keep its own text color on the selection fill: it takes the control's. A key chip there drops its card fill and
+ * keeps only its frame; colored dots (a label's color, an indicator) keep theirs, as their color is what they show; a
+ * current sidebar item's attention count and dot swap the pair (HighlightText filled, Highlight text). A focused selected control draws its ring inside, on the fill, in the selection's text color,
  * whichever side its variant normally draws it on, as only that pair is sure to contrast; a focused day inside a range
  * and a checked switch, which keep their colors too, ring outside in the page's text color.
  * Days between the ends of a picked range are framed in the selection color, their band being only a tint.
@@ -1154,9 +1154,21 @@
       [data-slot="sidebar-item"][data-current]
     )
     * {
+    color: inherit;
+  }
+  :is(
+      [data-slot="command-item"][data-active],
+      [data-slot="time-picker-option"][data-active],
+      [data-slot="calendar-day"][data-selected],
+      [data-slot="toggle"][data-state="on"],
+      [data-slot="toggle-group-item"][data-state="on"],
+      [data-slot="tabs-trigger"][data-state="active"],
+      [data-slot="nav-tab"][aria-current],
+      [data-slot="sidebar-item"][data-current]
+    )
+    [data-slot="kbd"] {
     border-color: currentColor;
     background-color: transparent;
-    color: inherit;
   }
   [data-slot="sidebar-item"][data-current]
     :is([data-slot="sidebar-item-count"][data-attention], [data-slot="sidebar-item-dot"]) {
