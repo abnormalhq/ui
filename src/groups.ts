@@ -7,6 +7,7 @@ export const groups = [
     items: [
       "button",
       "icon-button",
+      "button-group",
       "input",
       "input-group",
       "search-input",

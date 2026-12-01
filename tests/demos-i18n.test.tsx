@@ -29,6 +29,7 @@ import DialogDemo, { defaultCopy as dialogCopy } from "~/demos/dialog";
 import DropdownMenuDemo, { defaultCopy as dropdownMenuCopy } from "~/demos/dropdown-menu";
 import EmptyStateDemo, { defaultCopy as emptyStateCopy } from "~/demos/empty-state";
 import ExpandableTextDemo, { defaultCopy as expandableTextCopy } from "~/demos/expandable-text";
+import ButtonGroupDemo, { defaultCopy as buttonGroupCopy } from "~/demos/button-group";
 import DefaultMarkDemo, { defaultCopy as defaultMarkCopy } from "~/demos/default-mark";
 import FieldDemo, { defaultCopy as fieldCopy } from "~/demos/field";
 import FieldMessageDemo, { defaultCopy as fieldMessageCopy } from "~/demos/field-message";
@@ -71,6 +72,7 @@ const defaults: Record<string, Record<string, string>> = {
   "dropdown-menu": dropdownMenuCopy,
   "empty-state": emptyStateCopy,
   "expandable-text": expandableTextCopy,
+  "button-group": buttonGroupCopy,
   "default-mark": defaultMarkCopy,
   field: fieldCopy,
   "field-message": fieldMessageCopy,
@@ -240,6 +242,9 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
       <section data-demo="expandable-text">
         <ExpandableTextDemo copy={demoMessages["expandable-text"]} />
       </section>
+      <section data-demo="button-group">
+        <ButtonGroupDemo copy={demoMessages["button-group"]} />
+      </section>
       <section data-demo="default-mark">
         <DefaultMarkDemo copy={demoMessages["default-mark"]} />
       </section>
@@ -323,6 +328,7 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     assert.ok(view.container.querySelector('[data-demo="field"]')?.textContent?.includes("显示名称"));
     assert.ok(view.container.querySelector('[data-demo="field-message"]')?.textContent?.includes("正在检查此地址。"));
     assert.ok(view.container.querySelector('[data-demo="default-mark"]')?.textContent?.includes("默认关闭"));
+    assert.ok(view.container.querySelector('[data-demo="button-group"]')?.textContent?.includes("快速启动"));
     assert.ok(view.container.querySelector('[data-demo="banner"] button[aria-label="关闭通知"]'));
     assert.ok(document.body.querySelector('[aria-label="通知"]'));
 

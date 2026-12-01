@@ -108,6 +108,13 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments, [true]);
 });
 
+test("a DefaultMark is a tinted chip with no border, so it never reads as a button or a field", async () => {
+  const { container } = await mount(<DefaultMark>Default: on</DefaultMark>);
+  const mark = container.querySelector<HTMLElement>('[data-slot="default-mark"]')!;
+  assert.match(mark.className, /\bbg-control\b/);
+  assert.doesNotMatch(mark.className, /\bborder\b/);
+});
+
 test("a SwitchField's default is a DefaultMark at the end of the line that describes the switch", async () => {
   const { container } = await mount(
     <SwitchField label="Weekly digest" description="Every Monday." defaultMark="Default: on" />,

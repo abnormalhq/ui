@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { AppFrame, AppFrameBody, AppFrameColumn, AppFrameSheet } from "@/components/ui/app-frame";
 import { CardList, CardListCard, CardListDot } from "@/components/ui/card-list";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -152,6 +153,33 @@ test("a toggle group item takes the page's own corners and pressed surface over 
   assert.match(segment, /data-\[state=on\]:bg-control/);
   assert.match(segment, /data-\[state=on\]:hover:bg-control/);
   assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-popover|data-\[state=on\]:hover:bg-popover/);
+});
+
+test("a toggle group item starts at its own label's width, so a fitted group never cramps its longest label", () => {
+  const html = renderToStaticMarkup(
+    <ToggleGroup type="single" variant="outline" defaultValue="a">
+      <ToggleGroupItem value="a">Traffic</ToggleGroupItem>
+      <ToggleGroupItem value="b">Subscription</ToggleGroupItem>
+    </ToggleGroup>,
+  );
+  // flex-1 grows from zero, which split a fitted group into equal parts whatever their labels.
+  assert.match(html, /\bflex-auto\b/);
+  assert.doesNotMatch(html, /\bflex-1\b/);
+});
+
+test("a button group is one named group whose buttons share the edge where they meet", () => {
+  const html = renderToStaticMarkup(
+    <ButtonGroup label="Launch">
+      <button type="button">Launch</button>
+      <button type="button" aria-label="More ways to launch" />
+    </ButtonGroup>,
+  );
+  assert.match(html, /^<div role="group" aria-label="Launch" data-slot="button-group"/);
+  // Every button but the first overlaps its neighbor's border and squares its start corners, and every button but the
+  // last its end corners, also through a disabled IconButton's tooltip wrapper.
+  assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:-ms-px/);
+  assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:rounded-s-none/);
+  assert.match(html, /\[&amp;&gt;\*:not\(:last-child\)&gt;\[data-slot=button\]\]:rounded-e-none/);
 });
 
 test("a filter chip shows its field and value, and the add chip has no chevron", () => {
