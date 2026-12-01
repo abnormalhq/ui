@@ -496,7 +496,10 @@ test("PricingPrice renders the card's price on its own, and the card renders it 
   assert.match(html, /<p data-slot="pricing-card-price"[^>]*><span class="[^"]*text-xl[^"]*">\$9<\/span>/);
   assert.match(html, /<span class="sr-only">Original price <\/span><s>\$12<\/s>/);
   assert.doesNotMatch(html, /data-slot="marker"/);
-  assert.match(renderToStaticMarkup(<PricingPrice price="$9" highlight />), /data-slot="marker"[^>]*>\$9</);
+  // The featured price is marked for the page to style, and draws no highlighter band itself.
+  const highlighted = renderToStaticMarkup(<PricingPrice price="$9" highlight />);
+  assert.match(highlighted, /^<div data-slot="pricing-price" data-size="default" data-highlight="true"/);
+  assert.doesNotMatch(highlighted, /data-slot="marker"/);
 
   const card = renderToStaticMarkup(
     <PricingCard name="Team" price="$9" icon={<svg data-icon="" />} discount="25% off" />,
@@ -509,7 +512,7 @@ test("PricingPrice renders the card's price on its own, and the card renders it 
     card,
     /<div data-slot="pricing-price" data-size="default" class="grid gap-3"><p data-slot="pricing-card-price"/,
   );
-  assert.match(card, /text-display-sm/);
+  assert.match(card, /font-display[^"]*text-section/);
   assert.doesNotMatch(renderToStaticMarkup(<PricingCard name="Team" price="$9" />), /pricing-card-icon/);
 });
 
@@ -537,7 +540,11 @@ test("a Bento renders on the server as a list of tiles, a wide tile spanning two
   assert.match(html, /^<ul role="list" data-slot="bento" class="[^"]*sm:grid-cols-2[^"]*lg:grid-cols-3/);
   assert.match(html, /<li data-slot="bento-tile" data-wide="true" class="[^"]*sm:col-span-2/);
   assert.match(html, /<h3 data-slot="bento-title"[^>]*>Undo<\/h3>/);
-  assert.match(html, /<div data-slot="bento-visual" class="mt-auto min-w-0" aria-hidden="true">Sent<\/div>/);
+  // The visual is a lit panel whose content fades out where the panel cuts it.
+  assert.match(
+    html,
+    /<div data-slot="bento-visual" class="[^"]*bg-lit[^"]*" aria-hidden="true"><div class="[^"]*mask-b-from[^"]*">Sent<\/div><\/div>/,
+  );
   assert.match(html, /<li data-slot="bento-tile" class="(?![^"]*col-span)[^"]*"><h4 data-slot="bento-title"/);
   assert.equal(html.match(/<li /g)?.length, 2);
   // Outside a list a tile is an article, and the wall a div.

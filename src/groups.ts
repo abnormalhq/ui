@@ -125,6 +125,6 @@ export const groups = [
   },
   {
     title: "Marketing",
-    items: ["container", "section-heading", "text-link", "icon-tile", "prose", "pricing-card", "bento"],
+    items: ["container", "section", "section-heading", "text-link", "icon-tile", "prose", "pricing-card", "bento"],
   },
 ];

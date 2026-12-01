@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/container";
 
-export const defaultCopy = { description: "At most 1184px, with gutters that tighten on narrow screens" };
+export const defaultCopy = { description: "At most 1280px, with 80px gutters, 48px on tablets and 24px on phones" };
 
 export default function ContainerDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };

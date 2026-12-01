@@ -273,7 +273,7 @@ test("a Stepper is an ordered list with one current step, and says a finished st
   assert.match(renderToStaticMarkup(<Stepper orientation="vertical" />), /data-orientation="vertical"/);
 });
 
-test("a featured PricingCard marks its price with the highlighter, and only then", () => {
+test("a featured PricingCard marks its price for the page, and only then", () => {
   const card = (featured: boolean) =>
     renderToStaticMarkup(
       <PricingCard
@@ -293,7 +293,8 @@ test("a featured PricingCard marks its price with the highlighter, and only then
   const featured = card(true);
   assert.match(featured, /^<section data-slot="pricing-card"[^>]*data-featured="true"/);
   assert.match(featured, /<h2 data-slot="pricing-card-name"[^>]*>Team<\/h2>/);
-  assert.match(featured, /<span data-slot="marker"[^>]*>\$9<\/span>/);
+  assert.match(featured, /<div data-slot="pricing-price" data-size="default" data-highlight="true"/);
+  assert.doesNotMatch(featured, /data-slot="marker"/);
   assert.match(featured, /<span data-slot="badge" data-variant="brand"[^>]*>Most popular<\/span>/);
   assert.match(featured, /per mailbox \/ month/);
   assert.match(
@@ -303,7 +304,7 @@ test("a featured PricingCard marks its price with the highlighter, and only then
   assert.match(featured, /<button[^>]*>Choose Team<\/button>/);
 
   const plain = card(false);
-  assert.doesNotMatch(plain, /data-slot="marker"|data-featured|data-slot="badge"/);
+  assert.doesNotMatch(plain, /data-highlight|data-featured|data-slot="badge"/);
   assert.match(plain, />\$9</);
 });
 

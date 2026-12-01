@@ -1525,7 +1525,7 @@
       "name": "container",
       "type": "registry:ui",
       "title": "Container",
-      "description": "The 1184px page column with responsive gutters.",
+      "description": "The 1280px page column, with 80, 48 and 24px gutters.",
       "dependencies": ["radix-ui"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
@@ -1554,7 +1554,7 @@
       "type": "registry:ui",
       "title": "Pricing Card",
       "description": "One plan on a pricing page: name, price, period, features and a call to action, with a featured state and an optional discount.",
-      "registryDependencies": ["@abnormal/badge", "@abnormal/card", "@abnormal/marker", "@abnormal/utils"],
+      "registryDependencies": ["@abnormal/badge", "@abnormal/card", "@abnormal/utils"],
       "files": [
         {
           "path": "registry/marketing/pricing-card.tsx",
@@ -1566,7 +1566,7 @@
       "name": "bento",
       "type": "registry:ui",
       "title": "Bento",
-      "description": "A wall of feature tiles for a landing page: columns opened by a hairline rule, each with a title, a sentence and a visual at the foot, some spanning two columns.",
+      "description": "A row of feature cards for a landing page: barely off the page, 20px corners, a title, two lines and a lit panel at the foot holding a piece of the product; linked cards lift on hover.",
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1590,10 +1590,24 @@
       ]
     },
     {
+      "name": "section",
+      "type": "registry:ui",
+      "title": "Section",
+      "description": "A landing-page section one or two screens tall, its title at the top, on the page, surface or ink ground.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@abnormal/utils"],
+      "files": [
+        {
+          "path": "registry/marketing/section.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "section-heading",
       "type": "registry:ui",
       "title": "Section Heading",
-      "description": "The eyebrow label, page and section titles, the lead under a page title and section spacing.",
+      "description": "The hero line, section and page titles, the lead under them and a sentence-case label.",
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1607,7 +1621,7 @@
       "name": "text-link",
       "type": "registry:ui",
       "title": "Text Link",
-      "description": "A quiet link that brightens on hover, and an underlined one for inside a sentence.",
+      "description": "A link in the text color whose underline draws on hover, standing alone or inside a sentence.",
       "dependencies": ["class-variance-authority", "radix-ui"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
