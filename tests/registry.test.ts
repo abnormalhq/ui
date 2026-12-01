@@ -678,6 +678,13 @@ test("phone inputs stay at 16px or more outside any layer, on touch screens only
   assert.match(block, /font-size: max\(16px, 1rem\);/);
 });
 
+test("a drawn link keeps a plain underline in forced colors, which drop its background line", () => {
+  const start = theme.indexOf("@utility link-draw {");
+  const utility = theme.slice(start, theme.indexOf("\n}\n", start));
+  assert.match(utility, /linear-gradient\(currentColor, currentColor\)/);
+  assert.match(utility, /@media \(forced-colors: active\) \{\s*text-decoration: underline;/);
+});
+
 test("forced colors keep every state a background or shadow draws, outside any layer", () => {
   const start = theme.indexOf("@media (forced-colors: active) {");
   assert.ok(
