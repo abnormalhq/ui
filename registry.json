@@ -250,6 +250,19 @@
       ]
     },
     {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Buttons joined into one control, such as a split button: they share the border where they meet and only the outer corners are round.",
+      "registryDependencies": ["@abnormal/utils"],
+      "files": [
+        {
+          "path": "registry/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
@@ -460,7 +473,7 @@
       "name": "default-mark",
       "type": "registry:ui",
       "title": "Default Mark",
-      "description": "A quiet chip that says which value a setting has until someone changes it: after an option's name, or in a field's hint.",
+      "description": "A quiet tinted chip that says which value a setting has until someone changes it: after an option's name, or in a field's hint.",
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {

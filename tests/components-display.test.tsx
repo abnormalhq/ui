@@ -20,6 +20,7 @@ import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toggle } from "@/components/ui/toggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { DefaultMark } from "@/components/ui/default-mark";
 import { TimeSeriesChart } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -106,6 +107,46 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   await click(label);
   assert.equal(control.getAttribute("aria-checked"), "true");
   assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments, [true]);
+});
+
+test("a disabled menu half of a split button is the tooltip wrapper's child, which the group's corner rule reaches", async () => {
+  const { container } = await mount(
+    <ButtonGroup label="Launch">
+      <button type="button" data-slot="button">
+        Launch
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton label="More ways to launch" disabled>
+            <svg aria-hidden="true" />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Launch several</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </ButtonGroup>,
+  );
+  const group = container.querySelector<HTMLElement>('[data-slot="button-group"]')!;
+  const last = group.lastElementChild!;
+  // The disabled button sits in the tooltip's span and carries the menu trigger's slot name, not "button".
+  assert.equal(last.getAttribute("data-slot"), "tooltip-disabled-trigger");
+  const inner = last.firstElementChild!;
+  assert.equal(inner.tagName, "BUTTON");
+  assert.equal((inner as HTMLButtonElement).disabled, true);
+  assert.notEqual(inner.getAttribute("data-slot"), "button");
+  // So the start corners are squared through the wrapper, whatever the button inside is called.
+  assert.ok(group.className.includes("[&>[data-slot=tooltip-disabled-trigger]:not(:first-child)>*]:rounded-s-none"));
+  assert.ok(
+    last.matches(":not(:first-child)") && inner.matches('[data-slot="tooltip-disabled-trigger"]:not(:first-child) > *'),
+  );
+});
+
+test("a DefaultMark is a tinted chip with no border, so it never reads as a button or a field", async () => {
+  const { container } = await mount(<DefaultMark>Default: on</DefaultMark>);
+  const mark = container.querySelector<HTMLElement>('[data-slot="default-mark"]')!;
+  assert.match(mark.className, /\bbg-control\b/);
+  assert.doesNotMatch(mark.className, /\bborder\b/);
 });
 
 test("a SwitchField's default is a DefaultMark at the end of the line that describes the switch", async () => {

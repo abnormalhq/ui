@@ -103,6 +103,16 @@
       "more": "更多操作",
       "add": "添加邮箱"
     },
+    "button-group": {
+      "launch": "快速启动",
+      "launchMore": "更多启动方式",
+      "launchSeveral": "启动多个…",
+      "launchWithSettings": "用其他设置启动…",
+      "send": "发送",
+      "sendMore": "更多发送方式",
+      "sendLater": "稍后发送…",
+      "sendAndArchive": "发送并归档"
+    },
     "dialog": {
       "trigger": "重命名邮箱",
       "close": "关闭",

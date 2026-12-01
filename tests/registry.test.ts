@@ -538,7 +538,7 @@ test("the ink shell carries the dark values and maps every semantic name again",
     new Map([...block.matchAll(/(--[a-z0-9-]+): ([^;]+);/g)].map(([, name, value]) => [name!, value!]));
   const dark = declarations(theme.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n\}/)![1]!);
   const ink = declarations(theme.match(/\n\.ink \{([\s\S]*?)\n\}/)![1]!);
-  // Its own surface is --ink, so bg, sidebar and canvas point there; control and selected are a step stronger on
+  // Its own surface is --ink, so bg, sidebar and canvas point there; control, segment and selected are a step stronger on
   // purpose, and the current item takes selected, since the shell's paper is its canvas; a shadow falls on the page,
   // so it keeps the page's; charts are not for a shell, and neither is the overlay, which dims the page behind a
   // dialog portaled to <body>.
@@ -547,6 +547,7 @@ test("the ink shell carries the dark values and maps every semantic name again",
     "--sidebar",
     "--canvas",
     "--control",
+    "--segment",
     "--selected",
     "--sidebar-accent",
     "--ink",
@@ -703,4 +704,28 @@ test("the semantic names for warning, overlays, strong borders, categories, trac
   // badge-ink stays as an alias of warning, also inside the ink shell, where a :root alias would keep the light value.
   assert.match(theme, /:root \{[^}]*--badge-ink: var\(--warning\);/);
   assert.match(theme, /\n\.ink \{[^}]*--badge-ink: var\(--warning\);/);
+});
+
+test("a pressed segment falls back to the popover color in a theme installed before --segment", async () => {
+  // Each item's own class, compiled against a project's CSS with no --segment: the declaration names the popover as the
+  // fallback, so the pressed segment keeps the fill it had before this token existed.
+  const compiler = await compile("@tailwind utilities;", {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  for (const item of ["toggle-group", "nav-tabs"]) {
+    const classes = [
+      ...read(`registry/ui/${item}.tsx`).matchAll(/(?:data-\[state=on\]|aria-\[current\]):bg-\[[^\s"]+/g),
+    ].map(([name]) => name);
+    assert.ok(classes.length > 0, item);
+    for (const name of classes) {
+      assert.match(
+        compiler.build([name]),
+        /background-color: var\(--segment, ?var\(--popover\)\);/,
+        `${item}: ${name}`,
+      );
+    }
+  }
+  // The theme itself declares the token, so a current install takes the segment color.
+  assert.match(theme, /--segment: #ffffff;/);
 });

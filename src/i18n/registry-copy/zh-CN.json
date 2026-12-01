@@ -71,6 +71,10 @@
     "title": "图标按钮",
     "description": "只显示图标的按钮，必填的 label 同时是它的无障碍名称和 tooltip。"
   },
+  "button-group": {
+    "title": "按钮组",
+    "description": "连成一个控件的几个按钮，例如分体按钮：相接处共用一条边框，只有外侧是圆角。"
+  },
   "calendar": {
     "title": "日历",
     "description": "用于选择单日或日期范围的月历网格；支持完整键盘导航、跳转到月份和年份的列表，以及调用方提供的 locale。"
@@ -125,7 +129,7 @@
   },
   "default-mark": {
     "title": "默认值标记",
-    "description": "安静的描边小标签，标出设置在被修改前取的值：放在选项名称之后，或字段说明之中。"
+    "description": "安静的浅底小标签，标出设置在被修改前取的值：放在选项名称之后，或字段说明之中。"
   },
   "description-list": {
     "title": "描述列表",

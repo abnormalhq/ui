@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { AppFrame, AppFrameBody, AppFrameColumn, AppFrameSheet } from "@/components/ui/app-frame";
 import { CardList, CardListCard, CardListDot } from "@/components/ui/card-list";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -151,7 +152,41 @@ test("a toggle group item takes the page's own corners and pressed surface over 
   assert.match(segment, /rounded-control/);
   assert.match(segment, /data-\[state=on\]:bg-control/);
   assert.match(segment, /data-\[state=on\]:hover:bg-control/);
-  assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-popover|data-\[state=on\]:hover:bg-popover/);
+  assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-\[color:var|data-\[state=on\]:hover:bg-\[color:var/);
+});
+
+test("a toggle group item never shrinks below its label, and the pressed one is raised in the segment color", () => {
+  const html = renderToStaticMarkup(
+    <ToggleGroup type="single" variant="outline" defaultValue="a">
+      <ToggleGroupItem value="a">Traffic</ToggleGroupItem>
+      <ToggleGroupItem value="b">Subscription</ToggleGroupItem>
+    </ToggleGroup>,
+  );
+  // Equal parts when the group is wider than its labels, but never narrower than a label: min-w-0 let a fitted group
+  // split into equal parts whatever their labels.
+  assert.match(html, /\bflex-1\b/);
+  assert.match(html, /\bmin-w-max\b/);
+  assert.doesNotMatch(html, /\bmin-w-0\b/);
+  // The pressed segment uses the segment token, a raised step in dark dialogs too, not the popover color.
+  assert.match(html, /data-\[state=on\]:bg-\[color:var\(--segment,var\(--popover\)\)\]/);
+});
+
+test("a button group is one named group whose buttons share the edge where they meet", () => {
+  const html = renderToStaticMarkup(
+    <ButtonGroup label="Launch">
+      <button type="button">Launch</button>
+      <button type="button" aria-label="More ways to launch" />
+    </ButtonGroup>,
+  );
+  assert.match(html, /^<div role="group" aria-label="Launch" data-slot="button-group"/);
+  // Every button but the first overlaps its neighbor's border and squares its start corners, and every button but the
+  // last its end corners, also through a disabled IconButton's tooltip wrapper.
+  assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:-ms-px/);
+  assert.match(html, /\[&amp;&gt;\*:not\(:first-child\)\]:rounded-s-none/);
+  assert.match(html, /\[&amp;&gt;\[data-slot=tooltip-disabled-trigger\]:not\(:last-child\)&gt;\*\]:rounded-e-none/);
+  // Focus outranks hover, so a hovered neighbor never paints over the focus ring.
+  assert.match(html, /\*:hover:z-raised/);
+  assert.match(html, /\*:focus-visible:z-\[calc\(var\(--z-index-raised\)\+1\)\]/);
 });
 
 test("a filter chip shows its field and value, and the add chip has no chevron", () => {
