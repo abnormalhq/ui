@@ -1119,10 +1119,11 @@
  * on, a chosen day, a pressed toggle, the open tab, the current page take the system's selection colors instead
  * (forced-color-adjust: none keeps that pair as written), and fills that carry a value keep a system color.
  * forced-color-adjust is inherited, so what sits inside a selected control (a shortcut, a count, a diff's +/- figures)
- * would keep its own muted or status color on the selection fill: it takes the control's text color, and a current
- * sidebar item's attention count and dot swap the pair (HighlightText filled, Highlight text). A focused selected
- * control draws its ring in a system color too: the selection's text color where the ring is inset on the fill (tabs,
- * nav tabs, sidebar items), the page's text color where it sits outside.
+ * would keep its own text color on the selection fill: it takes the control's. A key chip there drops its card fill and
+ * keeps only its frame; colored dots (a label's color, an indicator) keep theirs, as their color is what they show; a
+ * current sidebar item's attention count and dot swap the pair (HighlightText filled, Highlight text). A focused selected control draws its ring inside, on the fill, in the selection's text color,
+ * whichever side its variant normally draws it on, as only that pair is sure to contrast; a focused day inside a range
+ * and a checked switch, which keep their colors too, ring outside in the page's text color.
  * Days between the ends of a picked range are framed in the selection color, their band being only a tint.
  * Uptime bars keep their own colors, since each bucket is only a colored block and its color is the information; a
  * bucket with no data is an empty frame, as its muted fill would vanish on a dark background. The uptime figure beside
@@ -1155,6 +1156,20 @@
     * {
     color: inherit;
   }
+  :is(
+      [data-slot="command-item"][data-active],
+      [data-slot="time-picker-option"][data-active],
+      [data-slot="calendar-day"][data-selected],
+      [data-slot="toggle"][data-state="on"],
+      [data-slot="toggle-group-item"][data-state="on"],
+      [data-slot="tabs-trigger"][data-state="active"],
+      [data-slot="nav-tab"][aria-current],
+      [data-slot="sidebar-item"][data-current]
+    )
+    [data-slot="kbd"] {
+    border-color: currentColor;
+    background-color: transparent;
+  }
   [data-slot="sidebar-item"][data-current]
     :is([data-slot="sidebar-item-count"][data-attention], [data-slot="sidebar-item-dot"]) {
     background-color: HighlightText;
@@ -1170,14 +1185,11 @@
     [data-slot="nav-tab"][aria-current],
     [data-slot="sidebar-item"][data-current]
   ):focus-visible {
-    outline-color: CanvasText;
-  }
-  :is(
-    [data-slot="tabs-trigger"][data-state="active"],
-    [data-slot="nav-tab"][aria-current],
-    [data-slot="sidebar-item"][data-current]
-  ):focus-visible {
     outline-color: HighlightText;
+    outline-offset: -2px;
+  }
+  :is([data-slot="calendar-day"][data-range="middle"], [data-slot="switch"][data-state="checked"]):focus-visible {
+    outline-color: CanvasText;
   }
   [data-slot="calendar-day"][data-range="middle"] {
     forced-color-adjust: none;
