@@ -61,7 +61,7 @@ export const palette = [
   },
   {
     token: "indigo",
-    value: "#3a4c9e",
+    value: "#12549d",
     className: "bg-indigo",
     role: "Supporting: information, links in reading text and the keyboard focus.",
   },

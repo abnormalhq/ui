@@ -408,7 +408,7 @@
       "requestBody": "请求正文"
     },
     "container": {
-      "description": "宽度最多为 1184px，窄屏下两侧留白会收紧"
+      "description": "最宽 1280px，两侧留白 80px，平板 48px，手机 24px"
     },
     "file-button": {
       "uploadAvatar": "上传头像",
@@ -676,6 +676,8 @@
       "disabled": "已禁用"
     },
     "section-heading": {
+      "hero": "一个写着你名字的邮箱",
+      "heroLead": "一个 @abnormalhq.com 地址，自带日历、通讯录和端到端加密。",
       "help": "帮助中心",
       "pageTitle": "找到你要的答案",
       "lead": "关于设置、使用和管理邮箱的分步说明。",
@@ -1116,12 +1118,15 @@
     "bento": {
       "undoTitle": "撤回与定时发送",
       "undoDescription": "发出后几秒内还能撤回，也可以定在明早再发。",
-      "sent": "已发送",
+      "sent": "邮件已发送",
       "undo": "撤回",
+      "scheduled": "定时：明天 09:00",
       "searchTitle": "快速搜索",
       "searchDescription": "一次搜遍所有文件夹，命中处高亮。",
+      "hits": "14 封命中",
       "codeTitle": "两步验证",
-      "codeDescription": "在密码之外再加一道验证码。"
+      "codeDescription": "在密码之外再加一道验证码。",
+      "ready": "通行密钥已就绪"
     },
     "clip-track": {
       "shots": "镜头",
@@ -1149,6 +1154,11 @@
       "volume": "每小时邮件数",
       "delay": "网关延迟",
       "noData": "暂无数据"
+    },
+    "section": {
+      "title": "开箱即用的隐私与安全",
+      "lead": "私钥只留在你的浏览器里，隐藏地址让真实邮箱不进注册表单，仿冒发件人在你回复前就会被标出。",
+      "action": "查看安全细节"
     }
   },
   "GalleryPage": {

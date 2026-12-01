@@ -1,6 +1,8 @@
-import { Eyebrow, HeadingMark, PageLead, PageTitle, SectionTitle } from "@/components/ui/section-heading";
+import { Eyebrow, HeadingMark, HeroTitle, PageLead, PageTitle, SectionTitle } from "@/components/ui/section-heading";
 
 export const defaultCopy = {
+  hero: "A mailbox with your name on it",
+  heroLead: "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption.",
   help: "Help center",
   pageTitle: "Find your answer",
   lead: "Step-by-step guides for setting up, using and managing a mailbox.",
@@ -11,11 +13,17 @@ export const defaultCopy = {
 export default function SectionHeadingDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };
   return (
-    <div className="grid w-full gap-12">
-      {/* An inner page's title is its h1; the demo shows it as a paragraph so the gallery keeps one h1. */}
+    <div className="grid w-full gap-14">
+      {/* The hero line and an inner page's title are each a page's h1; the demo shows them as paragraphs so the gallery keeps one h1. */}
+      <div>
+        <HeroTitle asChild>
+          <p>{copy.hero}</p>
+        </HeroTitle>
+        <PageLead>{copy.heroLead}</PageLead>
+      </div>
       <div>
         <Eyebrow>{copy.help}</Eyebrow>
-        <PageTitle asChild>
+        <PageTitle asChild className="mt-3">
           <p>
             {copy.pageTitle}
             <HeadingMark>.</HeadingMark>
@@ -25,7 +33,7 @@ export default function SectionHeadingDemo({ copy: overrides = {} }: { copy?: Pa
       </div>
       <div>
         <Eyebrow>{copy.pricing}</Eyebrow>
-        <SectionTitle>
+        <SectionTitle className="mt-3">
           {copy.title}
           <HeadingMark>.</HeadingMark>
         </SectionTitle>

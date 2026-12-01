@@ -77,7 +77,7 @@ test("the item pages read the design notes and the cva variants out of the sourc
     },
     {
       name: "size",
-      options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+      options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg", "cta"],
       defaultOption: "default",
     },
   ]);

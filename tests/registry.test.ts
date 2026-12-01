@@ -420,11 +420,16 @@ test("cn knows every custom token in the theme", () => {
   assert.equal(cn("z-overlay", "z-40"), "z-40");
   assert.equal(cn("z-50", "z-floating"), "z-floating");
   assert.equal(cn("tracking-heading", "tracking-tight"), "tracking-tight");
-  // The built-in size names (xs to 4xl, and the theme's 2xs and md) are sizes to cn already; the display names are not.
-  const display = tokens("text").filter((name) => name.startsWith("display") && !name.endsWith("-line-height"));
+  // The built-in size names (xs to 4xl, and the theme's 2xs and md) are sizes to cn already; the display and landing-page
+  // names are not.
+  const landing = ["hero", "section", "subhead", "lead", "label"];
+  const display = tokens("text").filter(
+    (name) => (name.startsWith("display") || landing.includes(name)) && !name.endsWith("-line-height"),
+  );
   assert.deepEqual(listed("text").toSorted(), display.toSorted());
   assert.equal(cn("text-display", "text-foreground"), "text-display text-foreground");
   assert.equal(cn("text-3xl", "text-display-lg"), "text-display-lg");
+  assert.equal(cn("text-section", "text-foreground"), "text-section text-foreground");
 });
 
 test("the dark values match between the data-theme rule and the system preference fallback", () => {
