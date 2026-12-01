@@ -1164,6 +1164,7 @@
     [data-slot="command-item"][data-active],
     [data-slot="time-picker-option"][data-active],
     [data-slot="calendar-day"][data-selected],
+    [data-slot="calendar-day"][data-range="middle"],
     [data-slot="toggle"][data-state="on"],
     [data-slot="toggle-group-item"][data-state="on"],
     [data-slot="tabs-trigger"][data-state="active"],
