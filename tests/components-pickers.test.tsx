@@ -211,6 +211,30 @@ test("a Slider's thumb is the slider: named, valued, and moved by the keyboard",
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [[50]]);
 });
 
+test("a Slider puts the value back when a touch on its track turns out to be a scroll of the page", async () => {
+  const onValueChange = mock.fn();
+  const { container } = await mount(
+    <Slider defaultValue={[20]} max={50} aria-label="Mailbox quota" onValueChange={onValueChange} />,
+  );
+  const root = one('[data-slot="slider"]', container);
+  const thumb = one('[role="slider"]', container);
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 24);
+  const pointer = (type: string, pointerType: string) =>
+    act(async () => {
+      root.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX: 90, pointerId: 1, pointerType }));
+    });
+  await pointer("pointerdown", "touch");
+  assert.equal(thumb.getAttribute("aria-valuenow"), "45", "a touch on the track moves the thumb there at once");
+  await pointer("pointercancel", "touch");
+  assert.equal(thumb.getAttribute("aria-valuenow"), "20");
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [[20]]);
+
+  // A mouse press is never taken for a scroll: what it sets stays.
+  await pointer("pointerdown", "mouse");
+  await pointer("pointerup", "mouse");
+  assert.equal(thumb.getAttribute("aria-valuenow"), "45");
+});
+
 test("a range Slider names each thumb with the labels it is given", async () => {
   const { container } = await mount(
     <Slider defaultValue={[10, 40]} thumbLabels={["最小", "最大"]} aria-labelledby="ignored" disabled />,

@@ -405,6 +405,7 @@ function SidebarItem({
           {hasCount && (
             <span
               data-slot="sidebar-item-count"
+              data-attention={attention || undefined}
               aria-hidden={countLabel !== undefined ? true : undefined}
               className={cn(
                 collapsed
