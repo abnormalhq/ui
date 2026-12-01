@@ -24,7 +24,7 @@ const navTabVariants = cva(
         // The keyboard outline sits inside the tab: on the current pill it takes the pill's text color (see TabsTrigger).
         pill: "h-8 rounded-control px-3 text-base font-semibold aria-[current]:bg-primary aria-[current]:text-primary-foreground aria-[current]:hover:text-primary-foreground aria-[current]:focus-visible:outline-primary-foreground",
         segmented:
-          "h-7 rounded-chip px-3 text-sm aria-[current]:bg-segment aria-[current]:font-medium aria-[current]:text-foreground aria-[current]:shadow-control",
+          "h-7 rounded-chip px-3 text-sm aria-[current]:bg-[color:var(--segment,var(--popover))] aria-[current]:font-medium aria-[current]:text-foreground aria-[current]:shadow-control",
       },
     },
     defaultVariants: { variant: "underline" },

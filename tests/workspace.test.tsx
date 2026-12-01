@@ -152,7 +152,7 @@ test("a toggle group item takes the page's own corners and pressed surface over 
   assert.match(segment, /rounded-control/);
   assert.match(segment, /data-\[state=on\]:bg-control/);
   assert.match(segment, /data-\[state=on\]:hover:bg-control/);
-  assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-popover|data-\[state=on\]:hover:bg-popover/);
+  assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-\[color:var|data-\[state=on\]:hover:bg-\[color:var/);
 });
 
 test("a toggle group item never shrinks below its label, and the pressed one is raised in the segment color", () => {
@@ -168,7 +168,7 @@ test("a toggle group item never shrinks below its label, and the pressed one is 
   assert.match(html, /\bmin-w-max\b/);
   assert.doesNotMatch(html, /\bmin-w-0\b/);
   // The pressed segment uses the segment token, a raised step in dark dialogs too, not the popover color.
-  assert.match(html, /data-\[state=on\]:bg-segment/);
+  assert.match(html, /data-\[state=on\]:bg-\[color:var\(--segment,var\(--popover\)\)\]/);
 });
 
 test("a button group is one named group whose buttons share the edge where they meet", () => {

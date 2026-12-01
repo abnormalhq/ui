@@ -61,8 +61,9 @@ function ToggleGroupItem({
         // Plain items join squared where they meet. In the outline track each item is a segment 4px shorter than the size,
         // so the track keeps the control height, and the pressed one is raised on it. Picked here rather than with
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
+        // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
-          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-[state=on]:bg-segment data-[state=on]:shadow-control data-[state=on]:hover:bg-segment"
+          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-[state=on]:bg-[color:var(--segment,var(--popover))] data-[state=on]:shadow-control data-[state=on]:hover:bg-[color:var(--segment,var(--popover))]"
           : "rounded-none first:rounded-l-control last:rounded-r-control",
         className,
       )}
