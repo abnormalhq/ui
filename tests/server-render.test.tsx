@@ -403,6 +403,9 @@ test("the fields render their value, and the input a form submits, before any sc
   assert.match(slider, /role="slider"[^>]*aria-label="Quota"|aria-label="Quota"[^>]*role="slider"/);
   // Radix places a thumb once it has measured it in the browser; the track and the name are there before.
   assert.match(slider, /data-slot="slider-track"/);
+  // A finger on a horizontal slider still scrolls the page up and down; only the slider's own axis is its to drag.
+  assert.match(slider, /data-\[orientation=horizontal\]:touch-pan-y/);
+  assert.doesNotMatch(slider, /touch-none/);
 });
 
 test("Tabs, an Accordion and a Command render their open content on the server", () => {
