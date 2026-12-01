@@ -707,20 +707,25 @@ test("the semantic names for warning, overlays, strong borders, categories, trac
 });
 
 test("a pressed segment falls back to the popover color in a theme installed before --segment", async () => {
-  // The items' own class, compiled against a project's CSS with no --segment: the declaration names the popover as the
+  // Each item's own class, compiled against a project's CSS with no --segment: the declaration names the popover as the
   // fallback, so the pressed segment keeps the fill it had before this token existed.
-  const classes = ["toggle-group", "nav-tabs"].flatMap((item) =>
-    [...read(`registry/ui/${item}.tsx`).matchAll(/(?:data-\[state=on\]|aria-\[current\]):bg-\[color:[^\s"]+/g)].map(
-      ([name]) => name,
-    ),
-  );
-  assert.equal(classes.length >= 2, true);
   const compiler = await compile("@tailwind utilities;", {
     base: process.cwd(),
     loadStylesheet: async () => ({ path: "", base: "", content: "" }),
   });
-  const css = compiler.build(classes);
-  assert.match(css, /background-color: var\(--segment, ?var\(--popover\)\);/);
+  for (const item of ["toggle-group", "nav-tabs"]) {
+    const classes = [
+      ...read(`registry/ui/${item}.tsx`).matchAll(/(?:data-\[state=on\]|aria-\[current\]):bg-\[[^\s"]+/g),
+    ].map(([name]) => name);
+    assert.ok(classes.length > 0, item);
+    for (const name of classes) {
+      assert.match(
+        compiler.build([name]),
+        /background-color: var\(--segment, ?var\(--popover\)\);/,
+        `${item}: ${name}`,
+      );
+    }
+  }
   // The theme itself declares the token, so a current install takes the segment color.
   assert.match(theme, /--segment: #ffffff;/);
 });
