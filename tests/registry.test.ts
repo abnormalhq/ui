@@ -707,11 +707,17 @@ test("forced colors keep every state a background or shadow draws, outside any l
     assert.ok(block.includes(fill), fill);
   }
   // What sits inside a selected control takes its text color, and a focused one rings in a system color.
-  assert.match(block, /\)\s*\* \{\s*color: inherit;\s*\}/);
-  assert.match(block, /\):focus-visible \{\s*outline-color: CanvasText;/);
-  // A day inside a picked range keeps its colors as written too, so its ring needs a system color as well.
-  assert.match(block, /\[data-range="middle"\],[^{}]*\):focus-visible \{\s*outline-color: CanvasText;/);
-  assert.match(block, /\):focus-visible \{\s*outline-color: HighlightText;/);
+  assert.match(
+    block,
+    /\)\s*\* \{\s*border-color: currentColor;\s*background-color: transparent;\s*color: inherit;\s*\}/,
+  );
+  // The ring of a focused selected control is drawn on the fill, whatever side its variant uses.
+  assert.match(block, /\):focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -2px;/);
+  // A day inside a picked range and a checked switch keep their colors as written too: their outside ring needs a system color.
+  assert.match(
+    block,
+    /:is\(\[data-slot="calendar-day"\]\[data-range="middle"\], \[data-slot="switch"\]\[data-state="checked"\]\):focus-visible \{\s*outline-color: CanvasText;/,
+  );
   // The uptime figure is text: only the strip of buckets keeps its own colors.
   assert.ok(!block.includes('[data-slot="uptime-value"]'));
 });
