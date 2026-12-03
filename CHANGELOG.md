@@ -48,13 +48,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
-<<<<<<< HEAD
-
 - `guarded-dialog`: `dialogProps` takes the dialog root's props, such as `persistentElements`, and `onOpenChange` gets the change details as its second argument, so a caller can cancel one close it does not want (an Escape meant for a window above the dialog). The item now lists `@ui-sdk/react` and `@ui-sdk/core`, whose types it imports.
-  \=======
-
-> > > > > > > d7fd7d258a967c2975b10201f9ee7298e3f51369
-
 - **Every interactive item now runs on [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to 0.1.0-beta.24) instead of Radix.** Reinstall the items you use together, with `theme`, and change the code around them:
   - `asChild` is gone: pass the element as `render` (`<DialogTrigger render={<Button />}>Open</DialogTrigger>`). The element keeps its own `data-slot` and props, which win over the item's.
   - State is read from bare data attributes: `data-open` / `data-closed`, `data-checked` / `data-unchecked`, `data-pressed`, `data-selected`, `data-disabled`, `data-highlighted`, never `data-state`. `Sidebar` and `SidePane` mark the folded state with `data-collapsed` (`group-data-collapsed/side-pane:`), and a selected `TableRow` with `data-selected`.
