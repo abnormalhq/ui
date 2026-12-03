@@ -1140,7 +1140,7 @@
       "type": "registry:ui",
       "title": "Toaster",
       "description": "Toast notifications on sonner, following the page theme without a theme library.",
-      "dependencies": ["lucide-react", "sonner"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "lucide-react", "sonner"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {

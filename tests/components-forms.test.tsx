@@ -6,6 +6,7 @@ import { act, useState } from "react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FileButton } from "@/components/ui/file-button";
 import { InputGroupButton } from "@/components/ui/input-group";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -478,6 +479,31 @@ test("a Toaster given toastOptions keeps its own toast class next to the page's"
   assert.match(item.className, /\bcn-toast\b/);
   assert.match(item.className, /\bpage-toast\b/);
   assert.match(one("[data-sonner-toaster]").className, /\btoaster\b.*\bmine\b/);
+});
+
+test("a Toaster's toasts stay usable over a modal dialog, and a press on one leaves the dialog open", async () => {
+  const onOpenChange = mock.fn();
+  await mount(
+    <>
+      <div id="page">
+        <Dialog open onOpenChange={onOpenChange}>
+          <DialogContent closeLabel="Close">
+            <DialogTitle>Edit profile</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <Toaster />
+    </>,
+  );
+  await act(async () => void toast("Could not save the profile", { closeButton: true }));
+  await settle();
+  const item = one("[data-sonner-toast]");
+  assert.equal(item.closest<HTMLElement>('[data-slot="toaster-layer"]')!.getAttribute("popover"), "manual");
+  // The dialog made the page beside it inert, but not the toasts.
+  assert.ok(document.querySelector("[inert]"));
+  assert.equal(item.closest("[inert]"), null);
+  await click(item.querySelector("button")!);
+  assert.equal(onOpenChange.mock.callCount(), 0);
 });
 
 test("the copy button tells the page how the copy went, with the text or the error", async () => {
