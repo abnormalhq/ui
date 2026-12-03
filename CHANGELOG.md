@@ -108,6 +108,8 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- `tabs`: the arrow keys, Home and End in a horizontal `TabsList` no longer scroll the page. UI SDK moves the focus between tabs with a plain `focus()`, and in a sticky tab row the browser scrolled the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every key, as it did under Radix before the earlier fix. The list now puts its scrolling ancestors back where they were once the tab has the focus, keeping the sideways scroll that brings the tab into the row, and scrolls the page only to bring back a row that is off the screen.
+- `tooltip`: `TooltipContent` is a span, not a div. UI SDK renders it in place beside its trigger, and a describing tooltip stays in the markup while closed, so a hint in a paragraph put a div inside the `<p>`: the browser ended the paragraph there and a server-rendered page did not hydrate. A trigger still cannot be a table row or cell; put the tooltip on what the cell holds.
 - `sidebar`: `SidebarItem` shows its children again, after the count and dot: a status light or a visually hidden word a project adds to a row. Since UI SDK they were dropped, as the row's own content replaced them.
 - `field`: `FieldControl` reads a control that arrives as a lazy reference, as a server component's element handed to a client component can, instead of throwing on its missing props.
 - `progress`: a determinate bar fills its share of the track again. UI SDK sizes the indicator to the value, and the transform left from Radix moved that narrower bar back by the rest, so 24% showed as about 6%.
