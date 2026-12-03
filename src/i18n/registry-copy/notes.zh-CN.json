@@ -178,8 +178,9 @@
   "dropdown-menu": {
     "Menu: a separate paper-like popover with a soft shadow and 4px of padding; rows are 28px of 13px text with a 4px radius that nests inside the popover's corner, filled on keyboard focus and hover (data-highlighted). Shortcuts sit at the right in the mono face. It opens in the browser's top layer, so it needs no portal; submenus open beside it there too.": "菜单是独立的纸色弹层，带柔和阴影与 4px 内边距；每行 28px 高、13px 文字，4px 圆角正好嵌进弹层的圆角，键盘聚焦或悬停时填充背景（data-highlighted）。快捷键用等宽字体靠右显示。它在浏览器顶层打开，不需要 portal；子菜单也在顶层的旁边打开。",
     "One command. `variant=\"destructive\"` colors it red for what cannot be undone; `onSelect` runs it, and calling `event.preventDefault()` there keeps the menu open. A Promise returned from it keeps the item busy until it settles.": "一条命令。`variant=\"destructive\"` 用红色标出不可撤销的操作；`onSelect` 执行它，在其中调用 `event.preventDefault()` 可让菜单保持打开。返回 Promise 时该项保持忙碌直到结束。",
-    "A setting turned on and off from the menu. `value` names it in the menu's own onCheckedChange; it defaults to an id.": "在菜单中开关的设置。`value` 是它在菜单 onCheckedChange 中的名字，默认为一个 id。",
-    "A group's name: it goes inside a Group or RadioGroup, which it names for a screen reader.": "分组的名称：放在 Group 或 RadioGroup 里面，为读屏软件命名这个分组。"
+    "A setting turned on and off from the menu. `value` names it in the menu's own onCheckedChange; it defaults to an id. Choosing it closes the menu, as every other item does; `closeOnSelect={false}` keeps the menu open to set several.": "在菜单中开关的设置。`value` 是它在菜单 onCheckedChange 中的名字，默认为一个 id。选中后菜单会关闭，和其他菜单项一样；传 `closeOnSelect={false}` 让菜单保持打开，便于连续设置多项。",
+    "A group's name: it goes inside a Group or RadioGroup, which it names for a screen reader.": "分组的名称：放在 Group 或 RadioGroup 里面，为读屏软件命名这个分组。",
+    "One choice of a radio group. Choosing it closes the menu, as every other item does, unless `closeOnSelect={false}`.": "单选组里的一个选项。选中后菜单会关闭，和其他菜单项一样，除非传 `closeOnSelect={false}`。"
   },
   "empty-state": {
     "The icon above the title, drawn large and thin with no tile around it. It is decoration: the title says what is empty.": "标题上方的图标，画得大而细，不放进方块。图标只作装饰，空状态含义由标题说明。",

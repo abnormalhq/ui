@@ -108,6 +108,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- `dropdown-menu`: choosing a `DropdownMenuRadioItem` or `DropdownMenuCheckboxItem` closes the menu again, as every other item does and as the items did before UI SDK, whose default keeps the menu open. `closeOnSelect={false}` keeps it open to set several. The language and theme pickers close on a choice with it.
 - `eslint-plugin`: `icon-button-label` reads a childless button given as `render` through its owner when the button is one branch of a condition too (`render={href ? <a /> : <button />}`), as it already did for a plain `render={<button />}`.
 - `theme`: `link-draw` (`text-link`) keeps a plain underline in forced colors, which drop the background line it is drawn with.
 - `toggle-group`: an item never shrinks below its label (`min-w-max`, was `min-w-0`), so a segmented control that fits its labels no longer splits into equal parts that cramp the longest label and pad the shortest; a group made wider than its labels still gives every item an equal part. The pressed segment, and `nav-tabs`' current segmented tab, use the new `--segment` token instead of the popover color (falling back to it in a theme installed before this release): white in light as before, a lighter step over the track in dark, where the popover color made a pressed segment inside a dialog look like a hole in the track. `theme`: adds `--segment`.

@@ -26,8 +26,11 @@ import { TimeSeriesChart } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -103,6 +106,44 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   await click(label);
   assert.equal(control.getAttribute("aria-checked"), "true");
   assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+});
+
+test("choosing a menu's radio or checkbox item closes it, unless the item says to stay open", async () => {
+  const onOpenChange = mock.fn();
+  const onValueChange = mock.fn();
+  const onCheckedChange = mock.fn();
+  await mount(
+    <DropdownMenu open onOpenChange={onOpenChange}>
+      <DropdownMenuTrigger render={<button type="button" />}>View</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup value="comfortable" onValueChange={onValueChange}>
+          <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuCheckboxItem checked={false} onCheckedChange={onCheckedChange} closeOnSelect={false}>
+          Wrap lines
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={false}>Show previews</DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const item = (name: string) => {
+    const match = [...document.querySelectorAll('[role="menuitemradio"], [role="menuitemcheckbox"]')].find(
+      (element) => element.textContent?.trim() === name,
+    );
+    assert.ok(match, `an item named ${name}`);
+    return match;
+  };
+  const closes = () => onOpenChange.mock.calls.filter(({ arguments: [open] }) => open === false).length;
+
+  await click(item("Wrap lines"));
+  assert.equal(onCheckedChange.mock.callCount(), 1);
+  assert.equal(closes(), 0);
+  await click(item("Compact"));
+  assert.equal(onValueChange.mock.calls[0]?.arguments[0], "compact");
+  assert.equal(closes(), 1);
+  await click(item("Show previews"));
+  assert.equal(closes(), 2);
 });
 
 test("a disabled menu half of a split button is the tooltip wrapper's child, which the group's corner rule reaches", async () => {
