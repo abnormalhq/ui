@@ -108,6 +108,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- `sidebar`: `SidebarItem` shows its children again, after the count and dot: a status light or a visually hidden word a project adds to a row. Since UI SDK they were dropped, as the row's own content replaced them.
 - `field`: `FieldControl` reads a control that arrives as a lazy reference, as a server component's element handed to a client component can, instead of throwing on its missing props.
 - `progress`: a determinate bar fills its share of the track again. UI SDK sizes the indicator to the value, and the transform left from Radix moved that narrower bar back by the rest, so 24% showed as about 6%.
 - `dropdown-menu`: choosing a `DropdownMenuRadioItem` or `DropdownMenuCheckboxItem` closes the menu again, as every other item does and as the items did before UI SDK, whose default keeps the menu open. `closeOnSelect={false}` keeps it open to set several. The language and theme pickers close on a choice with it.

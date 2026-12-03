@@ -106,6 +106,26 @@ test("a Sidebar is a column with a named nav of rows, the current one marked, an
   assert.ok(members.querySelector('[data-slot="sidebar-item-dot"]'));
 });
 
+test("a Sidebar row keeps what the project adds after its count and dot", async () => {
+  await mount(
+    <Sidebar>
+      <SidebarNav label="Main">
+        <SidebarItem icon={<svg />} label="Drafts" dot>
+          <span data-testid="extra" className="sr-only">
+            Unsaved
+          </span>
+        </SidebarItem>
+      </SidebarNav>
+    </Sidebar>,
+  );
+  const row = label("Drafts").closest("button")!;
+  const extra = row.querySelector('[data-testid="extra"]')!;
+  assert.equal(extra.textContent, "Unsaved");
+  // It comes last, after the dot.
+  assert.equal(row.lastElementChild, extra);
+  assert.ok(row.querySelector('[data-slot="sidebar-item-dot"]'));
+});
+
 test("the Sidebar toggle collapses it to a rail, keeps every row's name, and writes the cookie it is given", async () => {
   const onCollapsedChange = mock.fn();
   document.cookie = "sidebar=; max-age=0; path=/";
