@@ -74,8 +74,8 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
       <header className="grid gap-6 border-b border-border pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <Eyebrow>Abnormal UI</Eyebrow>
-          <SectionTitle asChild className="mt-3 md:text-display lg:text-display-lg">
-            <h1>{t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}</h1>
+          <SectionTitle className="mt-3 md:text-display lg:text-display-lg" render={<h1 />}>
+            {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
           </SectionTitle>
           <p className="mt-3 max-w-md text-lg text-muted-foreground">{t("description")}</p>
         </div>

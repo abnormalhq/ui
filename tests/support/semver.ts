@@ -10,6 +10,8 @@ export function satisfies(version: string, range: string): boolean {
     .match(/^v?(\d+)\.(\d+)\.(\d+)$/)
     ?.slice(1)
     .map(Number) as Version | undefined;
+  // A prerelease (UI SDK's betas) is only ever pinned exactly, so it satisfies that one version and nothing else.
+  if (!actual && /^v?\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/.test(version)) return range.trim() === version.replace(/^v/, "");
   if (!actual) throw new Error(`not a release version: ${version}`);
   // map before some/every: every comparator is read, so unsupported syntax throws wherever it is in the range.
   const sets = range.split("||").map((set) =>

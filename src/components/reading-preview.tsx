@@ -44,37 +44,39 @@ export function ReadingPreview() {
         <ItemList aria-label={t("exampleMessages")} className="rounded-none border-0">
           {messages.map((item) => (
             <ItemListItem key={item.id}>
-              <ItemListRow asChild density="compact" selected={message.id === item.id}>
-                <button
-                  type="button"
-                  aria-pressed={message.id === item.id}
-                  aria-controls={readerId}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <ItemListContent>
-                    <ItemListTitle>{t("messages." + item.id + ".sender")}</ItemListTitle>
-                    <span className="truncate text-sm">{t("messages." + item.id + ".subject")}</span>
-                    <ItemListDescription>{t("messages." + item.id + ".preview")}</ItemListDescription>
-                  </ItemListContent>
-                  <ItemListMeta className="self-start text-2xs">{t("messages." + item.id + ".time")}</ItemListMeta>
-                </button>
+              <ItemListRow
+                density="compact"
+                selected={message.id === item.id}
+                render={
+                  <button
+                    type="button"
+                    aria-pressed={message.id === item.id}
+                    aria-controls={readerId}
+                    onClick={() => setSelected(item.id)}
+                  />
+                }
+              >
+                <ItemListContent>
+                  <ItemListTitle>{t("messages." + item.id + ".sender")}</ItemListTitle>
+                  <span className="truncate text-sm">{t("messages." + item.id + ".subject")}</span>
+                  <ItemListDescription>{t("messages." + item.id + ".preview")}</ItemListDescription>
+                </ItemListContent>
+                <ItemListMeta className="self-start text-2xs">{t("messages." + item.id + ".time")}</ItemListMeta>
               </ItemListRow>
             </ItemListItem>
           ))}
         </ItemList>
       </WorkspacePane>
-      <WorkspacePane asChild>
-        <article id={readerId} aria-labelledby={headingId} className="min-h-72 gap-4">
-          <header className="border-b border-border pb-4">
-            <h3 id={headingId} className="font-heading text-xl font-semibold text-pretty wrap-anywhere">
-              {t("messages." + message.id + ".subject")}
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("from", { sender: t("messages." + message.id + ".sender") })} · {t("messages." + message.id + ".time")}
-            </p>
-          </header>
-          <p className="max-w-prose leading-prose">{t("messages." + message.id + ".body")}</p>
-        </article>
+      <WorkspacePane render={<article id={readerId} aria-labelledby={headingId} className="min-h-72 gap-4" />}>
+        <header className="border-b border-border pb-4">
+          <h3 id={headingId} className="font-heading text-xl font-semibold text-pretty wrap-anywhere">
+            {t("messages." + message.id + ".subject")}
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("from", { sender: t("messages." + message.id + ".sender") })} · {t("messages." + message.id + ".time")}
+          </p>
+        </header>
+        <p className="max-w-prose leading-prose">{t("messages." + message.id + ".body")}</p>
       </WorkspacePane>
     </Workspace>
   );

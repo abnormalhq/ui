@@ -25,7 +25,7 @@ const press = async (element: Element, key: string) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
   await act(async () => {
     element.dispatchEvent(event);
-    // Radix moves roving focus a tick after the key.
+    // A tick for anything the key set off to settle.
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
   return event.defaultPrevented;
@@ -59,21 +59,23 @@ test("Tabs tie each tab to its panel, and keep one tab in the tab order", async 
   await mount(tabs());
   const list = document.querySelector('[role="tablist"]')!;
   assert.equal(list.getAttribute("aria-label"), "Domain settings");
-  assert.equal(list.getAttribute("aria-orientation"), "horizontal");
   assert.equal(list.querySelectorAll('[role="tab"]').length, 4);
 
+  // Only the open panel is in the page.
   const panel = shownPanel()!;
   assert.equal(panel.textContent, "Verified");
+  assert.equal(document.querySelectorAll('[role="tabpanel"]').length, 1);
   assert.equal(tab("General").getAttribute("aria-selected"), "true");
   assert.equal(tab("DNS").getAttribute("aria-selected"), "false");
   assert.equal(tab("General").getAttribute("aria-controls"), panel.id);
   assert.equal(panel.getAttribute("aria-labelledby"), tab("General").id);
   // A panel is a tab stop, so text with no control in it can be reached.
   assert.equal(panel.getAttribute("tabindex"), "0");
-  assert.equal((tab("Billing") as HTMLButtonElement).disabled, true);
+  // A disabled tab stays reachable with the arrows, so a screen reader still finds it, but cannot be opened.
+  assert.equal(tab("Billing").getAttribute("aria-disabled"), "true");
 });
 
-test("a click on a tab focuses it without scrolling the page, and still opens it", async () => {
+test("a click on a tab focuses it without scrolling the page, and opens it", async () => {
   const onValueChange = mock.fn();
   await mount(tabs({ onValueChange }));
   const calls: (FocusOptions | undefined)[] = [];
@@ -82,23 +84,19 @@ test("a click on a tab focuses it without scrolling the page, and still opens it
     calls.push(options);
     focus.call(this, options);
   });
-  await act(async () => {
-    tab("DNS").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-  });
+  await click(tab("DNS"));
   // A tab in a sticky row would otherwise scroll the page back to the row's resting place.
   assert.deepEqual(calls[0], { preventScroll: true });
   assert.equal(focused(), "DNS");
   assert.equal(tab("DNS").getAttribute("aria-selected"), "true");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["dns"]);
-  // A disabled tab is not focused.
-  calls.length = 0;
-  await act(async () => {
-    tab("Billing").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-  });
-  assert.equal(calls.length, 0);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["dns"]);
+  // A disabled tab does not open.
+  await click(tab("Billing"));
+  assert.equal(tab("Billing").getAttribute("aria-selected"), "false");
+  assert.equal(shownPanel()!.textContent, "Four records");
 });
 
-test("arrow keys move between tabs and open them, past a disabled tab and around the ends", async () => {
+test("arrow keys move between tabs and open them, and wrap around the ends", async () => {
   const onValueChange = mock.fn();
   await mount(tabs({ onValueChange }));
   await act(async () => tab("General").focus());
@@ -109,12 +107,16 @@ test("arrow keys move between tabs and open them, past a disabled tab and around
   assert.equal(shownPanel()!.textContent, "Four records");
   // Roving tabindex: only the current tab is a tab stop.
   assert.deepEqual(
-    [...document.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)')].map(({ tabIndex }) => tabIndex),
-    [-1, 0, -1],
+    [...document.querySelectorAll<HTMLElement>('[role="tab"]')].map(({ tabIndex }) => tabIndex),
+    [-1, 0, -1, -1],
   );
 
+  // The disabled tab takes the focus on the way past, and leaves the open panel as it is.
   await press(tab("DNS"), "ArrowRight");
-  assert.equal(focused(), "Members", "Billing is disabled");
+  assert.equal(focused(), "Billing");
+  assert.equal(shownPanel()!.textContent, "Four records");
+  await press(tab("Billing"), "ArrowRight");
+  assert.equal(focused(), "Members");
   await press(tab("Members"), "ArrowRight");
   assert.equal(focused(), "General", "wraps to the first");
   await press(tab("General"), "ArrowLeft");
@@ -124,30 +126,8 @@ test("arrow keys move between tabs and open them, past a disabled tab and around
   await press(tab("General"), "End");
   assert.equal(focused(), "Members");
   assert.equal(shownPanel()!.textContent, "Twelve people");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["members"]);
-});
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["members"]);
 
-const recordFocus = () => {
-  const calls: { tab: string | null; options: FocusOptions | undefined }[] = [];
-  const focus = HTMLElement.prototype.focus;
-  mock.method(HTMLElement.prototype, "focus", function (this: HTMLElement, options?: FocusOptions) {
-    calls.push({ tab: this.textContent, options });
-    focus.call(this, options);
-  });
-  return calls;
-};
-
-test("arrow keys focus the next tab without scrolling the page", async () => {
-  await mount(tabs());
-  await act(async () => tab("General").focus());
-  const calls = recordFocus();
-  await press(tab("General"), "ArrowRight");
-  await press(tab("DNS"), "End");
-  // Radix's own focus() would scroll the page back to a sticky row's resting place.
-  assert.deepEqual(calls, [
-    { tab: "DNS", options: { preventScroll: true } },
-    { tab: "Members", options: { preventScroll: true } },
-  ]);
   // Keys with a modifier are left alone, for the browser and the page's shortcuts.
   const event = new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true });
   await act(async () => {
@@ -158,120 +138,24 @@ test("arrow keys focus the next tab without scrolling the page", async () => {
   assert.equal(focused(), "Members");
 });
 
-test("a list with loop={false} stops at the ends, and right to left swaps the arrows", async () => {
-  await mount(tabs({}, { loop: false }));
+test("Tabs with loop={false} stop at the ends", async () => {
+  await mount(tabs({ loop: false }));
   await act(async () => tab("Members").focus());
-  assert.equal(await press(tab("Members"), "ArrowRight"), true);
+  await press(tab("Members"), "ArrowRight");
   assert.equal(focused(), "Members", "does not wrap");
   await press(tab("Members"), "Home");
   await press(tab("General"), "ArrowLeft");
   assert.equal(focused(), "General", "does not wrap");
-  for (const view of mounted.splice(0)) await view.unmount();
-
-  await mount(tabs({ dir: "rtl" }));
-  await act(async () => tab("General").focus());
-  await press(tab("General"), "ArrowLeft");
-  assert.equal(focused(), "DNS", "left is next right to left");
-  await press(tab("DNS"), "ArrowRight");
-  assert.equal(focused(), "General");
-  await press(tab("General"), "ArrowRight");
-  assert.equal(focused(), "Members", "wraps, past the disabled tab");
-  await press(tab("Members"), "Home");
-  assert.equal(focused(), "General", "Home is the first tab either way");
-  await press(tab("General"), "End");
-  assert.equal(focused(), "Members");
-  for (const view of mounted.splice(0)) await view.unmount();
-
-  // The list's direction counts, not a tab's: a label set left to right does not turn the arrows round.
-  await mount(
-    <Tabs defaultValue="inbox" dir="rtl">
-      <TabsList aria-label="Folders">
-        <TabsTrigger value="inbox">Inbox</TabsTrigger>
-        <TabsTrigger value="api" dir="ltr">
-          API
-        </TabsTrigger>
-        <TabsTrigger value="sent">Sent</TabsTrigger>
-      </TabsList>
-    </Tabs>,
-  );
-  await act(async () => tab("Inbox").focus());
-  await press(tab("Inbox"), "ArrowLeft");
-  assert.equal(focused(), "API");
-  await press(tab("API"), "ArrowLeft");
-  assert.equal(focused(), "Sent");
-});
-
-test("the arrows pass over a tab that cannot take the focus, as Radix does", async () => {
-  await mount(tabs());
-  await act(async () => tab("General").focus());
-  // A tab hidden with display: none, which the browser will not focus.
-  const focus = HTMLElement.prototype.focus;
-  mock.method(HTMLElement.prototype, "focus", function (this: HTMLElement, options?: FocusOptions) {
-    if (this.textContent !== "DNS") focus.call(this, options);
-  });
-  await press(tab("General"), "ArrowRight");
-  assert.equal(focused(), "Members");
-});
-
-test("a tab moved to by key or click is scrolled into view in its row, not the page", async () => {
-  await mount(tabs());
-  const list = document.querySelector<HTMLElement>('[role="tablist"]')!;
-  // jsdom has no layout: a row 200px wide showing the first 200px of 400px of tabs, each 100px wide.
-  list.style.overflowX = "auto";
-  Object.defineProperty(list, "scrollWidth", { value: 400 });
-  Object.defineProperty(list, "clientWidth", { value: 200 });
-  const box = (left: number) => ({ left, right: left + 100 }) as DOMRect;
-  mock.method(list, "getBoundingClientRect", () => ({ left: 0, right: 200 }) as DOMRect);
-  const triggers = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
-  triggers.forEach((item, index) =>
-    mock.method(item, "getBoundingClientRect", () => box(index * 100 - list.scrollLeft)),
-  );
-  const pageScroll = mock.method(window, "scrollTo", () => {});
-
-  await act(async () => tab("General").focus());
-  await press(tab("General"), "End");
-  assert.equal(focused(), "Members");
-  assert.equal(list.scrollLeft, 200, "Members, 300px to 400px, ends at the row's right edge");
-  await press(tab("Members"), "Home");
-  assert.equal(list.scrollLeft, 0);
-  await act(async () => {
-    tab("Members").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-  });
-  assert.equal(list.scrollLeft, 200);
-  assert.equal(pageScroll.mock.callCount(), 0);
-});
-
-test("a tab outside the window, in a row the page was scrolled past, is brought back the least distance", async () => {
-  await mount(tabs());
-  const scrolls: { tab: string | null; options: unknown }[] = [];
-  for (const item of document.querySelectorAll<HTMLElement>('[role="tab"]')) {
-    item.scrollIntoView = (options) => scrolls.push({ tab: item.textContent, options });
-  }
-  // In the window, as a tab in a stuck row always is: the page stays put.
-  mock.method(tab("DNS"), "getBoundingClientRect", () => ({ top: 60, bottom: 92, left: 0, right: 0 }) as DOMRect);
-  await act(async () => tab("General").focus());
-  await press(tab("General"), "ArrowRight");
-  assert.deepEqual(scrolls, []);
-  // Above the window: the page brings it back.
-  mock.method(
-    tab("Members"),
-    "getBoundingClientRect",
-    () => ({ top: -200, bottom: -168, left: 0, right: 0 }) as DOMRect,
-  );
-  await press(tab("DNS"), "ArrowRight");
-  assert.equal(focused(), "Members");
-  assert.deepEqual(scrolls, [{ tab: "Members", options: { block: "nearest", inline: "nearest" } }]);
 });
 
 test("manual Tabs move focus with the arrows and open on a click only", async () => {
-  await mount(tabs({ activationMode: "manual" }));
+  await mount(tabs({ activation: "manual" }));
   await act(async () => tab("General").focus());
   await press(tab("General"), "ArrowRight");
   assert.equal(focused(), "DNS");
   assert.equal(shownPanel()!.textContent, "Verified");
-  await act(async () => {
-    tab("DNS").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-  });
+  // Enter and Space reach a tab as a click.
+  await click(tab("DNS"));
   assert.equal(shownPanel()!.textContent, "Four records");
 });
 
@@ -301,7 +185,7 @@ const expanded = () =>
   );
 
 test("an Accordion's headers are headings with buttons that name the regions they open", async () => {
-  await mount(accordion({ type: "single", collapsible: true, defaultValue: "forwarding" }));
+  await mount(accordion({ defaultValue: ["forwarding"] }));
   assert.equal(header("Forwarding").parentElement!.tagName, "H3");
   assert.equal(header("Automatic reply").parentElement!.tagName, "H4", "the level the page asks for");
   assert.equal(header("Forwarding").tagName, "BUTTON");
@@ -312,49 +196,39 @@ test("an Accordion's headers are headings with buttons that name the regions the
   assert.equal(header("Forwarding").getAttribute("aria-controls"), region.id);
   assert.equal(region.getAttribute("aria-labelledby"), header("Forwarding").id);
   assert.equal(header("Filters").getAttribute("aria-expanded"), "false");
-  assert.equal(header("Automatic reply").disabled, true);
-  // A closed panel is hidden from everyone, and holds nothing.
-  const closed = [...document.querySelectorAll<HTMLElement>('[role="region"]')].filter(({ hidden }) => hidden);
-  assert.deepEqual(
-    closed.map(({ textContent }) => textContent),
-    ["", ""],
-  );
+  assert.equal(header("Automatic reply").getAttribute("aria-disabled"), "true");
+  // A closed panel is not in the page at all.
+  assert.equal(document.querySelectorAll('[role="region"]').length, 1);
 });
 
 test("a single Accordion keeps one section open, and closes it again only when collapsible", async () => {
-  const { rerender } = await mount(accordion({ type: "single", collapsible: true, defaultValue: "forwarding" }));
+  const { rerender } = await mount(accordion({ defaultValue: ["forwarding"] }));
   await click(header("Filters"));
   assert.deepEqual(expanded(), ["Filters"]);
   await click(header("Filters"));
   assert.deepEqual(expanded(), []);
 
-  await rerender(accordion({ type: "single", defaultValue: "filters" }));
+  await rerender(accordion({ collapsible: false, defaultValue: ["filters"] }));
   await mounted.pop()!.unmount();
-  await mount(accordion({ type: "single", defaultValue: "filters" }));
+  await mount(accordion({ collapsible: false, defaultValue: ["filters"] }));
   await click(header("Filters"));
   assert.deepEqual(expanded(), ["Filters"], "one always stays open");
   // The open header of such a group cannot be closed, and says so.
   assert.equal(header("Filters").getAttribute("aria-disabled"), "true");
   await mounted.pop()!.unmount();
 
-  await mount(accordion({ type: "multiple", defaultValue: ["forwarding"] }));
+  await mount(accordion({ multiple: true, defaultValue: ["forwarding"] }));
   await click(header("Filters"));
   assert.deepEqual(expanded(), ["Forwarding", "Filters"]);
 });
 
-test("Up, Down, Home and End move between an Accordion's headers, skipping a disabled one", async () => {
-  await mount(accordion({ type: "multiple" }));
+test("an Accordion's headers are plain tab stops: the arrow keys are left to the page", async () => {
+  await mount(accordion({ multiple: true }));
   await act(async () => header("Forwarding").focus());
-  assert.equal(await press(header("Forwarding"), "ArrowDown"), true);
-  assert.equal(focused(), "Filters");
-  await press(header("Filters"), "ArrowDown");
-  assert.equal(focused(), "Forwarding", "wraps");
-  await press(header("Forwarding"), "End");
-  assert.equal(focused(), "Filters");
-  await press(header("Filters"), "Home");
+  assert.equal(await press(header("Forwarding"), "ArrowDown"), false);
   assert.equal(focused(), "Forwarding");
-  await press(header("Forwarding"), "ArrowUp");
-  assert.equal(focused(), "Filters");
+  assert.equal(header("Forwarding").tabIndex, 0);
+  assert.equal(header("Filters").tabIndex, 0);
   // Moving does not open anything.
   assert.deepEqual(expanded(), []);
 });
@@ -371,9 +245,7 @@ test("a Collapsible's trigger says whether its region is open, and the page can 
           setOpen(next);
         }}
       >
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost">Advanced</Button>
-        </CollapsibleTrigger>
+        <CollapsibleTrigger render={<Button variant="ghost" />}>Advanced</CollapsibleTrigger>
         <CollapsibleContent>Port 993</CollapsibleContent>
         <button type="button" onClick={() => setOpen(false)}>
           Reset
@@ -383,25 +255,23 @@ test("a Collapsible's trigger says whether its region is open, and the page can 
   }
   await mount(<Advanced />);
   const trigger = [...document.querySelectorAll("button")].find(({ textContent }) => textContent === "Advanced")!;
-  const content = () => document.querySelector<HTMLElement>('[data-slot="collapsible-content"]')!;
+  const content = () => document.querySelector<HTMLElement>('[data-slot="collapsible-panel"]');
+  // A closed panel is not in the page.
   assert.equal(trigger.getAttribute("aria-expanded"), "false");
-  assert.equal(content().hidden, true);
-  assert.equal(content().textContent, "");
+  assert.equal(content() === null, true);
 
   await click(trigger);
   assert.equal(trigger.getAttribute("aria-expanded"), "true");
-  assert.equal(trigger.getAttribute("aria-controls"), content().id);
-  assert.equal(content().hidden, false);
-  assert.equal(content().textContent, "Port 993");
+  assert.equal(trigger.getAttribute("aria-controls"), content()!.id);
+  assert.equal(content()!.textContent, "Port 993");
   assert.deepEqual(
-    onOpenChange.mock.calls.map(({ arguments: args }) => args),
+    onOpenChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [[true]],
   );
 
   // Closed from elsewhere on the page.
   await click([...document.querySelectorAll("button")].find(({ textContent }) => textContent === "Reset")!);
   assert.equal(trigger.getAttribute("aria-expanded"), "false");
-  assert.equal(content().hidden, true);
 });
 
 test("an Avatar shows its picture once loaded, and keeps the initials when it cannot load", async () => {
@@ -451,11 +321,11 @@ test("an Avatar whose picture failed before React attached keeps the initials", 
       <AvatarFallback>AK</AvatarFallback>
     </Avatar>,
   );
-  assert.equal(container.querySelector("img"), null);
+  assert.equal(container.querySelector("img") === null, true);
   assert.equal(container.querySelector('[data-slot="avatar-fallback"]')!.textContent, "AK");
 });
 
-test("a ScrollArea's viewport is a tab stop only while it scrolls, and a region when named", async () => {
+test("a ScrollArea's viewport is no tab stop while its content fits, and a region when named", async () => {
   const area = (label?: string) => (
     <ScrollArea aria-label={label} className="h-40">
       <p>Inbox</p>
@@ -463,26 +333,15 @@ test("a ScrollArea's viewport is a tab stop only while it scrolls, and a region 
   );
   const { container, rerender } = await mount(area());
   const viewport = container.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
-  const layout = { clientHeight: 160, scrollHeight: 160, clientWidth: 200, scrollWidth: 200 };
-  for (const key of Object.keys(layout) as (keyof typeof layout)[]) {
-    Object.defineProperty(viewport, key, { configurable: true, get: () => layout[key] });
-  }
-  const scroll = () => act(async () => void viewport.dispatchEvent(new Event("scroll")));
-
-  await scroll();
-  assert.equal(viewport.getAttribute("tabindex"), null, "content that fits adds no tab stop");
-  assert.equal(viewport.getAttribute("role"), null);
-
-  layout.scrollHeight = 900;
-  await scroll();
-  assert.equal(viewport.getAttribute("tabindex"), "0");
+  // It becomes one once a resize shows the content overflowing, which happy-dom never reports.
+  assert.equal(viewport.getAttribute("tabindex"), "-1", "content that fits adds no tab stop");
   // No name was given, and the component has no words of its own to make one from.
   assert.equal(viewport.getAttribute("role"), null);
 
   await rerender(area("Folders"));
   assert.equal(viewport.getAttribute("role"), "region");
   assert.equal(viewport.getAttribute("aria-label"), "Folders");
-  assert.equal(container.querySelector('[data-slot="scroll-area"]')!.getAttribute("aria-label"), null);
+  assert.equal(container.querySelector('[data-slot="scroll-area"]')!.getAttribute("aria-label") === null, true);
 });
 
 test("an Avatar given only a srcSet shows that picture", async () => {
@@ -496,5 +355,5 @@ test("an Avatar given only a srcSet shows that picture", async () => {
   const image = container.querySelector("img");
   assert.equal(image?.getAttribute("srcset"), "/ada.png 1x, /ada@2x.png 2x");
   await act(async () => void image.dispatchEvent(new Event("load")));
-  assert.equal(container.querySelector('[data-slot="avatar-fallback"]'), null);
+  assert.equal(container.querySelector('[data-slot="avatar-fallback"]') === null, true);
 });

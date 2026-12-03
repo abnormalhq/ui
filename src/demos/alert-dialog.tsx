@@ -23,9 +23,7 @@ export default function AlertDialogDemo({ copy: overrides = {} }: { copy?: Parti
   const copy = { ...defaultCopy, ...overrides };
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive">{copy.trigger}</Button>
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" />}>{copy.trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{copy.title}</AlertDialogTitle>

@@ -81,12 +81,12 @@ test("a DateTimePicker submits a day and a time as datetime-local text, and only
   await press(document.activeElement!, "ArrowRight");
   await click(document.activeElement!);
   assert.equal(new FormData(form).get("start"), "2026-11-11T09:30");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-11T09:30"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-11-11T09:30"]);
   assert.equal(dayButton().textContent, "11 Nov 2026");
 
   await type(timeInput(), "");
   assert.equal(new FormData(form).get("start"), "");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [""]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [""]);
 });
 
 test("a DateTimePicker takes its time from the theme's list as well as from the keyboard", async () => {
@@ -159,7 +159,7 @@ test("a DateTimePicker keeps the seconds of its value, min and max when its step
   assert.equal(timeInput().min, "09:30:15");
   assert.equal(new FormData(form).get("start"), "2026-11-12T09:30:45");
   await type(timeInput(), "10:00:15");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-12T10:00:15"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-11-12T10:00:15"]);
   assert.equal(new FormData(form).get("start"), "2026-11-12T10:00:15");
 });
 
@@ -183,7 +183,7 @@ test("a clearable DateTimePicker empties the day and the time together", async (
     (button) => button.textContent === "No start",
   )!;
   await click(clear);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [""]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [""]);
   assert.equal(new FormData(form).get("start"), "");
   assert.equal(timeInput().value, "");
   assert.equal(dayButton().textContent, "Choose a date");
@@ -289,7 +289,7 @@ test("a PasswordInput shows and hides what was typed, named by what the button w
   await click(named("Show password"));
   assert.equal(input.type, "text");
   assert.equal(input.value, "hunter2");
-  assert.deepEqual(onVisibleChange.mock.calls[0]?.arguments, [true]);
+  assert.deepEqual(onVisibleChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
   assert.equal(named("Hide password").getAttribute("aria-controls"), "password");
   assert.ok(named("Generate"));
 
@@ -448,7 +448,7 @@ test("Turnstile renders nothing without a site key, and asks for a fresh token w
   assert.ok(one('[data-slot="turnstile"]'));
   await rerender(<Turnstile siteKey="site-key" resetKey={1} onStatusChange={onStatusChange} />);
   assert.equal(api.reset.mock.callCount(), 1);
-  assert.deepEqual(onStatusChange.mock.calls.at(-1)?.arguments, ["pending"]);
+  assert.deepEqual(onStatusChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["pending"]);
   delete (window as { turnstile?: unknown }).turnstile;
 });
 
@@ -464,7 +464,7 @@ test("the copy button falls back to a selection copy where there is no clipboard
   await click(named("Copy"));
   assert.deepEqual(execCommand.mock.calls[0]?.arguments, ["copy"]);
   assert.equal(selected, "10.0.0.2:4341");
-  assert.equal(document.querySelector("textarea"), null, "the textarea is gone again");
+  assert.equal(document.querySelector("textarea") === null, true, "the textarea is gone again");
   assert.equal(document.activeElement, named("Copy"));
   assert.equal(document.querySelector('[role="status"]')?.textContent, "Copied");
   delete (document as { execCommand?: unknown }).execCommand;

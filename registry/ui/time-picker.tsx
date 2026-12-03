@@ -4,7 +4,7 @@ import * as React from "react";
 import { CheckIcon, ClockIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFormReset } from "@/components/ui/use-form-reset";
 import { LabelTooltip } from "@/components/ui/tooltip";
 
@@ -216,6 +216,8 @@ function TimePicker({
   const open = (openProp ?? innerOpen) && !locked;
   // Whether the list closed because the pointer went elsewhere: focus then stays where the pointer put it.
   const leftOutside = React.useRef(false);
+  // The field box is the popover's anchor, so the list lines up with the whole field rather than the clock button.
+  const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
 
   const enabled = (index: number) => index >= 0 && index < options.length && !outOfRange(options[index]!);
   /** The option the list opens at: the chosen time, else the next one on the clock, else the first that can be chosen. */
@@ -294,47 +296,55 @@ function TimePicker({
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
-        <InputGroup
-          data-slot="time-picker"
-          size={size}
-          className={cn("w-auto min-w-0", disabled && "opacity-50", className)}
-        >
-          <InputGroupInput
-            ref={inputRef}
-            type="time"
-            value={value}
-            onChange={(event) => change(event.target.value)}
-            min={min}
-            max={max}
-            step={step}
-            disabled={disabled}
-            readOnly={readOnly}
-            aria-keyshortcuts="Alt+ArrowDown"
-            onKeyDown={(event) => {
-              onKeyDown?.(event);
-              if (event.defaultPrevented) return;
-              const opens =
-                (event.altKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) || event.key === "F4";
-              if (opens && !locked) {
-                // The browser's own picker would open on these keys: the theme's list opens instead.
-                event.preventDefault();
-                setOpen(true);
-              }
-            }}
-            className={cn(
-              "w-auto tabular-nums disabled:opacity-100",
-              TIME_PICKER_SIZES[size],
-              "pr-0",
-              NATIVE_TIME_PARTS,
-              inputClassName,
-            )}
-            {...props}
-          />
-          {/* The name is the button's aria-label, a level below the popover's trigger, so the hint says it once. */}
-          <LabelTooltip label={listLabel} describe={false}>
-            <PopoverTrigger asChild>
+    <Popover
+      open={open}
+      onOpenChange={(next, details) => {
+        // A press outside leaves focus where it landed; every other close hands it back to the input.
+        if (!next && details.reason === "outside-press") leftOutside.current = true;
+        setOpen(next);
+      }}
+    >
+      <InputGroup
+        ref={setAnchor}
+        data-slot="time-picker"
+        size={size}
+        className={cn("w-auto min-w-0", disabled && "opacity-50", className)}
+      >
+        <InputGroupInput
+          ref={inputRef}
+          type="time"
+          value={value}
+          onChange={(event) => change(event.target.value)}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          readOnly={readOnly}
+          aria-keyshortcuts="Alt+ArrowDown"
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented) return;
+            const opens =
+              (event.altKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) || event.key === "F4";
+            if (opens && !locked) {
+              // The browser's own picker would open on these keys: the theme's list opens instead.
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
+          className={cn(
+            "w-auto tabular-nums disabled:opacity-100",
+            TIME_PICKER_SIZES[size],
+            "pr-0",
+            NATIVE_TIME_PARTS,
+            inputClassName,
+          )}
+          {...props}
+        />
+        {/* The name is the button's aria-label, a level below the popover's trigger, so the hint says it once. */}
+        <LabelTooltip label={listLabel} describe={false}>
+          <PopoverTrigger
+            render={
               <button
                 type="button"
                 tabIndex={-1}
@@ -342,31 +352,28 @@ function TimePicker({
                 disabled={locked}
                 data-slot="time-picker-trigger"
                 className="mx-1 inline-flex size-6 shrink-0 items-center justify-center rounded-chip text-muted-foreground transition-[color,background-color] duration-100 hover:bg-control hover:text-foreground disabled:pointer-events-none aria-expanded:bg-control aria-expanded:text-foreground in-data-[size=sm]:size-5 [&_svg]:pointer-events-none [&_svg]:size-3.5"
-              >
-                <ClockIcon aria-hidden="true" />
-              </button>
-            </PopoverTrigger>
-          </LabelTooltip>
-        </InputGroup>
-      </PopoverAnchor>
+              />
+            }
+          >
+            <ClockIcon aria-hidden="true" />
+          </PopoverTrigger>
+        </LabelTooltip>
+      </InputGroup>
       <PopoverContent
         aria-label={listLabel}
         align="end"
-        className="max-h-[min(16rem,var(--radix-popover-content-available-height))] w-auto min-w-(--radix-popover-trigger-width) p-1"
-        onOpenAutoFocus={(event) => {
-          // The list takes focus and shows the active time in the middle, not at the top of the day.
-          event.preventDefault();
-          listRef.current?.focus();
+        anchor={anchor}
+        className="max-h-[min(16rem,var(--available-height))] w-auto min-w-(--anchor-width) p-1"
+        // The list takes focus and shows the active time in the middle, not at the top of the day.
+        initialFocus={() => {
           document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "center" });
+          return listRef.current;
         }}
-        onInteractOutside={() => {
-          leftOutside.current = true;
-        }}
-        onCloseAutoFocus={(event) => {
-          // Back to the input after a choice, Escape or Tab, so typing goes on where it was.
-          event.preventDefault();
-          if (!leftOutside.current) inputRef.current?.focus();
+        // Back to the input after a choice, Escape or Tab, so typing goes on where it was.
+        finalFocus={() => {
+          const back = leftOutside.current ? null : inputRef.current;
           leftOutside.current = false;
+          return back;
         }}
       >
         <div

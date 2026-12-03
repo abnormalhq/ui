@@ -33,10 +33,8 @@ export default function ButtonGroupDemo({ copy: overrides = {} }: { copy?: Parti
           {copy.launch}
         </Button>
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <IconButton variant="outline" label={copy.launchMore}>
-              <ChevronDownIcon />
-            </IconButton>
+          <DropdownMenuTrigger render={<IconButton variant="outline" label={copy.launchMore} />}>
+            <ChevronDownIcon />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem>{copy.launchSeveral}</DropdownMenuItem>
@@ -50,10 +48,8 @@ export default function ButtonGroupDemo({ copy: overrides = {} }: { copy?: Parti
           {copy.send}
         </Button>
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <IconButton label={copy.sendMore}>
-              <ChevronDownIcon />
-            </IconButton>
+          <DropdownMenuTrigger render={<IconButton label={copy.sendMore} />}>
+            <ChevronDownIcon />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem>{copy.sendLater}</DropdownMenuItem>

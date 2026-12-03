@@ -22,16 +22,12 @@ export default function FieldDemo({ copy: overrides = {} }: { copy?: Partial<typ
     <div className="grid w-full max-w-sm gap-6">
       <Field>
         <FieldLabel>{copy.displayName}</FieldLabel>
-        <FieldControl>
-          <Input name="name" defaultValue="Support" />
-        </FieldControl>
+        <FieldControl render={<Input name="name" defaultValue="Support" />} />
         <FieldHint>{copy.displayNameHint}</FieldHint>
       </Field>
       <Field error={copy.addressError}>
         <FieldLabel>{copy.address}</FieldLabel>
-        <FieldControl>
-          <Input name="address" defaultValue="hello@example.com" />
-        </FieldControl>
+        <FieldControl render={<Input name="address" defaultValue="hello@example.com" />} />
         <FieldHint>{copy.addressHint}</FieldHint>
       </Field>
       <div className="grid gap-2">
@@ -39,11 +35,9 @@ export default function FieldDemo({ copy: overrides = {} }: { copy?: Partial<typ
         <Field orientation="row">
           <FieldLabel>{copy.language}</FieldLabel>
           <FieldHint>{copy.languageHint}</FieldHint>
-          <FieldControl>
-            <NativeSelect name="language" defaultValue="en" className="w-32">
-              <option value="en">{copy.english}</option>
-              <option value="de">{copy.german}</option>
-            </NativeSelect>
+          <FieldControl render={<NativeSelect name="language" defaultValue="en" className="w-32" />}>
+            <option value="en">{copy.english}</option>
+            <option value="de">{copy.german}</option>
           </FieldControl>
         </Field>
       </div>

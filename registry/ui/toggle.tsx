@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Toggle as TogglePrimitive } from "radix-ui";
+import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
  * takes the text color: the selected tint is about as dark as the outline's own surface, so on its own it barely showed.
  */
 const toggleVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[background-color,border-color,color] duration-100 select-none hover:bg-control hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:hover:bg-selected [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[background-color,border-color,color] duration-100 select-none hover:bg-control hover:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive data-pressed:bg-selected data-pressed:text-foreground data-pressed:hover:bg-selected [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "",
-        outline: "border-input bg-control data-[state=on]:border-foreground",
+        outline: "border-input bg-control data-pressed:border-foreground",
       },
       size: {
         default: "h-8 min-w-8 px-2.5 text-base",
@@ -35,10 +35,9 @@ function Toggle({
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof TogglePrimitive.Root> & VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>) {
   return (
-    <TogglePrimitive.Root
-      data-slot="toggle"
+    <TogglePrimitive
       data-variant={variant}
       data-size={size}
       className={cn(toggleVariants({ variant, size }), className)}

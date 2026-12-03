@@ -12,9 +12,7 @@ export default function PopoverDemo({ copy: overrides = {} }: { copy?: Partial<t
   const copy = { ...defaultCopy, ...overrides };
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline">{copy.filter}</Button>
-      </PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>{copy.filter}</PopoverTrigger>
       <PopoverContent className="w-64">
         <div className="grid gap-2">
           <Label htmlFor="popover-sender">{copy.sender}</Label>

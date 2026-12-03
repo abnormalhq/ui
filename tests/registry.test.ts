@@ -87,6 +87,8 @@ test("items declare exactly what their files import", () => {
     assert.deepEqual((item.registryDependencies ?? []).toSorted(), [...internal].sort(), item.name);
 
     for (const name of ["react", "react-dom"]) external.delete(name);
+    // @ui-sdk/react takes @ui-sdk/core as a peer, which pnpm installs only when the project asks for it itself.
+    if (external.has("@ui-sdk/react")) external.add("@ui-sdk/core");
     const declared = (item.dependencies ?? []).map((name) => name.replace(/(?!^)@[^@/]+$/, ""));
     assert.deepEqual(declared.toSorted(), [...external].sort(), item.name);
   }
@@ -387,7 +389,7 @@ test("the client import check follows registry modules and stops at a client bou
       menu: '"use client";\nimport { CheckIcon } from "lucide-react";',
       header: 'import { Menu } from "@/components/ui/menu";',
       deep: 'import { Card } from "@/components/ui/card";',
-      plain: 'import { Slot } from "radix-ui";\nimport { cn } from "@/lib/utils";',
+      plain: 'import { renderElement } from "@ui-sdk/react/primitive";\nimport { cn } from "@/lib/utils";',
       typed: 'import type { LucideIcon } from "lucide-react";\nexport type { MenuProps } from "@/components/ui/menu";',
       inline: 'import { type LucideIcon } from "lucide-react";',
       lazy: 'const Menu = React.lazy(() => import("@/components/ui/menu"));',
@@ -630,8 +632,6 @@ test("the selectors the list, code and page components lean on compile to what t
     "not-has-[[role=option]]:hidden",
     "data-current:bg-selected",
     "group-has-[[aria-invalid=true]]/otp:border-destructive",
-    "animate-expand",
-    "animate-collapse",
   ]);
   // Command hides a listbox, and a group, that holds no option.
   assert.match(read("registry/ui/command.tsx"), /not-has-\[\[role=option\]\]:hidden/);
@@ -643,13 +643,6 @@ test("the selectors the list, code and page components lean on compile to what t
     css,
     /:where\(\.group\\\/otp\):has\(:is\(\[aria-invalid=true\]\)\) [^{]+\{\s*border-color: var\(--destructive\);/,
   );
-  // A panel opens to the height Radix measured; an accordion's panel carries the same variable.
-  for (const name of ["expand", "collapse"]) {
-    assert.match(css, new RegExp(`\\.animate-${name} \\{\\s*animation: ${name} `));
-    const frames = theme.slice(theme.indexOf(`@keyframes ${name} {`)).split("@keyframes")[1]!;
-    assert.match(frames, /height: var\(--radix-collapsible-content-height\)/);
-    assert.match(frames, /height: 0/);
-  }
 });
 
 test("reduced motion keeps an indeterminate progress bar alive, without a sweep", () => {
@@ -698,9 +691,8 @@ test("forced colors keep every state a background or shadow draws, outside any l
     '[data-slot="command-item"][data-active]',
     '[data-slot="time-picker-option"][data-active]',
     '[data-slot="calendar-day"][data-selected]',
-    '[data-slot="toggle"][data-state="on"]',
-    '[data-slot="toggle-group-item"][data-state="on"]',
-    '[data-slot="tabs-trigger"][data-state="active"]',
+    '[data-slot="toggle"][data-pressed]',
+    '[data-slot="tabs-tab"][data-selected]',
     '[data-slot="nav-tab"][aria-current]',
     '[data-slot="sidebar-item"][data-current]',
   ];
@@ -711,10 +703,10 @@ test("forced colors keep every state a background or shadow draws, outside any l
   // Fills that carry a value, and the switch's thumb and the radio's dot, which are only a colored block.
   for (const fill of [
     '[data-slot="progress-indicator"]',
-    '[data-slot="slider-range"]',
-    '[data-slot="switch"] > span',
-    '[data-slot="switch"][data-state="checked"]',
-    '[data-slot="radio-group-indicator"] > span',
+    '[data-slot="slider-indicator"]',
+    '[data-slot="switch-thumb"]',
+    '[data-slot="switch"][data-checked]',
+    '[data-slot="radio-indicator"] > span',
     '[data-slot="uptime-bar"]',
   ]) {
     assert.ok(block.includes(fill), fill);
@@ -733,7 +725,7 @@ test("forced colors keep every state a background or shadow draws, outside any l
   // A day inside a picked range and a checked switch keep their colors as written too: their outside ring needs a system color.
   assert.match(
     block,
-    /:is\(\[data-slot="calendar-day"\]\[data-range="middle"\], \[data-slot="switch"\]\[data-state="checked"\]\):focus-visible \{\s*outline-color: CanvasText;/,
+    /:is\(\[data-slot="calendar-day"\]\[data-range="middle"\], \[data-slot="switch"\]\[data-checked\]\):focus-visible \{\s*outline-color: CanvasText;/,
   );
   // The uptime figure is text: only the strip of buckets keeps its own colors.
   assert.ok(!block.includes('[data-slot="uptime-value"]'));
@@ -781,7 +773,7 @@ test("a pressed segment falls back to the popover color in a theme installed bef
   });
   for (const item of ["toggle-group", "nav-tabs"]) {
     const classes = [
-      ...read(`registry/ui/${item}.tsx`).matchAll(/(?:data-\[state=on\]|aria-\[current\]):bg-\[[^\s"]+/g),
+      ...read(`registry/ui/${item}.tsx`).matchAll(/(?:data-pressed|aria-\[current\]):bg-\[[^\s"]+/g),
     ].map(([name]) => name);
     assert.ok(classes.length > 0, item);
     for (const name of classes) {

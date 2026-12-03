@@ -14,11 +14,9 @@ export default function CollapsibleDemo({ copy: overrides = {} }: { copy?: Parti
         <Label htmlFor="collapsible-host">{copy.mailServer}</Label>
         <Input id="collapsible-host" defaultValue="mail.example.com" />
       </div>
-      <CollapsibleTrigger asChild>
-        <Button variant="ghost" size="sm" className="group w-fit">
-          {copy.advanced}
-          <ChevronDownIcon className="transition-transform duration-150 group-data-[state=open]:rotate-180" />
-        </Button>
+      <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="group w-fit" />}>
+        {copy.advanced}
+        <ChevronDownIcon className="transition-transform duration-150 group-data-open:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="grid gap-2 pb-1">

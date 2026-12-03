@@ -24,11 +24,9 @@ export default function StatusBarDemo({ copy: overrides = {} }: { copy?: Partial
   return (
     <div className="w-full max-w-3xl overflow-hidden rounded-mark border border-border">
       <StatusBar className="ink bg-background">
-        <StatusBarItem asChild>
-          <a href="#docs">
-            <BookOpenIcon aria-hidden="true" />
-            {copy.docs}
-          </a>
+        <StatusBarItem render={<a href="#docs" />}>
+          <BookOpenIcon aria-hidden="true" />
+          {copy.docs}
         </StatusBarItem>
         <StatusBarItem>
           <span aria-hidden="true" className={statusDotVariants({ tone: "success" })} />

@@ -15,7 +15,7 @@ export const defaultCopy = {
   ninetyDays: "90 days",
 };
 
-/* Each tab is a link to its own address; a project passes its router's Link with asChild. */
+/* Each tab is a link to its own address; a project passes its router's Link through render. */
 export default function NavTabsDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };
   return (

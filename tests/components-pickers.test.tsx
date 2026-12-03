@@ -63,7 +63,7 @@ const leave = (element: Element) =>
     async () => void element.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body })),
   );
 
-/** Lets the timers of a closed popover run: Radix hands the focus back to the trigger in one, after the close. */
+/** Lets the timers of a closed popover run: UI SDK hands the focus back to the trigger in one, after the close. */
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
 
 const one = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => {
@@ -115,7 +115,7 @@ test("an InputOTP is one labelled field that keeps only the characters of a code
     onComplete.mock.calls.map(({ arguments: args }) => args),
     [["123456"]],
   );
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["123456"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["123456"]);
 });
 
 test("a paste into an InputOTP replaces the code and drops the separators", async () => {
@@ -164,7 +164,7 @@ test("a controlled InputOTP shows what its owner holds", async () => {
   const input = one<HTMLInputElement>("input", container);
   await type(input, "123");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [["123"]],
   );
   assert.equal(input.value, "12");
@@ -187,15 +187,17 @@ test("a Slider's thumb is the slider: named, valued, and moved by the keyboard",
   assert.equal(thumb.getAttribute("aria-label"), "Mailbox quota");
   // The name is on the thumb only: the root has no role to carry one.
   assert.equal(one('[data-slot="slider"]', container).getAttribute("aria-label"), null);
+  // The thumb is a native range input, so its bounds and value are the input's own.
   assert.deepEqual(
-    ["aria-valuemin", "aria-valuenow", "aria-valuemax", "aria-valuetext", "aria-orientation", "tabindex"].map((name) =>
-      thumb.getAttribute(name),
+    ["min", "value", "max", "aria-valuetext", "aria-orientation"].map((name) =>
+      name.startsWith("aria-") ? thumb.getAttribute(name) : (thumb as HTMLInputElement)[name as "min"],
     ),
-    ["5", "20", "50", "20 GB", "horizontal", "0"],
+    ["5", "20", "50", "20 GB", "horizontal"],
   );
+  assert.equal(thumb.tabIndex, 0);
 
   await act(async () => thumb.focus());
-  const now = () => thumb.getAttribute("aria-valuenow");
+  const now = () => (thumb as HTMLInputElement).value;
   await press(thumb, "ArrowRight");
   assert.equal(now(), "25");
   assert.equal(thumb.getAttribute("aria-valuetext"), "25 GB");
@@ -208,31 +210,36 @@ test("a Slider's thumb is the slider: named, valued, and moved by the keyboard",
   assert.equal(now(), "5");
   await press(thumb, "End");
   assert.equal(now(), "50");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [[50]]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [[50]]);
 });
 
-test("a Slider puts the value back when a touch on its track turns out to be a scroll of the page", async () => {
+test("a press on a Slider's track moves the thumb there", async () => {
   const onValueChange = mock.fn();
   const { container } = await mount(
     <Slider defaultValue={[20]} max={50} aria-label="Mailbox quota" onValueChange={onValueChange} />,
   );
-  const root = one('[data-slot="slider"]', container);
-  const thumb = one('[role="slider"]', container);
-  root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 24);
-  const pointer = (type: string, pointerType: string) =>
+  const control = one('[data-slot="slider-control"]', container);
+  const thumb = one<HTMLInputElement>('[role="slider"]', container);
+  for (const element of [control, one('[data-slot="slider-track"]', container)]) {
+    element.getBoundingClientRect = () => new DOMRect(0, 0, 100, 24);
+  }
+  const pointer = (type: string) =>
     act(async () => {
-      root.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX: 90, pointerId: 1, pointerType }));
+      control.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: 90,
+          clientY: 12,
+          pointerId: 1,
+          pointerType: "mouse",
+        }),
+      );
     });
-  await pointer("pointerdown", "touch");
-  assert.equal(thumb.getAttribute("aria-valuenow"), "45", "a touch on the track moves the thumb there at once");
-  await pointer("pointercancel", "touch");
-  assert.equal(thumb.getAttribute("aria-valuenow"), "20");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [[20]]);
-
-  // A mouse press is never taken for a scroll: what it sets stays.
-  await pointer("pointerdown", "mouse");
-  await pointer("pointerup", "mouse");
-  assert.equal(thumb.getAttribute("aria-valuenow"), "45");
+  await pointer("pointerdown");
+  await pointer("pointerup");
+  assert.equal(thumb.value, "45");
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [[45]]);
 });
 
 test("a range Slider names each thumb with the labels it is given", async () => {
@@ -249,13 +256,13 @@ test("a range Slider names each thumb with the labels it is given", async () => 
     [null, null],
   );
   assert.deepEqual(
-    thumbs.map((thumb) => thumb.getAttribute("aria-valuenow")),
+    thumbs.map((thumb) => (thumb as HTMLInputElement).value),
     ["10", "40"],
   );
-  // A disabled slider is not a tab stop.
+  // A disabled slider is not a tab stop: its inputs are disabled.
   assert.deepEqual(
-    thumbs.map((thumb) => thumb.getAttribute("tabindex")),
-    [null, null],
+    thumbs.map((thumb) => (thumb as HTMLInputElement).disabled),
+    [true, true],
   );
 });
 
@@ -363,20 +370,20 @@ test("typing in a Command filters by value and keywords, and says so when nothin
   await type(input, "s");
   assert.deepEqual(options(), ["Compose", "Settings"]);
   assert.equal(active(), "Compose", "a new search starts from the first match");
-  assert.equal(document.querySelector('[data-slot="command-separator"]'), null);
+  assert.equal(document.querySelector('[data-slot="command-separator"]') === null, true);
 
   await type(input, "WRITE");
   assert.deepEqual(options(), ["Compose"], "a keyword, whatever the case");
   await type(input, "set  ings");
   assert.deepEqual(options(), ["Settings"], "every word, in any order");
-  assert.deepEqual(onSearchChange.mock.calls.at(-1)?.arguments, ["set  ings"]);
+  assert.deepEqual(onSearchChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["set  ings"]);
 
   await type(input, "zzz");
   assert.deepEqual(options(), []);
   assert.equal(input.getAttribute("aria-activedescendant"), null);
   // The message arrives in a status region that was already there, outside the listbox.
   assert.equal(status.textContent, "No command matches");
-  assert.equal(status.closest('[role="listbox"]'), null);
+  assert.equal(status.closest('[role="listbox"]') === null, true);
   assert.equal(await press(input, "Enter"), false);
 
   await type(input, "");
@@ -477,7 +484,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
   assert.equal(trigger().getAttribute("aria-expanded"), "false");
   assert.equal(trigger().textContent, "Oregon");
   assert.equal(new FormData(form).get("region"), "us-west");
-  assert.equal(document.querySelector('[role="listbox"]'), null);
+  assert.equal(document.querySelector('[role="listbox"]') === null, true);
 
   await click(trigger());
   assert.equal(trigger().getAttribute("aria-expanded"), "true");
@@ -496,10 +503,10 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
   await press(input, "ArrowDown");
   await press(input, "Enter");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [["us-east"]],
   );
-  assert.equal(document.querySelector('[role="dialog"]'), null, "choosing closes the popover");
+  assert.equal(document.querySelector('[role="dialog"]') === null, true, "choosing closes the popover");
   assert.equal(trigger().textContent, "Virginia");
   assert.equal(new FormData(form).get("region"), "us-east");
 });
@@ -526,7 +533,7 @@ test("a Combobox shows its placeholder and empty message, and clears only when c
   await click(one('[role="option"]'));
   assert.equal(trigger().textContent, "Frankfurt");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [["eu-central"]],
   );
 
@@ -534,7 +541,7 @@ test("a Combobox shows its placeholder and empty message, and clears only when c
   await click(trigger());
   await click(one('[role="option"]'));
   assert.equal(trigger().textContent, "Choose a region");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [null]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [null]);
 });
 
 const calendarProps = { locale: "en-GB", previousLabel: "Previous month", nextLabel: "Next month" };
@@ -601,7 +608,7 @@ test("a Calendar moves by day, week, month and year from the keyboard, turning t
   await act(async () => day("2026-11-30").focus());
   assert.equal(await go("ArrowDown"), "2026-12-07");
   assert.equal(caption(), "December 2026");
-  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments, ["2026-12"]);
+  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-12"]);
   // Other keys are left to the page.
   assert.equal(await press(document.activeElement!, "a"), false);
 });
@@ -641,7 +648,7 @@ test("a Calendar chooses on click, and keeps days outside its range unavailable 
   );
   await click(day("2026-11-11"));
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [["2026-11-11"]],
   );
   assert.equal(day("2026-11-11").closest("td")!.getAttribute("aria-selected"), "true");
@@ -720,10 +727,10 @@ test("a DatePicker opens a named calendar on the chosen day, and closes on a cho
   await press(document.activeElement!, "ArrowRight");
   await click(document.activeElement!);
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [["2026-11-19"]],
   );
-  assert.equal(document.querySelector('[role="dialog"]'), null);
+  assert.equal(document.querySelector('[role="dialog"]') === null, true);
   assert.equal(dateTrigger().textContent, "19 Nov 2026");
   assert.equal(new FormData(form).get("renewal"), "2026-11-19");
 });
@@ -753,7 +760,7 @@ test("a DatePicker writes the day the way the locale does, and shows its placeho
   assert.equal(dateTrigger().textContent, "Sonntag, 1. März 2026");
   assert.equal(dateTrigger().disabled, true);
   // A disabled field is left out of the form.
-  assert.equal(document.querySelector('input[name="renewal"]'), null);
+  assert.equal(document.querySelector('input[name="renewal"]') === null, true);
 });
 
 test("the calendar dates are plain text and never drift across a time zone or a short month", () => {
@@ -1101,7 +1108,7 @@ test("a Calendar with month and year names jumps to any month from two lists, at
 
   await choose(monthList(), "02");
   assert.equal(caption(), "February 2026");
-  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments, ["2026-02"]);
+  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-02"]);
   await choose(yearList(), "2031");
   assert.equal(caption(), "February 2031");
   assert.equal(yearList().options[0]!.textContent, "2021", "the list moves with the year on show");
@@ -1115,7 +1122,7 @@ test("a Calendar with month and year names jumps to any month from two lists, at
 
   // Without the names the caption is the month's name, and there are no lists.
   await rerender(<Calendar key="plain" {...calendarProps} defaultMonth="2026-11" />);
-  assert.equal(container.querySelector("select"), null);
+  assert.equal(container.querySelector("select") === null, true);
   assert.doesNotMatch(one('[data-slot="calendar-caption"]', container).className, /sr-only/);
 });
 
@@ -1224,10 +1231,10 @@ test("a DateRangePicker opens a range calendar, and changes only once both ends 
   assert.deepEqual(previewDays(), ["2026-11-07", "2026-11-08"]);
   await click(document.activeElement!);
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: args }) => args),
+    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [[{ from: "2026-11-07", to: "2026-11-09" }]],
   );
-  assert.equal(document.querySelector('[role="dialog"]'), null, "the second end closes the popover");
+  assert.equal(document.querySelector('[role="dialog"]') === null, true, "the second end closes the popover");
   assert.match(rangeTrigger().textContent, /^7\s*–\s*9 Nov 2026$/);
   assert.deepEqual(period(form), ["2026-11-07", "2026-11-09"]);
 });
@@ -1261,7 +1268,7 @@ test("a DateRangePicker closed halfway keeps its range, and shows its placeholde
   assert.deepEqual(selectedDays(), ["2026-11-03"]);
   await press(document.activeElement!, "Escape");
   await settle();
-  assert.equal(document.querySelector('[role="dialog"]'), null);
+  assert.equal(document.querySelector('[role="dialog"]') === null, true);
   assert.equal(rangeTrigger().textContent, "Choose a period");
   assert.equal(onValueChange.mock.callCount(), 0);
   // The half-chosen range is gone when it opens again.
@@ -1287,7 +1294,7 @@ test("a DateRangePicker closed halfway keeps its range, and shows its placeholde
   );
   assert.match(rangeTrigger().textContent, /^Dec 28, 2026\s*–\s*Jan 3, 2027$/);
   // A disabled field is left out of the form.
-  assert.equal(document.querySelector('input[type="hidden"]'), null);
+  assert.equal(document.querySelector('input[type="hidden"]') === null, true);
 });
 
 test("a form reset puts an uncontrolled DateRangePicker back on its default, unless the page cancels it", async () => {
@@ -1390,7 +1397,7 @@ test("a form reset reaches a DateRangePicker that has no field names, or is disa
     </form>,
   );
   const form = one<HTMLFormElement>("form", container);
-  assert.equal(container.querySelector('input[type="hidden"]'), null);
+  assert.equal(container.querySelector('input[type="hidden"]') === null, true);
   await click(rangeTrigger());
   await click(day("2026-11-16"));
   await click(day("2026-11-20"));
@@ -1456,7 +1463,7 @@ test("a form reset reaches a Combobox and a DatePicker that have no name, or are
   const form = one<HTMLFormElement>("form", container);
 
   // Without a name there is no hidden input to find the form through: the button finds it.
-  assert.equal(container.querySelector('input[type="hidden"]'), null);
+  assert.equal(container.querySelector('input[type="hidden"]') === null, true);
   await pick();
   await act(async () => form.reset());
   assert.deepEqual([trigger().textContent, dateTrigger().textContent], ["Oregon", "18 Nov 2026"]);
@@ -1464,7 +1471,7 @@ test("a form reset reaches a Combobox and a DatePicker that have no name, or are
   // A disabled field submits nothing, so it has no hidden input either, and a browser still resets it.
   await pick();
   await rerender(fields(true));
-  assert.equal(container.querySelector('input[type="hidden"]'), null);
+  assert.equal(container.querySelector('input[type="hidden"]') === null, true);
   assert.deepEqual([trigger().textContent, dateTrigger().textContent], ["Virginia", "19 Nov 2026"]);
   await act(async () => form.reset());
   assert.deepEqual([trigger().textContent, dateTrigger().textContent], ["Oregon", "18 Nov 2026"]);
@@ -1739,14 +1746,14 @@ test("a clearable DatePicker empties to an empty value, and a form reset brings 
   const form = one<HTMLFormElement>("form", container);
   await click(dateTrigger());
   await click(popoverButton("Never expires"));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [""]);
-  assert.equal(document.querySelector('[role="dialog"]'), null);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [""]);
+  assert.equal(document.querySelector('[role="dialog"]') === null, true);
   assert.equal(new FormData(form).get("expires"), "");
   assert.equal(dateTrigger().textContent, "Choose a date");
   // Nothing to clear: no button.
   await settle();
   await click(dateTrigger());
-  assert.equal(document.querySelector('[data-slot="date-picker-clear"]'), null);
+  assert.equal(document.querySelector('[data-slot="date-picker-clear"]') === null, true);
   await press(document.activeElement!, "Escape");
   await settle();
 
@@ -1759,7 +1766,7 @@ test("a clearable DatePicker empties to an empty value, and a form reset brings 
 test("a DatePicker that is not clearable offers no clear button", async () => {
   await mount(<DatePicker {...datePickerProps} defaultValue="2026-11-18" />);
   await click(dateTrigger());
-  assert.equal(document.querySelector('[data-slot="date-picker-clear"]'), null);
+  assert.equal(document.querySelector('[data-slot="date-picker-clear"]') === null, true);
 });
 
 test("a DateRangePicker that allows a partial range keeps one day as the start or the end only", async () => {
@@ -1781,11 +1788,11 @@ test("a DateRangePicker that allows a partial range keeps one day as the start o
   const fields = () => [new FormData(form).get("since"), new FormData(form).get("before")];
   // The two buttons wait for a first day.
   await click(rangeTrigger());
-  assert.equal(document.querySelector('[data-slot="date-range-picker-footer"]'), null);
+  assert.equal(document.querySelector('[data-slot="date-range-picker-footer"]') === null, true);
   await click(day("2026-11-10"));
   await click(popoverButton("From this day"));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: "2026-11-10", to: null }]);
-  assert.equal(document.querySelector('[role="dialog"]'), null);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [{ from: "2026-11-10", to: null }]);
+  assert.equal(document.querySelector('[role="dialog"]') === null, true);
   assert.deepEqual(fields(), ["2026-11-10", ""]);
   assert.equal(rangeTrigger().textContent, "10 Nov 2026 –");
 
@@ -1793,7 +1800,7 @@ test("a DateRangePicker that allows a partial range keeps one day as the start o
   await click(rangeTrigger());
   await click(day("2026-11-20"));
   await click(popoverButton("Until this day"));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: null, to: "2026-11-20" }]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [{ from: null, to: "2026-11-20" }]);
   assert.deepEqual(fields(), ["", "2026-11-20"]);
   assert.equal(rangeTrigger().textContent, "– 20 Nov 2026");
 
@@ -1802,7 +1809,7 @@ test("a DateRangePicker that allows a partial range keeps one day as the start o
   await click(rangeTrigger());
   await click(day("2026-11-03"));
   await click(day("2026-11-05"));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: "2026-11-03", to: "2026-11-05" }]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [{ from: "2026-11-03", to: "2026-11-05" }]);
   assert.deepEqual(fields(), ["2026-11-03", "2026-11-05"]);
 });
 
@@ -1824,7 +1831,7 @@ test("a clearable DateRangePicker empties to null and empty fields, and a form r
   const form = one<HTMLFormElement>("form", container);
   await click(rangeTrigger());
   await click(popoverButton("Any time"));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [null]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [null]);
   assert.deepEqual(period(form), ["", ""]);
   assert.equal(rangeTrigger().textContent, "Choose a period");
 
@@ -1921,17 +1928,17 @@ test("a TimePicker keeps the browser's input and opens the theme's list of times
   assert.equal(activeTime(), "22:15");
   await press(timeList(), "Enter");
   await settle();
-  assert.equal(document.querySelector('[role="listbox"]'), null);
+  assert.equal(document.querySelector('[role="listbox"]') === null, true);
   assert.equal(document.activeElement, timeInput(), "focus goes back to the input");
   assert.equal(new FormData(form).get("quietFrom"), "22:15");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["22:15"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["22:15"]);
 
   // Alt+Arrow Down opens the list from the input, as it opens a native picker, and Escape closes it.
   assert.equal(await press(timeInput(), "ArrowDown", { altKey: true }), true);
   assert.equal(activeTime(), "22:15");
   await press(timeList(), "Escape");
   await settle();
-  assert.equal(document.querySelector('[role="listbox"]'), null);
+  assert.equal(document.querySelector('[role="listbox"]') === null, true);
   assert.equal(document.activeElement, timeInput());
 
   await type(timeInput(), "07:05");
@@ -1975,7 +1982,7 @@ test("a TimePicker lists its own time between two, dims the times out of range, 
   await press(timeList(), "End");
   assert.equal(activeTime(), "18:00");
   await click(one('[data-value="17:30"]'));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["17:30"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["17:30"]);
   assert.equal(timeInput().value, "17:30");
 });
 
@@ -2076,7 +2083,7 @@ test("a read-only TimePicker does not open its list", async () => {
   assert.equal(timeInput().readOnly, true);
   assert.equal(clock().disabled, true);
   assert.equal(await press(timeInput(), "ArrowDown", { altKey: true }), false);
-  assert.equal(document.querySelector('[role="listbox"]'), null);
+  assert.equal(document.querySelector('[role="listbox"]') === null, true);
 });
 
 test("a TimePicker its page opens starts at the chosen time", async () => {
@@ -2113,7 +2120,7 @@ test("a TimePicker keeps the milliseconds of a step with a fraction", async () =
   );
   await click(clock());
   await click(one('[data-value="00:15:00.500"]'));
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["00:15:00.500"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["00:15:00.500"]);
 });
 
 test("a DatePicker given an empty value, as an empty date input submits, opens on today's month", async () => {

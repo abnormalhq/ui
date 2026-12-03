@@ -85,62 +85,57 @@ export default function AppFrameDemo({ copy: overrides = {} }: { copy?: Partial<
             <SidebarItem icon={<SendIcon />} label={copy.sent} />
           </SidebarNav>
         </Sidebar>
-        <AppFrameColumn asChild className="hidden w-56 overflow-y-auto @3xl:flex">
-          <section aria-label={copy.conversations}>
-            <CardList>
-              <CardListItem>
-                <CardListCard asChild selected>
-                  <a href="#review" aria-current="true">
-                    <CardListHeader>
-                      <CardListTitle>{copy.reviewFrom}</CardListTitle>
-                      <CardListMeta>{copy.reviewTime}</CardListMeta>
-                    </CardListHeader>
-                    <CardListLine>{copy.reviewSubject}</CardListLine>
-                    <CardListPreview>{copy.reviewPreview}</CardListPreview>
-                  </a>
-                </CardListCard>
-              </CardListItem>
-              <CardListItem>
-                <CardListCard asChild unread>
-                  <a href="#renewal">
-                    <CardListHeader>
-                      <CardListDot label={copy.unread} />
-                      <CardListTitle>{copy.renewalFrom}</CardListTitle>
-                      <CardListMeta>{copy.renewalTime}</CardListMeta>
-                    </CardListHeader>
-                    <CardListLine>{copy.renewalSubject}</CardListLine>
-                    <CardListPreview>{copy.renewalPreview}</CardListPreview>
-                  </a>
-                </CardListCard>
-              </CardListItem>
-            </CardList>
-          </section>
+        <AppFrameColumn
+          className="hidden w-56 overflow-y-auto @3xl:flex"
+          render={<section aria-label={copy.conversations} />}
+        >
+          <CardList>
+            <CardListItem>
+              <CardListCard selected render={<a href="#review" aria-current="true" />}>
+                <CardListHeader>
+                  <CardListTitle>{copy.reviewFrom}</CardListTitle>
+                  <CardListMeta>{copy.reviewTime}</CardListMeta>
+                </CardListHeader>
+                <CardListLine>{copy.reviewSubject}</CardListLine>
+                <CardListPreview>{copy.reviewPreview}</CardListPreview>
+              </CardListCard>
+            </CardListItem>
+            <CardListItem>
+              <CardListCard unread render={<a href="#renewal" />}>
+                <CardListHeader>
+                  <CardListDot label={copy.unread} />
+                  <CardListTitle>{copy.renewalFrom}</CardListTitle>
+                  <CardListMeta>{copy.renewalTime}</CardListMeta>
+                </CardListHeader>
+                <CardListLine>{copy.renewalSubject}</CardListLine>
+                <CardListPreview>{copy.renewalPreview}</CardListPreview>
+              </CardListCard>
+            </CardListItem>
+          </CardList>
         </AppFrameColumn>
-        <AppFrameSheet asChild>
-          <article aria-labelledby="app-frame-demo-title">
-            <AppFrameSheetHeader>
-              <AppFrameSheetTitle id="app-frame-demo-title">{copy.reviewSubject}</AppFrameSheetTitle>
-              <Button variant="outline" size="sm">
-                <ArchiveIcon />
-                {copy.archive}
-              </Button>
-            </AppFrameSheetHeader>
-            <AppFrameSheetBar>
-              <Tag>{copy.work}</Tag>
-              <span>{copy.people}</span>
-            </AppFrameSheetBar>
-            <p className="max-w-prose flex-1 overflow-y-auto p-4 text-sm">{copy.body}</p>
-            <AppFrameDock>
-              <Textarea
-                aria-label={copy.reply}
-                placeholder={copy.replyPlaceholder}
-                className="min-h-10 resize-none border-0 bg-transparent p-1 hover:border-0"
-              />
-              <Button size="sm" className="self-end">
-                {copy.send}
-              </Button>
-            </AppFrameDock>
-          </article>
+        <AppFrameSheet render={<article aria-labelledby="app-frame-demo-title" />}>
+          <AppFrameSheetHeader>
+            <AppFrameSheetTitle id="app-frame-demo-title">{copy.reviewSubject}</AppFrameSheetTitle>
+            <Button variant="outline" size="sm">
+              <ArchiveIcon />
+              {copy.archive}
+            </Button>
+          </AppFrameSheetHeader>
+          <AppFrameSheetBar>
+            <Tag>{copy.work}</Tag>
+            <span>{copy.people}</span>
+          </AppFrameSheetBar>
+          <p className="max-w-prose flex-1 overflow-y-auto p-4 text-sm">{copy.body}</p>
+          <AppFrameDock>
+            <Textarea
+              aria-label={copy.reply}
+              placeholder={copy.replyPlaceholder}
+              className="min-h-10 resize-none border-0 bg-transparent p-1 hover:border-0"
+            />
+            <Button size="sm" className="self-end">
+              {copy.send}
+            </Button>
+          </AppFrameDock>
         </AppFrameSheet>
         <AppFrameColumn className="hidden @2xl:flex">
           <Toolbar label={copy.tools} orientation="vertical">

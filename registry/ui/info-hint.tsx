@@ -34,28 +34,30 @@ function InfoHint({
   const openAtPress = React.useRef(false);
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          data-slot="info-hint"
-          aria-label={label}
-          onPointerDown={(event) => {
-            onPointerDown?.(event);
-            openAtPress.current = open;
-          }}
-          onClick={(event) => {
-            onClick?.(event);
-            // detail counts the presses behind a click, and is 0 when there were none.
-            setOpen(event.detail === 0 ? !open : !openAtPress.current);
-          }}
-          className={cn(
-            "grid size-6 min-h-[24px] min-w-[24px] shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-100 hover:bg-control hover:text-foreground",
-            className,
-          )}
-          {...props}
-        >
-          <InfoIcon aria-hidden="true" className="size-3.5" />
-        </button>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            data-slot="info-hint"
+            aria-label={label}
+            onPointerDown={(event) => {
+              onPointerDown?.(event);
+              openAtPress.current = open;
+            }}
+            onClick={(event) => {
+              onClick?.(event);
+              // detail counts the presses behind a click, and is 0 when there were none.
+              setOpen(event.detail === 0 ? !open : !openAtPress.current);
+            }}
+            className={cn(
+              "grid size-6 min-h-[24px] min-w-[24px] shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-100 hover:bg-control hover:text-foreground",
+              className,
+            )}
+            {...props}
+          />
+        }
+      >
+        <InfoIcon aria-hidden="true" className="size-3.5" />
       </TooltipTrigger>
       <TooltipContent side={side} align={align} className="max-w-sm leading-relaxed font-normal">
         {children}

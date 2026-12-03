@@ -28,9 +28,7 @@ export default function PageHeaderDemo({ copy: overrides = {} }: { copy?: Partia
       <PageHeader>
         <PageHeaderRow>
           <PageHeaderHeading>
-            <PageHeaderTitle asChild>
-              <h2>{copy.mailboxes}</h2>
-            </PageHeaderTitle>
+            <PageHeaderTitle render={<h2 />}>{copy.mailboxes}</PageHeaderTitle>
             <InfoHint label={copy.aboutMailboxes}>{copy.mailboxDescription}</InfoHint>
           </PageHeaderHeading>
           <PageHeaderActions>
@@ -45,9 +43,7 @@ export default function PageHeaderDemo({ copy: overrides = {} }: { copy?: Partia
       <PageHeader>
         <PageHeaderBack href="#">{copy.mailboxes}</PageHeaderBack>
         <PageHeaderRow>
-          <PageHeaderTitle asChild>
-            <h2>hello@example.com</h2>
-          </PageHeaderTitle>
+          <PageHeaderTitle render={<h2 />}>hello@example.com</PageHeaderTitle>
           <PageHeaderActions>
             <Button variant="outline">{copy.resetPassword}</Button>
           </PageHeaderActions>

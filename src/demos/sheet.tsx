@@ -28,9 +28,7 @@ export default function SheetDemo({ copy: overrides = {} }: { copy?: Partial<typ
   const copy = { ...defaultCopy, ...overrides };
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline">{copy.openDetails}</Button>
-      </SheetTrigger>
+      <SheetTrigger render={<Button variant="outline" />}>{copy.openDetails}</SheetTrigger>
       <SheetContent closeLabel={copy.close}>
         <SheetHeader>
           <SheetTitle>hello@example.com</SheetTitle>
@@ -43,9 +41,7 @@ export default function SheetDemo({ copy: overrides = {} }: { copy?: Partial<typ
           </SheetFields>
         </SheetBody>
         <SheetFooter>
-          <SheetClose asChild>
-            <Button variant="outline">{copy.cancel}</Button>
-          </SheetClose>
+          <SheetClose render={<Button variant="outline" />}>{copy.cancel}</SheetClose>
           <Button>{copy.save}</Button>
         </SheetFooter>
       </SheetContent>

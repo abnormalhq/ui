@@ -1,45 +1,47 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 /**
  * The thin strip along the bottom of an app window: the connection, a queue, the version on one side, the keys that
  * work on the screen on the other. Every entry is short and quiet, in the small secondary text, and numbers keep their
- * width so a count that changes does not push its neighbours. It is a `footer` unless `asChild` gives the page's own
+ * width so a count that changes does not push its neighbours. It is a `footer` unless `render` gives the page's own
  * element; put `ink` on it for the dark strip that continues an ink navigation column under the page.
  * The bar takes no fixed position: the page places it (fixed to the viewport, or the last row of its own frame).
  */
-function StatusBar({ className, asChild = false, ...props }: React.ComponentProps<"footer"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "footer";
-  return (
-    <Comp
-      data-slot="status-bar"
-      className={cn(
+function StatusBar({ className, render, ...props }: React.ComponentProps<"footer"> & { render?: RenderProp }) {
+  return renderElement(
+    "footer",
+    {
+      "data-slot": "status-bar",
+      className: cn(
         "flex h-10 min-w-0 items-center gap-4 overflow-hidden px-4 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
 /**
- * One entry: a word, a dot and a word, a count. As a link or a button (`asChild`) it takes the full height of the bar,
+ * One entry: a word, a dot and a word, a count. As a link or a button (`render`) it takes the full height of the bar,
  * so it is easy to hit, and lights up to the foreground under the pointer or the focus.
  */
-function StatusBarItem({ className, asChild = false, ...props }: React.ComponentProps<"span"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span";
-  return (
-    <Comp
-      data-slot="status-bar-item"
-      className={cn(
+function StatusBarItem({ className, render, ...props }: React.ComponentProps<"span"> & { render?: RenderProp }) {
+  return renderElement(
+    "span",
+    {
+      "data-slot": "status-bar-item",
+      className: cn(
         "inline-flex h-full min-w-0 shrink-0 items-center gap-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:hover:text-foreground [&:is(a,button)]:focus-visible:text-foreground [&:is(a,button)]:focus-visible:-outline-offset-2 motion-reduce:transition-none",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

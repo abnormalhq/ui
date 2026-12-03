@@ -8,7 +8,7 @@
       "type": "registry:ui",
       "title": "Workspace",
       "description": "An ink frame with sibling navigation and paper panes. Local padding for reading and compact lists, without imposing product navigation or scroll behavior.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -22,7 +22,7 @@
       "type": "registry:ui",
       "title": "App Frame",
       "description": "A product window as one canvas: navigation, lists and a tool rail on it, the work in hand on a single inset sheet with a two-row header and a docked box at its foot.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -35,7 +35,7 @@
       "name": "theme",
       "type": "registry:style",
       "title": "Abnormal Theme",
-      "description": "Color, type, radius and motion tokens, with light and dark values. Import abnormal.css once after Tailwind.",
+      "description": "Color, type, radius and motion tokens, with light and dark values. Import @ui-sdk/core/layer.css first, then Tailwind, then abnormal.css.",
       "extends": "none",
       "files": [
         {
@@ -43,7 +43,8 @@
           "type": "registry:file",
           "target": "styles/abnormal.css"
         }
-      ]
+      ],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24"]
     },
     {
       "name": "fonts",
@@ -130,7 +131,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "Sections that open in place as a group, one or several at a time, with arrow keys between the headers.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -158,7 +159,7 @@
       "type": "registry:ui",
       "title": "Alert Dialog",
       "description": "A modal confirmation that interrupts the flow.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/button", "@abnormal/utils"],
       "files": [
         {
@@ -185,7 +186,7 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small chip for counts, domains and roles, in two sizes, with a capped count and a dot.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -213,7 +214,7 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "The trail of links from the top of a site to the current page.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -227,7 +228,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "The 32px button with primary, outline, secondary, ghost, destructive and link variants, and a loading state.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/spinner", "@abnormal/utils"],
       "files": [
         {
@@ -284,8 +285,8 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A thin-bordered panel without a fill, optionally rendered as a link. The title takes asChild to match the heading level.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "description": "A thin-bordered panel without a fill, optionally rendered as a link. The title takes render to match the heading level.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -299,7 +300,7 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A checkbox control.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -326,7 +327,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A region shown and hidden by any button, with state the page can control.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -388,7 +389,7 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "A right-click menu.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -501,7 +502,7 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A modal dialog with a translatable close button.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/button", "@abnormal/icon-button", "@abnormal/utils"],
       "files": [
         {
@@ -528,7 +529,7 @@
       "type": "registry:ui",
       "title": "Dropdown Menu",
       "description": "A menu of actions or choices opened from a trigger.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -542,7 +543,7 @@
       "type": "registry:ui",
       "title": "Empty State",
       "description": "What a list or page shows when it has nothing to show: an icon tile, a title, a sentence and the next step, large or compact.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -556,7 +557,7 @@
       "type": "registry:ui",
       "title": "Not Found",
       "description": "The page a product shows for an address it does not have: the brand mark, the status code, a title, a sentence, the way back, and where else to go or the same words in the other language.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/brand-mark", "@abnormal/utils"],
       "files": [
         {
@@ -584,7 +585,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A label, a control and the line under it with their ids wired, the error replacing the description, and a setting row with a switch.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": [
         "@abnormal/default-mark",
         "@abnormal/field-message",
@@ -714,7 +715,7 @@
       "type": "registry:ui",
       "title": "Item List",
       "description": "A short bordered list with a line between rows, each row a link, a button or plain, with a title, a description, meta and a chevron.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -763,7 +764,7 @@
       "type": "registry:ui",
       "title": "Label",
       "description": "A form label.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -817,7 +818,7 @@
       "type": "registry:ui",
       "title": "Page Header",
       "description": "The top of a product page: the h1, a description, the page's actions and a way back, sticky if asked.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -831,7 +832,7 @@
       "type": "registry:ui",
       "title": "Nav Tabs",
       "description": "Tabs and segmented controls made of links, for views with their own address, with the current one marked by aria-current.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/scroll-area", "@abnormal/utils"],
       "files": [
         {
@@ -845,7 +846,7 @@
       "type": "registry:ui",
       "title": "Facet List",
       "description": "The column beside a list that narrows it: groups of views or values with a count each, a selected row and a show-more row for long groups.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -859,7 +860,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Page links under a list or table, with the current page marked.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/button", "@abnormal/utils"],
       "files": [
         {
@@ -887,7 +888,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A floating panel anchored to a trigger.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -901,7 +902,7 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A thin bar in the signal color, determinate from 0 to 100 or sweeping while indeterminate, with warning and destructive tones for usage meters.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -929,7 +930,7 @@
       "type": "registry:ui",
       "title": "Radio Group",
       "description": "One choice among a few: a quiet ring that fills with an ink dot, moved with the arrow keys.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -960,7 +961,7 @@
       "type": "registry:ui",
       "title": "Scroll Area",
       "description": "A scrolling box with thin bars of its own, reachable from the keyboard, with an optional edge fade and a one-line strip mode.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -992,7 +993,7 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "A custom select with a popover list.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1047,7 +1048,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A drawer attached to the left or right edge, with a translatable close button.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/icon-button", "@abnormal/utils"],
       "files": [
         {
@@ -1061,7 +1062,12 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "An app's column that collapses to an icon rail: a module switcher, nav rows that carry a count or a dot, named groups, a More row for the rest, and useSidebar for rows of a project's own.",
-      "dependencies": ["@tanstack/react-hotkeys@^0.29.1", "lucide-react", "radix-ui"],
+      "dependencies": [
+        "@tanstack/react-hotkeys@^0.29.1",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "lucide-react"
+      ],
       "registryDependencies": ["@abnormal/button", "@abnormal/tooltip", "@abnormal/utils"],
       "files": [
         {
@@ -1119,7 +1125,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A value or a range picked along a track.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1202,7 +1208,7 @@
       "type": "registry:ui",
       "title": "Card List",
       "description": "Small cards on the canvas, one per conversation or ticket: a first line with a time, a line or two under it, and a selected card on the paper of the sheet with a mark in the signal color.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1216,7 +1222,7 @@
       "type": "registry:ui",
       "title": "Status Bar",
       "description": "The strip along the bottom of an app window: entries, a spacer, separators and the keys that work on the screen.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/kbd", "@abnormal/utils"],
       "files": [
         {
@@ -1243,20 +1249,21 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "An on and off toggle, controlled or uncontrolled, that submits like a checkbox when given a name and goes back to its default on a form reset.",
-      "registryDependencies": ["@abnormal/form-reset", "@abnormal/utils"],
+      "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
           "path": "registry/ui/switch.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"]
     },
     {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
       "description": "Tables with plain and bordered variants, pinned columns and link-based sortable headers. table-row.ts holds the row action class and row click helper, usable from Server Components.",
-      "dependencies": ["lucide-react", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/scroll-area", "@abnormal/tooltip", "@abnormal/utils"],
       "files": [
         {
@@ -1274,7 +1281,7 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Views of one subject that swap in place, with the current tab marked in the signal color.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1386,7 +1393,7 @@
       "type": "registry:ui",
       "title": "Clip Track",
       "description": "A strip of clips in playing order, each as wide as it is long, with a time ruler, a state bar per clip and a playhead.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1413,7 +1420,7 @@
       "type": "registry:ui",
       "title": "Toggle",
       "description": "A button that stays pressed, taking the soft highlight of a selection while on.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1427,7 +1434,7 @@
       "type": "registry:ui",
       "title": "Toggle Group",
       "description": "Toggles joined into one segmented control, one pressed at a time or several.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/toggle", "@abnormal/utils"],
       "files": [
         {
@@ -1441,7 +1448,7 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "A row of controls with one tab stop and arrow keys between them, in groups split by separators.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/button", "@abnormal/tooltip", "@abnormal/utils"],
       "files": [
         {
@@ -1455,7 +1462,7 @@
       "type": "registry:ui",
       "title": "List Toolbar",
       "description": "The row over a list: the search, the filters and the actions on the whole list, in the same places on every list, filter chips that open their choices, and the chips of the conditions in force.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1468,8 +1475,8 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short hint shown on hover or keyboard focus, in a portal that moves out of the way of the window edges. LabelTooltip wraps one element in one line; TooltipProvider shares the delay across an area.",
-      "dependencies": ["radix-ui"],
+      "description": "A short hint shown on hover or keyboard focus, in the browser's top layer, moving out of the way of the window edges. LabelTooltip wraps one element in one line; tooltips share their delay with no provider.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1526,7 +1533,7 @@
       "type": "registry:ui",
       "title": "Container",
       "description": "The 1280px page column, with 80, 48 and 24px gutters.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1574,7 +1581,7 @@
           "type": "registry:ui"
         }
       ],
-      "dependencies": ["radix-ui"]
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"]
     },
     {
       "name": "prose",
@@ -1594,7 +1601,7 @@
       "type": "registry:ui",
       "title": "Section",
       "description": "A landing-page section one or two screens tall, its title at the top, on the page, surface or ink ground.",
-      "dependencies": ["radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1615,14 +1622,14 @@
           "type": "registry:ui"
         }
       ],
-      "dependencies": ["radix-ui"]
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"]
     },
     {
       "name": "text-link",
       "type": "registry:ui",
       "title": "Text Link",
       "description": "A link in the text color whose underline draws on hover, standing alone or inside a sentence.",
-      "dependencies": ["class-variance-authority", "radix-ui"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {

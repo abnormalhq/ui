@@ -1,13 +1,13 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
  * A short list of things in a bordered box, one per row with a line between them: the sessions signed in, the tasks
  * of a mailbox, the tickets of an account. Not a table: a row has a title, a line under it and a little at the end,
  * and nothing lines up in columns.
- * A row that opens something is a whole-row link or button: wrap the row's content in ItemListRow with asChild and
- * an `<a>` or `<button type="button">`, and end it with an ItemListChevron. A row that only shows things, or holds its
+ * A row that opens something is a whole-row link or button: give ItemListRow an `<a>` or `<button type="button">`
+ * as `render`, and end it with an ItemListChevron. A row that only shows things, or holds its
  * own buttons (revoke a session), is a plain ItemListRow.
  */
 function ItemList({ className, ...props }: React.ComponentProps<"ul">) {
@@ -28,7 +28,7 @@ function ItemListItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 /**
- * The row itself: what it shows, in a line. As a link or a button (asChild) the whole row takes the pointer and the
+ * The row itself: what it shows, in a line. As a link or a button (`render`) the whole row takes the pointer and the
  * focus, and lights up under either; the focus ring is drawn inside the box, which clips anything outside it.
  * `density="compact"` reduces row spacing without shrinking its text; the default spacing is unchanged.
  * `selected` takes the selected tint, the same surface as the current navigation item. It is visual only:
@@ -36,22 +36,22 @@ function ItemListItem({ className, ...props }: React.ComponentProps<"li">) {
  */
 function ItemListRow({
   className,
-  asChild = false,
+  render,
   density = "comfortable",
   selected = false,
   ...props
 }: React.ComponentProps<"div"> & {
-  asChild?: boolean;
+  render?: RenderProp;
   density?: "compact" | "comfortable";
   selected?: boolean;
 }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="item-list-row"
-      data-density={density}
-      data-selected={selected || undefined}
-      className={cn(
+  return renderElement(
+    "div",
+    {
+      "data-slot": "item-list-row",
+      "data-density": density,
+      "data-selected": selected || undefined,
+      className: cn(
         "flex w-full min-w-0 items-center gap-3 text-left",
         density === "compact" ? "px-3 py-2" : "px-4 py-3",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-100 motion-reduce:transition-none [&:is(a,button)]:focus-visible:-outline-offset-2 [&:is(a,button)]:disabled:pointer-events-none [&:is(a,button)]:disabled:opacity-50",
@@ -59,9 +59,10 @@ function ItemListRow({
           ? "bg-selected text-foreground [&:is(a,button)]:hover:bg-selected [&:is(a,button)]:focus-visible:bg-selected"
           : "[&:is(a,button)]:hover:bg-accent [&:is(a,button)]:focus-visible:bg-accent",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

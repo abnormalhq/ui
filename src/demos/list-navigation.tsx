@@ -66,20 +66,24 @@ export default function ListNavigationDemo({ copy: overrides = {} }: { copy?: Pa
       <ItemList>
         {shown.map(({ address, note }, row) => (
           <ItemListItem key={address}>
-            <ItemListRow asChild density="compact" selected={row === index}>
-              <button
-                type="button"
-                aria-pressed={row === index}
-                onClick={() => {
-                  setIndex(row);
-                  setOpened(address);
-                }}
-              >
-                <ItemListContent>
-                  <ItemListTitle className="font-mono text-xs">{address}</ItemListTitle>
-                  <ItemListDescription>{copy[note]}</ItemListDescription>
-                </ItemListContent>
-              </button>
+            <ItemListRow
+              density="compact"
+              selected={row === index}
+              render={
+                <button
+                  type="button"
+                  aria-pressed={row === index}
+                  onClick={() => {
+                    setIndex(row);
+                    setOpened(address);
+                  }}
+                />
+              }
+            >
+              <ItemListContent>
+                <ItemListTitle className="font-mono text-xs">{address}</ItemListTitle>
+                <ItemListDescription>{copy[note]}</ItemListDescription>
+              </ItemListContent>
             </ItemListRow>
           </ItemListItem>
         ))}

@@ -30,12 +30,10 @@ export default function Demo({ copy: overrides = {} }: { copy?: Partial<typeof d
         <h3 className="font-semibold">{copy.compactList}</h3>
         <p className="text-sm text-muted-foreground">{copy.denseInfo}</p>
       </WorkspacePane>
-      <WorkspacePane asChild>
-        <section aria-label={copy.readingPane} className="gap-3">
-          <h3 className="text-xl font-semibold">{copy.roomToRead}</h3>
-          <p className="max-w-prose text-sm text-muted-foreground">{copy.paperPane}</p>
-          <p className="text-xs text-muted-foreground">{copy.padding}</p>
-        </section>
+      <WorkspacePane render={<section aria-label={copy.readingPane} className="gap-3" />}>
+        <h3 className="text-xl font-semibold">{copy.roomToRead}</h3>
+        <p className="max-w-prose text-sm text-muted-foreground">{copy.paperPane}</p>
+        <p className="text-xs text-muted-foreground">{copy.padding}</p>
       </WorkspacePane>
     </Workspace>
   );

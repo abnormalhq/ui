@@ -32,9 +32,7 @@ export default function GlobalNotFound() {
           <NotFoundTitle>Nothing here</NotFoundTitle>
           <NotFoundDescription>This page or registry item does not exist.</NotFoundDescription>
           <NotFoundActions>
-            <Button asChild>
-              <Link href="/">Back to the overview</Link>
-            </Button>
+            <Button render={<Link href="/" />}>Back to the overview</Button>
           </NotFoundActions>
           <NotFoundAside lang="zh-CN">
             <h2 className="font-medium text-foreground">这里什么也没有</h2>

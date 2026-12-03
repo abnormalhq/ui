@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { ChevronDownIcon, ChevronUpIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { useHotkeys, type LetterKey } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SidebarContext, useSidebar } from "@/components/ui/use-sidebar";
 
 /** A year, renewed by every change, so the choice outlives a session but not an abandoned browser. */
@@ -80,11 +80,7 @@ function SidebarProvider({
     () => ({ collapsed, setCollapsed, toggle, shortcut }),
     [collapsed, setCollapsed, toggle, shortcut],
   );
-  return (
-    <SidebarContext.Provider value={state}>
-      <TooltipProvider>{children}</TooltipProvider>
-    </SidebarContext.Provider>
-  );
+  return <SidebarContext.Provider value={state}>{children}</SidebarContext.Provider>;
 }
 
 function SidebarColumn({ className, ...props }: React.ComponentProps<"aside">) {
@@ -92,7 +88,7 @@ function SidebarColumn({ className, ...props }: React.ComponentProps<"aside">) {
   return (
     <aside
       data-slot="sidebar"
-      data-state={collapsed ? "collapsed" : "expanded"}
+      data-collapsed={collapsed ? "" : undefined}
       className={cn(
         "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar py-4 whitespace-nowrap text-sidebar-foreground transition-[width,padding] duration-200 ease-out motion-reduce:transition-none",
         collapsed ? "w-16 px-3" : "w-62 px-4",
@@ -177,7 +173,7 @@ function SidebarNav({
 
 /**
  * The product or module the sidebar belongs to, at the top of the column, as a button that opens the way to the others:
- * pass it as the trigger of a DropdownMenu (`<DropdownMenuTrigger asChild><SidebarSwitcher … /></DropdownMenuTrigger>`)
+ * pass it as the trigger of a DropdownMenu (`<DropdownMenuTrigger render={<SidebarSwitcher … />} />`)
  * whose items carry ⌃1, ⌃2 and so on. `icon` is the module's tile or the brand mark; on the rail only the icon shows and
  * `label` stays its accessible name.
  */
@@ -321,8 +317,8 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 /**
  * One row: an icon, a name, and at the end a count or a dot. `current` marks the page being shown
- * (aria-current="page") with the sidebar's accent (the paper, raised a little off the canvas) and the ink text. A button unless `asChild`, which puts the row's content in the child
- * given, such as the router's link: `<SidebarItem asChild icon={…} label="Inbox"><Link href="/inbox" /></SidebarItem>`.
+ * (aria-current="page") with the sidebar's accent (the paper, raised a little off the canvas) and the ink text. A button unless `render`
+ * gives another element, such as the router's link: `<SidebarItem render={<Link href="/inbox" />} icon={…} label="Inbox" />`.
  * `count` is a quiet number, or any short text such as "3/10"; with `attention` it is a pill in the highlight color,
  * for something waiting on the person (unread, pending). `countLabel` is how it is read ("12 unread"), in place of the
  * bare number. `dot` marks the row without a number. On the rail the row is its icon, the name and count move to a
@@ -339,10 +335,9 @@ function SidebarItem({
   attention = false,
   dot = false,
   current = false,
-  asChild = false,
+  render,
   hint,
   className,
-  children,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> & {
   /** The row's icon; it is hidden from assistive technology, which reads `label`. */
@@ -357,45 +352,46 @@ function SidebarItem({
   /** A dot at the end, or on the icon on the rail, for something new without a number. */
   dot?: boolean;
   current?: boolean;
-  asChild?: boolean;
+  /** The element that becomes the row, such as a link. */
+  render?: RenderProp;
   /** Shown after the name in the tooltip, such as the shortcut; with one the expanded row shows it in a tooltip too. */
   hint?: React.ReactNode;
-  /** With asChild, the element that becomes the row, such as a link. */
-  children?: React.ReactElement;
 }) {
   const { collapsed } = useSidebar();
+  // Open for the layout it opened in: folding or unfolding under an open tooltip closes it, so the other layout does
+  // not show it until the row is hovered or focused again.
+  const [openIn, setOpenIn] = React.useState<boolean | null>(null);
+  const [layout, setLayout] = React.useState(collapsed);
+  if (layout !== collapsed) {
+    // Forgotten as the layout changes, so changing back does not bring it back either.
+    setLayout(collapsed);
+    setOpenIn(null);
+  }
   const hasHint = hint !== undefined && hint !== null && hint !== false && hint !== "";
   // The expanded row already shows its name, so it has a tooltip only for a hint.
   const tooltipShown = collapsed || hasHint;
-  const [tooltipOpen, setTooltipOpen] = React.useState(false);
-  const [tooltipCollapsed, setTooltipCollapsed] = React.useState(collapsed);
-  // Radix reports a change only against the `open` it was given, so a tooltip shut by an expanded row never hears its
-  // close. Forget it whenever the column changes, or every row hovered meanwhile opens at once on the rail.
-  if (tooltipCollapsed !== collapsed) {
-    setTooltipCollapsed(collapsed);
-    if (tooltipOpen) setTooltipOpen(false);
-  }
-  const Comp = asChild ? Slot.Root : "button";
   const hasCount = count !== undefined && count !== null && count !== false;
   const marked = collapsed ? attention || dot : dot && !hasCount;
 
-  return (
-    // Always controlled, so a tooltip with nothing new never opens over the expanded row that already shows its name.
-    <Tooltip open={tooltipShown && tooltipOpen} onOpenChange={(open) => setTooltipOpen(tooltipShown && open)}>
-      <TooltipTrigger asChild>
-        <Comp
-          data-slot="sidebar-item"
-          data-current={current ? "" : undefined}
-          aria-current={current ? "page" : undefined}
-          {...(asChild ? {} : { type: "button" as const })}
-          className={cn(
-            "group/sidebar-item relative flex h-8 shrink-0 items-center gap-2 rounded-control text-left text-base text-muted-foreground hover:bg-control hover:text-foreground focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-current:bg-sidebar-accent data-current:font-medium data-current:text-foreground data-current:shadow-control data-current:hover:bg-sidebar-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-            collapsed ? "size-9 justify-center px-0" : "w-full px-3",
-            attention && "text-foreground",
-            className,
-          )}
-          {...props}
-        >
+  const row = renderElement(
+    "button",
+    {
+      "data-slot": "sidebar-item",
+      "data-current": current ? "" : undefined,
+      "aria-current": current ? "page" : undefined,
+      // null rather than undefined, so the tooltip trigger's type="button" does not land on a link given as `render`.
+      type: render === undefined ? "button" : null,
+      // Nor its description while the tooltip is off: an expanded row without a hint has nothing to describe it.
+      "aria-describedby": tooltipShown ? undefined : null,
+      className: cn(
+        "group/sidebar-item relative flex h-8 shrink-0 items-center gap-2 rounded-control text-left text-base text-muted-foreground hover:bg-control hover:text-foreground focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-current:bg-sidebar-accent data-current:font-medium data-current:text-foreground data-current:shadow-control data-current:hover:bg-sidebar-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        collapsed ? "size-9 justify-center px-0" : "w-full px-3",
+        attention && "text-foreground",
+        className,
+      ),
+      ...props,
+      children: (
+        <>
           <span aria-hidden="true" data-slot="sidebar-item-icon" className="inline-flex shrink-0">
             {icon}
           </span>
@@ -432,9 +428,21 @@ function SidebarItem({
               )}
             />
           )}
-          <Slot.Slottable>{children}</Slot.Slottable>
-        </Comp>
-      </TooltipTrigger>
+        </>
+      ),
+    },
+    render,
+  );
+
+  return (
+    // The expanded row already shows its name, so its tooltip only opens for a hint.
+    <Tooltip
+      disabled={!tooltipShown}
+      type="description"
+      open={tooltipShown && openIn === collapsed}
+      onOpenChange={(next) => setOpenIn(next ? collapsed : null)}
+    >
+      <TooltipTrigger render={row} />
       <TooltipContent side="right" className={hasHint ? "flex items-center gap-2" : undefined}>
         {collapsed && (
           <span>
@@ -462,7 +470,7 @@ function SidebarToggle({
   variant = "ghost",
   size = "icon",
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "children" | "aria-label" | "asChild"> & {
+}: Omit<React.ComponentProps<typeof Button>, "children" | "aria-label" | "render"> & {
   /** The name while collapsed, such as "Expand sidebar". */
   expandLabel: string;
   /** The name while expanded, such as "Collapse sidebar". */
@@ -475,23 +483,25 @@ function SidebarToggle({
   const key = shortcut?.toUpperCase();
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          data-slot="sidebar-toggle"
-          variant={variant}
-          size={size}
-          aria-label={label}
-          aria-keyshortcuts={key ? `Meta+${key} Control+${key}` : undefined}
-          className={cn("shrink-0", className)}
-          onClick={(event) => {
-            onClick?.(event);
-            if (!event.defaultPrevented) toggle();
-          }}
-          {...props}
-        >
-          {collapsed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            data-slot="sidebar-toggle"
+            variant={variant}
+            size={size}
+            aria-label={label}
+            aria-keyshortcuts={key ? `Meta+${key} Control+${key}` : undefined}
+            className={cn("shrink-0", className)}
+            onClick={(event) => {
+              onClick?.(event);
+              if (!event.defaultPrevented) toggle();
+            }}
+            {...props}
+          />
+        }
+      >
+        {collapsed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
       </TooltipTrigger>
       <TooltipContent side="right" className="flex items-center gap-2">
         {label}

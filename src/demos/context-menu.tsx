@@ -2,6 +2,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuGroup,
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
@@ -23,9 +24,11 @@ export default function ContextMenuDemo({ copy: overrides = {} }: { copy?: Parti
         {copy.rightClick}
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuLabel>{copy.message}</ContextMenuLabel>
-        <ContextMenuItem>{copy.reply}</ContextMenuItem>
-        <ContextMenuItem>{copy.forward}</ContextMenuItem>
+        <ContextMenuGroup>
+          <ContextMenuLabel>{copy.message}</ContextMenuLabel>
+          <ContextMenuItem>{copy.reply}</ContextMenuItem>
+          <ContextMenuItem>{copy.forward}</ContextMenuItem>
+        </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuItem variant="destructive">{copy.delete}</ContextMenuItem>
       </ContextMenuContent>

@@ -32,9 +32,7 @@ export default function DropdownMenuDemo({ copy: overrides = {} }: { copy?: Part
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline">{copy.options}</Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>{copy.options}</DropdownMenuTrigger>
       <DropdownMenuContent className="w-52">
         <DropdownMenuItem>
           {copy.archive}
@@ -45,8 +43,8 @@ export default function DropdownMenuDemo({ copy: overrides = {} }: { copy?: Part
           {copy.unreadOnly}
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{copy.sortBy}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+          <DropdownMenuLabel>{copy.sortBy}</DropdownMenuLabel>
           <DropdownMenuRadioItem value="newest">{copy.newest}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="oldest">{copy.oldest}</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

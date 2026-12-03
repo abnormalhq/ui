@@ -25,9 +25,7 @@ export default function DialogDemo({ copy: overrides = {} }: { copy?: Partial<ty
   const copy = { ...defaultCopy, ...overrides };
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline">{copy.trigger}</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>{copy.trigger}</DialogTrigger>
       <DialogContent closeLabel={copy.close}>
         <DialogHeader>
           <DialogTitle>{copy.title}</DialogTitle>

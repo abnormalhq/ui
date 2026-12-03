@@ -45,57 +45,55 @@ export default function ListToolbarDemo({ copy: overrides = {} }: { copy?: Parti
   const [status, setStatus] = useState("open");
   return (
     <div className="grid w-full max-w-3xl gap-2">
-      <ListToolbar asChild>
-        <form role="search" onSubmit={(event) => event.preventDefault()}>
-          <ListToolbarSearch>
-            <SearchInput
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onClear={() => setQuery("")}
-              aria-label={copy.search}
-              placeholder={copy.search}
-              clearLabel={copy.clearSearch}
-            />
-          </ListToolbarSearch>
-          <ListToolbarGroup>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+      <ListToolbar render={<form role="search" onSubmit={(event) => event.preventDefault()} />}>
+        <ListToolbarSearch>
+          <SearchInput
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onClear={() => setQuery("")}
+            aria-label={copy.search}
+            placeholder={copy.search}
+            clearLabel={copy.clearSearch}
+          />
+        </ListToolbarSearch>
+        <ListToolbarGroup>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
                 <ListToolbarFilter
                   label={copy.status}
                   value={status === "all" ? copy.allStatuses : status === "open" ? copy.open : copy.closed}
                 />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuRadioGroup value={status} onValueChange={setStatus}>
-                  <DropdownMenuRadioItem value="all">{copy.allStatuses}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="open">{copy.open}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="closed">{copy.closed}</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <ListToolbarFilter add label={copy.addFilter}>
-                  <PlusIcon aria-hidden="true" />
-                </ListToolbarFilter>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem>{copy.assignee}</DropdownMenuItem>
-                <DropdownMenuItem>{copy.priority}</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </ListToolbarGroup>
-          <ListToolbarActions>
-            <Button type="button" variant="outline">
-              <DownloadIcon />
-              {copy.export}
-            </Button>
-            <Button type="button">
-              <PlusIcon />
-              {copy.add}
-            </Button>
-          </ListToolbarActions>
-        </form>
+              }
+            />
+            <DropdownMenuContent align="start">
+              <DropdownMenuRadioGroup value={status} onValueChange={setStatus}>
+                <DropdownMenuRadioItem value="all">{copy.allStatuses}</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="open">{copy.open}</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="closed">{copy.closed}</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<ListToolbarFilter add label={copy.addFilter} />}>
+              <PlusIcon aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem>{copy.assignee}</DropdownMenuItem>
+              <DropdownMenuItem>{copy.priority}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ListToolbarGroup>
+        <ListToolbarActions>
+          <Button type="button" variant="outline">
+            <DownloadIcon />
+            {copy.export}
+          </Button>
+          <Button type="button">
+            <PlusIcon />
+            {copy.add}
+          </Button>
+        </ListToolbarActions>
       </ListToolbar>
       {status !== "all" && (
         <ListToolbarChips>

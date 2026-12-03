@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,15 +44,16 @@ function PageHeaderHeading({ className, ...props }: React.ComponentProps<"div">)
   );
 }
 
-/** The page's h1; pass asChild for another element when the page already has one. */
-function PageHeaderTitle({ className, asChild = false, ...props }: React.ComponentProps<"h1"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h1";
-  return (
-    <Comp
-      data-slot="page-header-title"
-      className={cn("min-w-0 text-3xl font-semibold tracking-[-0.025em] text-pretty wrap-anywhere", className)}
-      {...props}
-    />
+/** The page's h1; pass another element as `render` when the page already has one. */
+function PageHeaderTitle({ className, render, ...props }: React.ComponentProps<"h1"> & { render?: RenderProp }) {
+  return renderElement(
+    "h1",
+    {
+      "data-slot": "page-header-title",
+      className: cn("min-w-0 text-3xl font-semibold tracking-[-0.025em] text-pretty wrap-anywhere", className),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -71,74 +72,79 @@ function PageHeaderDescription({ className, ...props }: React.ComponentProps<"p"
  * The page's own actions. Every link and button in it is 32px tall, whatever size it was given, so the row stays level.
  * They wrap onto a second line when the header is narrow; `scroll` keeps them on one line that scrolls sideways
  * without a scrollbar, for a phone. The row stays markup only, so for its edges to fade where actions are cut off,
- * pass `asChild` with a `ScrollFade` (scroll-area) around the actions: `<PageHeaderActions scroll asChild>
- * <ScrollFade wheel>…</ScrollFade></PageHeaderActions>`.
+ * pass a `ScrollFade` (scroll-area) as `render`: `<PageHeaderActions scroll render={<ScrollFade wheel />}>…
+ * </PageHeaderActions>`.
  */
 function PageHeaderActions({
   className,
   scroll = false,
-  asChild = false,
+  render,
   ...props
 }: React.ComponentProps<"div"> & {
   /** One line that scrolls sideways instead of wrapping. */
   scroll?: boolean;
   /** Put the row's slot and classes on the child given, such as a ScrollFade. */
-  asChild?: boolean;
+  render?: RenderProp;
 }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="page-header-actions"
-      data-scroll={scroll || undefined}
-      className={cn(
+  return renderElement(
+    "div",
+    {
+      "data-slot": "page-header-actions",
+      "data-scroll": scroll || undefined,
+      className: cn(
         "flex min-w-0 items-center gap-2 [&>*]:shrink-0 [&>:is(a,button)]:h-8 [&>:is(a,button)]:text-sm",
         // The focus ring of an action at either end stays inside the scrolling box.
         scroll
           ? "-m-0.5 flex-nowrap overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           : "flex-wrap",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
 /**
  * A small link above the title back to the parent page, led by an arrow. The words are the parent's name ("Mailboxes");
- * pass asChild with the router's link.
+ * pass the router's link as `render`.
  */
 function PageHeaderBack({
   className,
-  asChild = false,
+  render,
   children,
   ...props
-}: React.ComponentProps<"a"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "a";
-  return (
-    <Comp
-      data-slot="page-header-back"
-      className={cn(
+}: React.ComponentProps<"a"> & { render?: RenderProp }) {
+  return renderElement(
+    "a",
+    {
+      "data-slot": "page-header-back",
+      className: cn(
         "-ml-0.5 flex w-fit items-center gap-1.5 rounded-control text-sm text-muted-foreground transition-colors duration-100 hover:text-foreground",
         className,
-      )}
-      {...props}
-    >
-      {/* lucide's arrow-left, drawn inline: lucide-react's icon is a client module, and a page header renders on the server. */}
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="size-3.5 shrink-0"
-      >
-        <path d="m12 19-7-7 7-7" />
-        <path d="M19 12H5" />
-      </svg>
-      <Slot.Slottable>{children}</Slot.Slottable>
-    </Comp>
+      ),
+      ...props,
+      children: (
+        <>
+          {/* lucide's arrow-left, drawn inline: lucide-react's icon is a client module, and a page header renders on the server. */}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="size-3.5 shrink-0"
+          >
+            <path d="m12 19-7-7 7-7" />
+            <path d="M19 12H5" />
+          </svg>
+          {children}
+        </>
+      ),
+    },
+    render,
   );
 }
 

@@ -19,6 +19,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
 import { CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
@@ -44,7 +45,7 @@ import { Switch } from "@/components/ui/switch";
 import { rowActionClassName } from "@/components/ui/table-row";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-test("a Tooltip renders without a TooltipProvider", () => {
+test("a Tooltip renders with no provider around it", () => {
   const html = renderToStaticMarkup(
     <Tooltip>
       <TooltipTrigger>Info</TooltipTrigger>
@@ -57,39 +58,52 @@ test("a Tooltip renders without a TooltipProvider", () => {
 test("CardTitle is an h2 unless the page asks for another level", () => {
   assert.match(renderToStaticMarkup(<CardTitle>Storage</CardTitle>), /^<h2 data-slot="card-title"/);
   const html = renderToStaticMarkup(
-    <CardTitle asChild className="text-base">
-      <h3>Storage</h3>
+    <CardTitle className="text-base" render={<h3 />}>
+      Storage
     </CardTitle>,
   );
   assert.match(html, /^<h3 data-slot="card-title" class="[^"]*text-base[^"]*">Storage<\/h3>$/);
 });
 
-test("a named Switch renders the input a form submits while it is on", () => {
+test("a named Switch renders the checkbox a form submits while it is on", () => {
   const html = renderToStaticMarkup(<Switch name="digest" defaultChecked aria-label="Weekly digest" />);
-  // One element, so sibling selectors and space-x-* see the same markup with or without a name.
+  // The switch is the button; a hidden checkbox after it carries the value, so the form data is a checkbox's.
   assert.match(
     html,
-    /^<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*><span[^>]*><\/span><input type="hidden" name="digest" value="on"\/><\/button>$/,
+    /^<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*><span[^>]*><\/span><\/button><input data-slot="switch-input" type="checkbox"[^>]*aria-hidden="true" tabindex="-1"[^>]*name="digest" checked="" value="on"\/>$/,
   );
   assert.match(html, /<button[^>]*class="peer /);
-  for (const off of [
-    <Switch key="unnamed" defaultChecked aria-label="No name" />,
-    <Switch key="off" name="digest" aria-label="Off" />,
-    <Switch key="disabled" name="digest" defaultChecked disabled aria-label="Disabled" />,
-  ]) {
-    assert.doesNotMatch(renderToStaticMarkup(off), /<input/);
-  }
+  // No name, off, or disabled: nothing is submitted, as with a native checkbox.
+  assert.doesNotMatch(renderToStaticMarkup(<Switch defaultChecked aria-label="No name" />), /name=/);
+  assert.doesNotMatch(renderToStaticMarkup(<Switch name="digest" aria-label="Off" />), /\schecked=""/);
+  assert.match(
+    renderToStaticMarkup(<Switch name="digest" defaultChecked disabled aria-label="Disabled" />),
+    /<input[^>]*type="checkbox" disabled=""/,
+  );
 });
 
-test("a loading Button is disabled, busy and led by a spinner, with asChild too", () => {
+test("a Button a Server Component rendered and handed to a trigger's render keeps the trigger's children", () => {
+  // A server-only page renders the Button before the client trigger sees it, so the trigger receives a finished
+  // <button>: calling the component stands in for that.
+  const rendered = (Button as (props: object) => React.ReactElement)({ variant: "outline" });
+  const html = renderToStaticMarkup(
+    <Dialog>
+      <DialogTrigger render={rendered}>Rename mailbox</DialogTrigger>
+    </Dialog>,
+  );
+  assert.match(html, /aria-haspopup="dialog"[^>]*>Rename mailbox<\/button>/);
+  assert.doesNotMatch(html, /\sdisabled=/);
+});
+
+test("a loading Button is disabled, busy and led by a spinner, with render too", () => {
   const html = renderToStaticMarkup(<Button loading>Saving</Button>);
   assert.match(
     html,
     /^<button[^>]*aria-busy="true"[^>]*disabled=""[^>]*><span[^>]*data-slot="spinner"[^>]*><\/span>Saving<\/button>$/,
   );
   const link = renderToStaticMarkup(
-    <Button asChild loading>
-      <a href="/next">Continue</a>
+    <Button loading render={<a href="/next" />}>
+      Continue
     </Button>,
   );
   assert.match(
@@ -150,11 +164,7 @@ test("a Breadcrumb is a named landmark with an ordered trail that ends on the cu
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <a href="/admin/domains" data-router="">
-              Domains
-            </a>
-          </BreadcrumbLink>
+          <BreadcrumbLink render={<a href="/admin/domains" data-router="" />}>Domains</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -200,11 +210,7 @@ test("Pagination is a named landmark of links, with the current page marked and 
           <PaginationEllipsis label="More pages" />
         </PaginationItem>
         <PaginationItem>
-          <PaginationNext asChild>
-            <a href="/mail?page=2" data-router="">
-              Next
-            </a>
-          </PaginationNext>
+          <PaginationNext render={<a href="/mail?page=2" data-router="" />}>Next</PaginationNext>
         </PaginationItem>
       </PaginationList>
     </Pagination>,
@@ -224,10 +230,10 @@ test("Pagination is a named landmark of links, with the current page marked and 
   assert.match(next, /^<a href="\/mail\?page=2" data-router="" data-slot="pagination-next"/);
   assert.match(html, /<span class="sr-only">More pages<\/span>/);
 
-  // Under asChild a disabled link drops the router's link and keeps its words.
+  // Given a render, a disabled link drops the router's link and keeps its words.
   const disabled = renderToStaticMarkup(
-    <PaginationNext asChild disabled>
-      <a href="/mail?page=9">Next</a>
+    <PaginationNext disabled render={<a href="/mail?page=9" />}>
+      Next
     </PaginationNext>,
   );
   assert.equal(tags(disabled, "a").length, 1);
@@ -402,7 +408,7 @@ test("the fields render their value, and the input a form submits, before any sc
 
   const slider = renderToStaticMarkup(<Slider name="quota" defaultValue={[20]} aria-label="Quota" />);
   assert.match(slider, /role="slider"[^>]*aria-label="Quota"|aria-label="Quota"[^>]*role="slider"/);
-  // Radix places a thumb once it has measured it in the browser; the track and the name are there before.
+  // The thumb input carries the role and the name from the first render; the track is there too.
   assert.match(slider, /data-slot="slider-track"/);
   // A finger on a horizontal slider still scrolls the page up and down; only the slider's own axis is its to drag.
   assert.match(slider, /data-\[orientation=horizontal\]:touch-pan-y/);
@@ -426,7 +432,7 @@ test("Tabs, an Accordion and a Command render their open content on the server",
   assert.doesNotMatch(tabs, />Verified</);
 
   const accordion = renderToStaticMarkup(
-    <Accordion type="single" defaultValue="a">
+    <Accordion collapsible={false} defaultValue={["a"]}>
       <AccordionItem value="a">
         <AccordionTrigger>Forwarding</AccordionTrigger>
         <AccordionContent>Two mailboxes</AccordionContent>

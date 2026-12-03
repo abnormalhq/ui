@@ -18,7 +18,7 @@ const sections = [
 export default function AccordionDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };
   return (
-    <Accordion type="single" collapsible defaultValue="forwarding" className="w-full max-w-lg">
+    <Accordion defaultValue={["forwarding"]} className="w-full max-w-lg">
       {sections.map(({ value, title, body }) => (
         <AccordionItem key={value} value={value}>
           <AccordionTrigger>{copy[title]}</AccordionTrigger>

@@ -27,9 +27,7 @@ export default function CardDemo({ copy: overrides = {} }: { copy?: Partial<type
       <Card>
         <CardHeader>
           {/* The preview sits under an h2, so the titles are h3s. */}
-          <CardTitle asChild>
-            <h3>{copy.storage}</h3>
-          </CardTitle>
+          <CardTitle render={<h3 />}>{copy.storage}</CardTitle>
           <CardDescription>{copy.sharedByMailboxes}</CardDescription>
           <CardAction>
             <Button size="sm" variant="outline">
@@ -44,9 +42,7 @@ export default function CardDemo({ copy: overrides = {} }: { copy?: Partial<type
       </Card>
       <Card variant="featured">
         <CardHeader>
-          <CardTitle asChild>
-            <h3>{copy.team}</h3>
-          </CardTitle>
+          <CardTitle render={<h3 />}>{copy.team}</CardTitle>
           <CardDescription>{copy.featuredDescription}</CardDescription>
         </CardHeader>
         <CardContent>{copy.teamLimit}</CardContent>

@@ -1,3 +1,5 @@
+/* UI SDK's layer comes first, so every other style, Tailwind's included, wins over its few defaults. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "../../registry/styles/abnormal.css";
 @import "../../registry/styles/abnormal-fonts.css";

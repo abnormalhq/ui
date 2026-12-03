@@ -15,7 +15,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { rowClickHandler } from "@/components/ui/table-row";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOpenCount } from "@/components/ui/use-open-count";
 import { CopyButton } from "@/components/ui/copy-button";
 
@@ -41,10 +41,8 @@ const button = (name: string) => {
 test("a loading Button stops activation, as a link too, and lets it through again when done", async () => {
   const onClick = mock.fn();
   const { container, rerender } = await mount(
-    <Button asChild loading>
-      <a href="#next" onClick={onClick}>
-        Continue
-      </a>
+    <Button loading render={<a href="#next" onClick={onClick} />}>
+      Continue
     </Button>,
   );
   const link = container.querySelector("a")!;
@@ -54,24 +52,16 @@ test("a loading Button stops activation, as a link too, and lets it through agai
   assert.equal(onClick.mock.callCount(), 0);
   assert.equal(blocked.defaultPrevented, true);
 
-  await rerender(
-    <Button asChild>
-      <a href="#next" onClick={onClick}>
-        Continue
-      </a>
-    </Button>,
-  );
+  await rerender(<Button render={<a href="#next" onClick={onClick} />}>Continue</Button>);
   await click(container.querySelector("a")!);
   assert.equal(onClick.mock.callCount(), 1);
 });
 
-test("a disabled asChild Button is aria-disabled and stops activation, like a loading one", async () => {
+test("a disabled Button given a render element is aria-disabled and stops activation, like a loading one", async () => {
   const onClick = mock.fn();
   const link = (disabled: boolean) => (
-    <Button asChild disabled={disabled}>
-      <a href="#next" onClick={onClick}>
-        Continue
-      </a>
+    <Button disabled={disabled} render={<a href="#next" onClick={onClick} />}>
+      Continue
     </Button>
   );
   const { container, rerender } = await mount(link(true));
@@ -79,14 +69,14 @@ test("a disabled asChild Button is aria-disabled and stops activation, like a lo
   assert.equal(anchor.getAttribute("aria-disabled"), "true");
   // Not busy: nothing is in progress, so no spinner either.
   assert.equal(anchor.getAttribute("aria-busy"), null);
-  assert.equal(anchor.querySelector('[data-slot="spinner"]'), null);
+  assert.equal(anchor.querySelector('[data-slot="spinner"]') === null, true);
   const blocked = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
   await act(async () => void anchor.dispatchEvent(blocked));
   assert.equal(onClick.mock.callCount(), 0);
   assert.equal(blocked.defaultPrevented, true);
 
   await rerender(link(false));
-  assert.equal(container.querySelector("a")!.getAttribute("aria-disabled"), null);
+  assert.equal(container.querySelector("a")!.getAttribute("aria-disabled") === null, true);
   await click(container.querySelector("a")!);
   assert.equal(onClick.mock.callCount(), 1);
 
@@ -99,7 +89,8 @@ test("a disabled asChild Button is aria-disabled and stops activation, like a lo
 test("an InfoHint toggles on every tap or click, and on Enter", async () => {
   await mount(<InfoHint label="About quotas">Resets on the 1st</InfoHint>);
   const hint = button("About quotas");
-  const shown = () => (document.body.textContent ?? "").includes("Resets on the 1st");
+  // The closed note stays in the page, hidden, so the button's description is there before it opens.
+  const shown = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')?.hidden === false;
   // A press the way a browser sends it: pointerdown, focus, pointerup, then a click that counts one press.
   const tap = async () => {
     await act(async () => {
@@ -165,7 +156,7 @@ test("a LinkRow runs the row's own onClick first and stays put when it prevents 
   assert.equal(navigate.mock.callCount(), 1);
 });
 
-test("a Tooltip works without a TooltipProvider, and inside one", async () => {
+test("a Tooltip works with no provider around it", async () => {
   await mount(
     <Tooltip open>
       <TooltipTrigger>Info</TooltipTrigger>
@@ -173,16 +164,6 @@ test("a Tooltip works without a TooltipProvider, and inside one", async () => {
     </Tooltip>,
   );
   assert.match(document.body.textContent ?? "", /Archived after 30 days/);
-
-  await mount(
-    <TooltipProvider>
-      <Tooltip open>
-        <TooltipTrigger>Spam</TooltipTrigger>
-        <TooltipContent>Emptied every 30 days</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>,
-  );
-  assert.match(document.body.textContent ?? "", /Emptied every 30 days/);
 });
 
 test("an uncontrolled Switch toggles, and submits like a checkbox", async () => {
@@ -212,7 +193,7 @@ test("a controlled Switch reports the change and waits for its owner", async () 
   );
   await click(button("Notify"));
   assert.deepEqual(
-    onCheckedChange.mock.calls.map(({ arguments: args }) => args),
+    onCheckedChange.mock.calls.map(({ arguments: [value] }) => [value]),
     [[true]],
   );
   assert.equal(button("Notify").getAttribute("aria-checked"), "false");
@@ -220,6 +201,9 @@ test("a controlled Switch reports the change and waits for its owner", async () 
   const data = new FormData(container.querySelector("form")!);
   assert.deepEqual([...data.keys()], []);
 });
+
+/** UI SDK resets a switch a task after the form's reset event, once the page has had its say. */
+const afterReset = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
 
 test("a form reset puts an uncontrolled Switch back to its default, and its form data with it", async () => {
   const onCheckedChange = mock.fn();
@@ -249,20 +233,20 @@ test("a form reset puts an uncontrolled Switch back to its default, and its form
   assert.deepEqual(shown(), ["true", "true", "true"]);
   assert.deepEqual(submitted(), ["digest", "notify", "sms"]);
 
-  // Like a checkbox, an uncontrolled switch goes back to its default without a change event; the controlled one
-  // keeps what its owner says. Either way the form submits what the switch shows.
+  // Like a checkbox, an uncontrolled switch goes back to its default; the controlled one keeps what its owner says.
+  // Either way the form submits what the switch shows. The change is reported, with "reset" as its reason.
   await act(async () => form.reset());
+  await afterReset();
   assert.deepEqual(shown(), ["false", "true", "false"]);
   assert.deepEqual(submitted(), ["notify"]);
-  assert.equal(onCheckedChange.mock.callCount(), 1);
+  assert.equal(onCheckedChange.mock.callCount(), 2);
+  assert.equal(onCheckedChange.mock.calls[1]!.arguments[0], false);
+  assert.equal((onCheckedChange.mock.calls[1]!.arguments[1] as { reason?: string }).reason, "reset");
 
-  // An untouched switch follows a new default, as a checkbox follows its checked attribute, so a reset lands on the
-  // default the page renders now.
+  // A reset lands on the default the page renders now, such as the value an action saved.
   await rerender(settings(true));
-  assert.deepEqual(shown(), ["true", "true", "false"]);
-  await click(button("Weekly digest"));
-  assert.deepEqual(submitted(), ["notify"]);
   await act(async () => form.reset());
+  await afterReset();
   assert.deepEqual(shown(), ["true", "true", "false"]);
   assert.deepEqual(submitted(), ["digest", "notify"]);
 });
@@ -282,35 +266,33 @@ test("a cancelled form reset leaves a Switch alone, as a browser leaves a checkb
   const { container, rerender } = await mount(settings(true));
   const form = container.querySelector("form")!;
   const submitted = () => [...new FormData(form).keys()];
-  // A task later: the switch must not move once the event is over either.
-  const later = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
+  const shown = () => ["Weekly digest", "Text messages"].map((name) => button(name).getAttribute("aria-checked"));
 
-  // Only switches here: happy-dom resets native fields before it dispatches the event, cancelled or not.
   await click(button("Weekly digest"));
   await click(button("Text messages"));
   assert.deepEqual(submitted(), ["digest"]);
 
-  // The page says no in React's onReset, which runs at the root, after the listeners on the form itself.
+  // The page says no in React's onReset, which runs at the root, after the listeners on the form itself. Only what
+  // the switches show is checked here: happy-dom resets the native checkboxes behind them, cancelled or not.
   await act(async () => form.reset());
-  await later();
-  assert.equal(button("Weekly digest").getAttribute("aria-checked"), "true");
-  assert.deepEqual(submitted(), ["digest"]);
+  await afterReset();
+  assert.deepEqual(shown(), ["true", "false"]);
   await click(button("Reset"));
-  await later();
-  assert.equal(button("Weekly digest").getAttribute("aria-checked"), "true");
-  assert.deepEqual(submitted(), ["digest"]);
+  await afterReset();
+  assert.deepEqual(shown(), ["true", "false"]);
   // A listener outside React that cancels it counts the same.
   const refuse = (event: Event) => event.preventDefault();
   await rerender(settings(false));
   document.addEventListener("reset", refuse);
   await click(button("Reset"));
-  await later();
+  await afterReset();
   document.removeEventListener("reset", refuse);
-  assert.deepEqual(submitted(), ["digest"]);
+  assert.deepEqual(shown(), ["true", "false"]);
 
   // A reset that goes through takes both back to their defaults.
   await click(button("Reset"));
-  assert.equal(button("Weekly digest").getAttribute("aria-checked"), "false");
+  await afterReset();
+  assert.deepEqual(shown(), ["false", "true"]);
   assert.deepEqual(submitted(), ["sms"]);
 });
 
@@ -543,19 +525,24 @@ test("the copy button does nothing when a copy settles after it has gone", async
   assert.equal(setTimeout.mock.calls.filter(({ arguments: [, delay] }) => delay === 1500).length, 0);
 });
 
-/** Escape, the way a keyboard sends it: Radix listens on the document. */
+/** Escape, the way a keyboard sends it, at the document. */
 const pressEscape = () =>
   act(async () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   });
 
-/** A press on the overlay. Radix starts listening for outside presses a tick after the dialog mounts. */
+/** A press on the backdrop, the way a pointer sends it, a tick after the dialog mounts. */
 const pressOutside = async () => {
   await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
-  const overlay = document.querySelector('[data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]');
-  assert.ok(overlay, "an overlay");
+  const backdrop = document.querySelector('[data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]');
+  assert.ok(backdrop, "a backdrop");
   await act(async () => {
-    overlay.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 }));
+    for (const type of ["pointerdown", "pointerup"]) {
+      backdrop.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }),
+      );
+    }
+    backdrop.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
   });
 };
 
@@ -731,7 +718,7 @@ test("Enter in a matching confirmText field confirms once and closes a ConfirmBu
   });
   await press();
   assert.equal(onConfirm.mock.callCount(), 1);
-  assert.equal(document.querySelector('[data-slot="input"]'), null);
+  assert.equal(document.querySelector('[data-slot="input"]') === null, true);
 });
 
 test("useOpenCount counts opens, not closes or re-renders", async () => {
@@ -779,7 +766,7 @@ test("the search input's clear button empties the box as typing would, and gives
   const { container } = await mount(<Search />);
   const input = container.querySelector("input")!;
   assert.equal(input.type, "search");
-  assert.equal(container.querySelector("kbd"), null);
+  assert.equal(container.querySelector("kbd") === null, true);
 
   await click(button("Clear"));
   assert.deepEqual(onChange.mock.calls[0]?.arguments, [""]);
@@ -787,14 +774,14 @@ test("the search input's clear button empties the box as typing would, and gives
   assert.equal(input.value, "");
   assert.equal(document.activeElement, input);
   // An empty box has nothing to clear: the hint takes the corner.
-  assert.equal(container.querySelector("button"), null);
+  assert.equal(container.querySelector("button") === null, true);
   assert.equal(container.querySelector("kbd")?.textContent, "/");
 });
 
 test("an uncontrolled search input shows its clear button once it holds text, and not while disabled", async () => {
   const { container, rerender } = await mount(<SearchInput aria-label="Search" clearLabel="Clear" />);
   const input = container.querySelector("input")!;
-  assert.equal(container.querySelector("button"), null);
+  assert.equal(container.querySelector("button") === null, true);
 
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "ada");
@@ -803,12 +790,12 @@ test("an uncontrolled search input shows its clear button once it holds text, an
   assert.ok(button("Clear"));
 
   await rerender(<SearchInput aria-label="Search" clearLabel="Clear" disabled />);
-  assert.equal(container.querySelector("button"), null);
+  assert.equal(container.querySelector("button") === null, true);
 
   await rerender(<SearchInput aria-label="Search" clearLabel="Clear" />);
   await click(button("Clear"));
   assert.equal(input.value, "");
-  assert.equal(container.querySelector("button"), null);
+  assert.equal(container.querySelector("button") === null, true);
 });
 
 test("a form reset puts an uncontrolled search input's clear button back in step with its text", async () => {
@@ -818,7 +805,7 @@ test("a form reset puts an uncontrolled search input's clear button back in step
     </form>,
   );
   await click(button("Clear"));
-  assert.equal(container.querySelector("button"), null);
+  assert.equal(container.querySelector("button") === null, true);
 
   await act(async () => {
     container.querySelector("form")!.reset();

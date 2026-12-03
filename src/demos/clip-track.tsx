@@ -57,20 +57,18 @@ export default function ClipTrackDemo({ copy: overrides = {} }: { copy?: Partial
             {clips.map((clip, index) => (
               <ClipTrackItem key={index} length={clip.length}>
                 <ClipTrackClip
-                  asChild
                   selected={index === current}
                   tone={tones[clip.state]}
                   progress={"progress" in clip ? clip.progress : undefined}
+                  render={<button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)} />}
                 >
-                  <button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}>
-                    <span className="truncate font-medium">
-                      {String(index + 1).padStart(2, "0")} {copy[clip.title]}
-                    </span>
-                    <span className="truncate text-2xs text-muted-foreground">
-                      {clip.length}
-                      {copy.seconds} · {copy[clip.state]}
-                    </span>
-                  </button>
+                  <span className="truncate font-medium">
+                    {String(index + 1).padStart(2, "0")} {copy[clip.title]}
+                  </span>
+                  <span className="truncate text-2xs text-muted-foreground">
+                    {clip.length}
+                    {copy.seconds} · {copy[clip.state]}
+                  </span>
                 </ClipTrackClip>
               </ClipTrackItem>
             ))}

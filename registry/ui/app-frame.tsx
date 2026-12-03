@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
@@ -9,17 +9,18 @@ import { cn } from "@/lib/utils";
  * A Sidebar on the canvas drops its own fill. The frame takes no height or scrolling: give it `h-dvh` or the place it
  * fills, and let each column or the sheet scroll on its own. Use Workspace instead for the ink frame.
  */
-function AppFrame({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="app-frame"
-      className={cn(
+function AppFrame({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "app-frame",
+      className: cn(
         "flex min-h-0 min-w-0 flex-col bg-canvas text-foreground [&_[data-slot=sidebar]]:bg-transparent",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -36,31 +37,37 @@ function AppFrameBody({ className, ...props }: React.ComponentProps<"div">) {
 
 /**
  * Something that sits on the canvas without a sheet: a list of cards, a tool rail, a column of facets. Give it a width
- * on wider screens; `asChild` supplies the section, nav or aside its content needs.
+ * on wider screens; `render` supplies the section, nav or aside its content needs.
  */
-function AppFrameColumn({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp data-slot="app-frame-column" className={cn("flex min-h-0 min-w-0 shrink-0 flex-col", className)} {...props} />
+function AppFrameColumn({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "app-frame-column",
+      className: cn("flex min-h-0 min-w-0 shrink-0 flex-col", className),
+      ...props,
+    },
+    render,
   );
 }
 
 /**
  * The one sheet: the page color, the panel radius and a soft edge, taking the room left. Its corners clip what scrolls
  * inside without making it a scroll container, so a sticky header in it still sticks. Keep one per frame; split it
- * with hairlines, not more sheets. `asChild` supplies main, section or article.
+ * with hairlines, not more sheets. `render` supplies main, section or article.
  */
-function AppFrameSheet({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="app-frame-sheet"
-      className={cn(
+function AppFrameSheet({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "app-frame-sheet",
+      className: cn(
         "flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-panel bg-background text-foreground shadow-sheet",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -78,19 +85,16 @@ function AppFrameSheetHeader({ className, ...props }: React.ComponentProps<"div"
   );
 }
 
-/** The title in the sheet's top row, cut to one line; an h2 unless `asChild` gives another heading. */
-function AppFrameSheetTitle({
-  className,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"h2"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h2";
-  return (
-    <Comp
-      data-slot="app-frame-sheet-title"
-      className={cn("me-auto min-w-0 truncate text-base font-semibold", className)}
-      {...props}
-    />
+/** The title in the sheet's top row, cut to one line; an h2 unless `render` gives another heading. */
+function AppFrameSheetTitle({ className, render, ...props }: React.ComponentProps<"h2"> & { render?: RenderProp }) {
+  return renderElement(
+    "h2",
+    {
+      "data-slot": "app-frame-sheet-title",
+      className: cn("me-auto min-w-0 truncate text-base font-semibold", className),
+      ...props,
+    },
+    render,
   );
 }
 

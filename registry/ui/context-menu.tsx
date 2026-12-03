@@ -2,51 +2,46 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
+import * as MenuPrimitive from "@ui-sdk/react/menu";
 import { ChevronRightIcon } from "lucide-react";
 
-/** Context menu: same look as DropdownMenu (a separate paper-like popover, 28px rows with a 4px radius), just popping up
- * at the pointer. */
-function ContextMenu({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
+/**
+ * Context menu: same look as DropdownMenu (a separate paper-like popover, 28px rows with a 4px radius), opened at the
+ * pointer by a right-click or a long press on the trigger area, and by Shift+F10 on it from the keyboard. The area is a
+ * div unless `render` gives the page's own element, such as a list row.
+ */
+function ContextMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
+  return <MenuPrimitive.Menu {...props} />;
 }
 
-function ContextMenuTrigger({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
-  return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />;
+function ContextMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContextTrigger>) {
+  return <MenuPrimitive.MenuContextTrigger {...props} />;
 }
 
-function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
-  return (
-    <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.Content
-        data-slot="context-menu-content"
-        className={cn(
-          "z-overlay max-h-(--radix-context-menu-content-available-height) min-w-44 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-[state=closed]:overflow-hidden",
-          className,
-        )}
-        {...props}
-      />
-    </ContextMenuPrimitive.Portal>
-  );
+const contentClassName =
+  "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
+
+function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
+  return <MenuPrimitive.MenuContent className={cn(contentClassName, className)} {...props} />;
 }
 
 const itemClassName =
-  "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 
 function ContextMenuItem({
   className,
   variant = "default",
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.Item> & {
+}: React.ComponentProps<typeof MenuPrimitive.MenuItem> & {
   variant?: "default" | "destructive";
 }) {
   return (
-    <ContextMenuPrimitive.Item
-      data-slot="context-menu-item"
+    <MenuPrimitive.MenuItem
       data-variant={variant}
+      destructive={variant === "destructive" || undefined}
       className={cn(
         itemClassName,
-        "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive",
+        "data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive",
         className,
       )}
       {...props}
@@ -54,67 +49,53 @@ function ContextMenuItem({
   );
 }
 
-function ContextMenuLabel({ className, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Label>) {
+/** A group's name: it goes inside a Group or RadioGroup, which it names for a screen reader. */
+function ContextMenuLabel({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel>) {
   return (
-    <ContextMenuPrimitive.Label
-      data-slot="context-menu-label"
+    <MenuPrimitive.MenuGroupLabel
       className={cn("px-2 pt-1.5 pb-1 text-2xs font-medium text-muted-foreground", className)}
       {...props}
     />
   );
 }
 
-function ContextMenuSeparator({ className, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Separator>) {
-  return (
-    <ContextMenuPrimitive.Separator
-      data-slot="context-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
+function ContextMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
+  return <MenuPrimitive.MenuGroup {...props} />;
 }
 
-function ContextMenuSub({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Sub>) {
-  return <ContextMenuPrimitive.Sub data-slot="context-menu-sub" {...props} />;
+function ContextMenuSeparator({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuSeparator>) {
+  return <MenuPrimitive.MenuSeparator className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />;
+}
+
+function ContextMenuSub({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuSub>) {
+  return <MenuPrimitive.MenuSub {...props} />;
 }
 
 function ContextMenuSubTrigger({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger>) {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.MenuSubTrigger>, "children"> & { children?: React.ReactNode }) {
   return (
-    <ContextMenuPrimitive.SubTrigger
-      data-slot="context-menu-sub-trigger"
+    <MenuPrimitive.MenuSubTrigger
       className={cn(itemClassName, "data-open:bg-accent data-open:text-accent-foreground", className)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
-    </ContextMenuPrimitive.SubTrigger>
+      <ChevronRightIcon className="ml-auto rtl:-scale-x-100" />
+    </MenuPrimitive.MenuSubTrigger>
   );
 }
 
-function ContextMenuSubContent({ className, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
-  // Same reasoning as DropdownMenuSubContent: render through a Portal, so it is not clipped by the parent menu's overflow-x-hidden.
-  return (
-    <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.SubContent
-        data-slot="context-menu-sub-content"
-        className={cn(
-          "z-overlay max-h-(--radix-context-menu-content-available-height) min-w-40 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave",
-          className,
-        )}
-        {...props}
-      />
-    </ContextMenuPrimitive.Portal>
-  );
+function ContextMenuSubContent({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
+  return <MenuPrimitive.MenuSubContent className={cn(contentClassName, "min-w-40", className)} {...props} />;
 }
 
 export {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuSeparator,

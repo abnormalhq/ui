@@ -1,5 +1,5 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, render } from "./support/render.tsx";
+import { click, hover, render, unhover } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { act, useRef, useState } from "react";
@@ -46,7 +46,7 @@ const cssSupports = (answer: (property: string, value?: string) => boolean) =>
 /** The script's fade, as in a browser without scroll-driven animations; the theme draws it where they exist. */
 const scriptedFade = () => cssSupports(() => false);
 
-/** A key, the way a keyboard sends it, then a tick for Radix to move a roving focus. */
+/** A key, the way a keyboard sends it, then a tick for what it set off to settle. */
 const press = async (element: Element, key: string, init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
   await act(async () => {
@@ -69,9 +69,7 @@ const sidebar = (props: React.ComponentProps<typeof Sidebar> = {}) => (
     <SidebarNav label="Main">
       <SidebarItem icon={<svg />} label="Inbox" count={12} countLabel="12 unread" attention current />
       <SidebarItem icon={<svg />} label="Archive" count={40} />
-      <SidebarItem asChild icon={<svg />} label="Members" dot>
-        <a href="/members" />
-      </SidebarItem>
+      <SidebarItem icon={<svg />} label="Members" dot render={<a href="/members" />} />
     </SidebarNav>
     <SidebarFooter>
       <SidebarToggle expandLabel="Expand sidebar" collapseLabel="Collapse sidebar" />
@@ -85,7 +83,7 @@ const label = (name: string) =>
 test("a Sidebar is a column with a named nav of rows, the current one marked, and its counts read as given", async () => {
   await mount(sidebar());
   assert.equal(column().tagName, "ASIDE");
-  assert.equal(column().dataset.state, "expanded");
+  assert.equal(column().dataset.collapsed, undefined);
   assert.equal(document.querySelector("nav")?.getAttribute("aria-label"), "Main");
 
   const inbox = label("Inbox").closest("button")!;
@@ -101,7 +99,7 @@ test("a Sidebar is a column with a named nav of rows, the current one marked, an
     label("Archive").closest("button")!.querySelector('[data-slot="sidebar-item-count"]')!.hasAttribute("aria-hidden"),
     false,
   );
-  // asChild puts the row in the link given.
+  // render puts the row on the link given.
   const members = label("Members").closest("a")!;
   assert.equal(members.getAttribute("href"), "/members");
   assert.equal(members.hasAttribute("type"), false);
@@ -116,8 +114,8 @@ test("the Sidebar toggle collapses it to a rail, keeps every row's name, and wri
   assert.doesNotMatch(document.cookie, /sidebar=/);
 
   await click(named("Collapse sidebar"));
-  assert.equal(column().dataset.state, "collapsed");
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments, [true]);
+  assert.equal(column().dataset.collapsed, "");
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
   assert.match(document.cookie, /sidebar=collapsed/);
   // The name moves out of sight but stays in the row's name, and the count's reading with it.
   assert.equal(label("Inbox").className, "sr-only");
@@ -128,21 +126,17 @@ test("the Sidebar toggle collapses it to a rail, keeps every row's name, and wri
   assert.ok(inbox.querySelector('[data-slot="sidebar-item-dot"]'));
 
   await click(named("Expand sidebar"));
-  assert.equal(column().dataset.state, "expanded");
+  assert.equal(column().dataset.collapsed, undefined);
   assert.match(document.cookie, /sidebar=expanded/);
 });
 
 test("rows hovered while the Sidebar is expanded do not open their tooltips on the rail", async () => {
   const pointer = async (element: Element, type: "pointermove" | "pointerout") => {
-    await act(async () => {
-      // React makes onPointerLeave out of pointerout, so leaving is a pointerout to the page.
-      const init = { bubbles: true, pointerType: "mouse", relatedTarget: document.body };
-      element.dispatchEvent(new PointerEvent(type, init));
-    });
+    await (type === "pointermove" ? hover(element) : unhover(element));
     await tick(350);
   };
   const tooltips = () =>
-    [...document.querySelectorAll('[data-slot="tooltip-content"]')].map((tooltip) => tooltip.textContent);
+    [...document.querySelectorAll('[data-slot="tooltip-content"]:not([hidden])')].map((tooltip) => tooltip.textContent);
   await mount(sidebar({ shortcut: "b" }));
   for (const name of ["Inbox", "Archive"]) {
     const row = label(name).closest("button")!;
@@ -169,14 +163,11 @@ test("rows hovered while the Sidebar is expanded do not open their tooltips on t
 
 test("a row's hint shows alone in the expanded row's tooltip, and after the name on the rail", async () => {
   const pointer = async (element: Element, type: "pointermove" | "pointerout") => {
-    await act(async () => {
-      const init = { bubbles: true, pointerType: "mouse", relatedTarget: document.body };
-      element.dispatchEvent(new PointerEvent(type, init));
-    });
+    await (type === "pointermove" ? hover(element) : unhover(element));
     await tick(350);
   };
   const tooltips = () =>
-    [...document.querySelectorAll('[data-slot="tooltip-content"]')].map((tooltip) => tooltip.textContent);
+    [...document.querySelectorAll('[data-slot="tooltip-content"]:not([hidden])')].map((tooltip) => tooltip.textContent);
   await mount(
     <Sidebar shortcut="b">
       <SidebarNav label="Main">
@@ -221,22 +212,22 @@ test("the Sidebar shortcut toggles it from the page, but not while typing in a f
   );
   assert.equal(named("Collapse sidebar").getAttribute("aria-keyshortcuts"), "Meta+B Control+B");
   assert.equal(await press(document.body, "b", { metaKey: true }), true);
-  assert.equal(column().dataset.state, "collapsed");
+  assert.equal(column().dataset.collapsed, "");
   await press(document.body, "B", { ctrlKey: true });
-  assert.equal(column().dataset.state, "expanded");
+  assert.equal(column().dataset.collapsed, undefined);
   // Bold in an editor, not the sidebar.
   assert.equal(await press(document.querySelector("input")!, "b", { metaKey: true }), false);
-  assert.equal(column().dataset.state, "expanded");
+  assert.equal(column().dataset.collapsed, undefined);
   await press(document.body, "b");
-  assert.equal(column().dataset.state, "expanded");
+  assert.equal(column().dataset.collapsed, undefined);
 });
 
 test("a controlled Sidebar waits for its owner, and a SidebarProvider shares its state with rows outside", async () => {
   const onCollapsedChange = mock.fn();
   await mount(sidebar({ collapsed: false, onCollapsedChange }));
   await click(named("Collapse sidebar"));
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments, [true]);
-  assert.equal(column().dataset.state, "expanded");
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.equal(column().dataset.collapsed, undefined);
   await mounted.pop()!.unmount();
 
   function State() {
@@ -249,7 +240,7 @@ test("a controlled Sidebar waits for its owner, and a SidebarProvider shares its
       {sidebar()}
     </SidebarProvider>,
   );
-  assert.equal(column().dataset.state, "collapsed");
+  assert.equal(column().dataset.collapsed, "");
   assert.equal(document.querySelector("output")?.textContent, "rail");
   await click(named("Expand sidebar"));
   assert.equal(document.querySelector("output")?.textContent, "rows");
@@ -318,7 +309,7 @@ test("NavTabs bring the current tab into view when it changes, and only when it 
   assert.equal(still.mock.callCount(), 0);
 });
 
-test("a Toolbar is one named tab stop, with arrow keys, Home and End moving past what is disabled", async () => {
+test("a Toolbar is one named tab stop, with arrow keys, Home and End reaching a disabled control too", async () => {
   await mount(
     <Toolbar label="Formatting">
       <ToolbarButton aria-label="Image" />
@@ -342,8 +333,12 @@ test("a Toolbar is one named tab stop, with arrow keys, Home and End moving past
   await act(async () => named("Image").focus());
   await press(named("Image"), "ArrowRight");
   assert.equal(focused(), "Bold");
+  // A disabled control stays reachable, so its tooltip can say why, and is marked so it cannot be used.
   await press(named("Bold"), "ArrowRight");
-  assert.equal(focused(), "Underline", "Italic is disabled");
+  assert.equal(focused(), "Italic");
+  assert.equal(named("Italic").getAttribute("aria-disabled"), "true");
+  await press(named("Italic"), "ArrowRight");
+  assert.equal(focused(), "Underline");
   await press(named("Underline"), "End");
   assert.equal(focused(), "Link");
   await press(named("Link"), "ArrowRight");
@@ -351,9 +346,7 @@ test("a Toolbar is one named tab stop, with arrow keys, Home and End moving past
   await press(named("Image"), "Home");
   assert.equal(focused(), "Image");
   // Roving tabindex: only the control last focused is in the tab order.
-  const stops = [...toolbar.querySelectorAll("button:not(:disabled)")].filter(
-    (button) => button.getAttribute("tabindex") === "0",
-  );
+  const stops = [...toolbar.querySelectorAll("button")].filter((button) => button.getAttribute("tabindex") === "0");
   assert.equal(stops.length, 1);
 });
 
@@ -381,14 +374,14 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
   assert.equal(handle.tabIndex, 0);
 
   assert.equal(await press(handle, "ArrowRight"), true);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [316]);
-  assert.deepEqual(onValueCommit.mock.calls.at(-1)?.arguments, [316]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [316]);
+  assert.deepEqual(onValueCommit.mock.calls.at(-1)?.arguments.slice(0, 1), [316]);
   await press(handle, "ArrowLeft");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [284]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [284]);
   await press(handle, "Home");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [200]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [200]);
   await press(handle, "End");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [360]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [360]);
   // Up and down belong to a horizontal handle.
   assert.equal(await press(handle, "ArrowDown"), false);
 
@@ -411,7 +404,7 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
   assert.equal(handle.hasAttribute("aria-valuenow"), false);
   assert.equal(handle.hasAttribute("aria-valuemax"), false);
   await press(handle, "ArrowDown");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [216]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [216]);
   // No limit, so End has nowhere to go.
   assert.equal(await press(handle, "End"), false);
 });
@@ -495,7 +488,7 @@ test("a Toc marks the section being read with aria-current=location as the page 
   await act(async () => void window.dispatchEvent(new Event("scroll")));
   await tick(30);
   assert.equal(current(), "Records");
-  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments, ["records"]);
+  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["records"]);
 
   // At the very bottom the last section is current, even though its heading never reached the top.
   Object.defineProperty(page, "scrollHeight", { configurable: true, value: 700 });
@@ -522,7 +515,8 @@ test("a LanguagePicker opens the languages with the current one checked, each in
   );
   const trigger = named("Language: English");
   assert.equal(trigger.querySelector("span[lang]")?.textContent, "English");
-  await press(trigger, "Enter");
+  // Enter reaches a button as a click.
+  await click(trigger);
   const items = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
   assert.deepEqual(
     items.map((item) => [item.textContent, item.getAttribute("lang"), item.getAttribute("aria-checked")]),
@@ -533,7 +527,7 @@ test("a LanguagePicker opens the languages with the current one checked, each in
     ],
   );
   await click(items[2]!);
-  assert.deepEqual(onValueChange.mock.calls[0]?.arguments, ["zh"]);
+  assert.deepEqual(onValueChange.mock.calls[0]?.arguments.slice(0, 1), ["zh"]);
 });
 
 test("a LanguagePicker with a page per language offers links with hreflang, the current one marked", async () => {
@@ -547,7 +541,7 @@ test("a LanguagePicker with a page per language offers links with hreflang, the 
       ]}
     />,
   );
-  await press(named("Language"), "Enter");
+  await click(named("Language"));
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')];
   assert.deepEqual(
     links.map((link) => [link.getAttribute("href"), link.hreflang, link.lang, link.getAttribute("aria-current")]),
@@ -568,7 +562,7 @@ test("a ThemePicker shows the painted theme's icon until the preference is known
   assert.ok(button.querySelector('[data-slot="theme-picker-light"].dark\\:hidden'));
   assert.ok(button.querySelector('[data-slot="theme-picker-dark"].dark\\:block'));
   // The menu trigger keeps its own data-slot; the tooltip around it does not replace it.
-  assert.equal(button.getAttribute("data-slot"), "dropdown-menu-trigger");
+  assert.equal(button.getAttribute("data-slot"), "menu-trigger");
 
   await rerender(<ThemePicker value="system" onValueChange={() => {}} labels={labels} label="Theme" />);
   assert.equal(named("Theme").querySelectorAll("svg").length, 1);
@@ -576,10 +570,8 @@ test("a ThemePicker shows the painted theme's icon until the preference is known
 });
 
 test("a ThemePicker's or LanguagePicker's default hint, its own name, is not read again as a description", async () => {
-  const hover = async (element: Element) => {
-    await act(async () => {
-      element.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse" }));
-    });
+  const hoverFor = async (element: Element) => {
+    await hover(element);
     await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
   };
   const labels = { system: "System", light: "Light", dark: "Dark" };
@@ -599,11 +591,14 @@ test("a ThemePicker's or LanguagePicker's default hint, its own name, is not rea
     </>,
   );
   for (const name of ["Theme", "Language"]) {
-    await hover(named(name));
-    assert.equal(document.querySelector('[data-slot="tooltip-content"]')?.textContent?.includes(name), true);
+    await hoverFor(named(name));
+    assert.equal(
+      document.querySelector('[data-slot="tooltip-content"]:not([hidden])')?.textContent?.includes(name),
+      true,
+    );
     assert.equal(named(name).hasAttribute("aria-describedby"), false);
   }
-  await hover(named("Colors"));
+  await hoverFor(named("Colors"));
   assert.ok(named("Colors").getAttribute("aria-describedby"));
 });
 
@@ -621,9 +616,9 @@ test("Tabs with the pill look keep the tab keyboard and mark the current tab", a
   assert.match(list.className, /gap-2/);
   assert.doesNotMatch(list.className, /border-b/);
   const [profile, storage] = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
-  assert.match(profile!.className, /data-\[state=active\]:bg-primary/);
+  assert.match(profile!.className, /data-selected:bg-primary/);
   // The outline is drawn inside the tab: on the active pill it takes the pill's text color, not the indigo focus.
-  assert.match(profile!.className, /data-\[state=active\]:focus-visible:outline-primary-foreground/);
+  assert.match(profile!.className, /data-selected:focus-visible:outline-primary-foreground/);
   await act(async () => profile!.focus());
   await press(profile!, "ArrowRight");
   assert.equal(storage!.getAttribute("aria-selected"), "true");
@@ -755,7 +750,7 @@ test("a Toc that stays mounted follows the links of the next document rendered i
   await rerender(doc(["pricing", "billing"]));
   await tick(30);
   assert.equal(current(), "pricing");
-  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments, ["pricing"]);
+  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["pricing"]);
   delete (page as { scrollHeight?: number }).scrollHeight;
 });
 
@@ -763,11 +758,9 @@ test("a ScrollFade under PageHeaderActions fades the cut-off end of the row and 
   scriptedFade();
   const ref = { current: null as HTMLDivElement | null };
   await mount(
-    <PageHeaderActions scroll asChild>
-      <ScrollFade ref={ref} wheel>
-        <button type="button">Export</button>
-        <button type="button">Invite</button>
-      </ScrollFade>
+    <PageHeaderActions scroll render={<ScrollFade ref={ref} wheel />}>
+      <button type="button">Export</button>
+      <button type="button">Invite</button>
     </PageHeaderActions>,
   );
   const row = document.querySelector<HTMLElement>('[data-slot="page-header-actions"]')!;
@@ -955,16 +948,16 @@ test("a SidePane folds to a rail and opens again, keeping what it holds, and wri
   assert.equal(content.hidden, false);
 
   await click(hide);
-  assert.equal(pane.dataset.state, "collapsed");
+  assert.equal(pane.dataset.collapsed, "");
   assert.match(pane.className, /w-10!/);
   assert.equal(content.hidden, true);
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments, [true]);
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
   assert.match(document.cookie, /pane=collapsed/);
   const show = document.querySelector<HTMLButtonElement>('button[aria-label="Show filters"]')!;
   assert.equal(show.getAttribute("aria-expanded"), "false");
 
   await click(show);
-  assert.equal(pane.dataset.state, "expanded");
+  assert.equal(pane.dataset.collapsed, undefined);
   assert.equal(content.hidden, false);
   assert.equal(search.value, "north");
   assert.match(document.cookie, /pane=expanded/);
@@ -974,13 +967,13 @@ test("a controlled SidePane waits for its owner, and starts folded from defaultC
   const onCollapsedChange = mock.fn();
   await mount(sidePane({ collapsed: false, onCollapsedChange }));
   await click(document.querySelector('button[aria-label="Hide filters"]')!);
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments, [true]);
-  assert.equal(document.querySelector<HTMLElement>('[data-slot="side-pane"]')!.dataset.state, "expanded");
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.equal(document.querySelector<HTMLElement>('[data-slot="side-pane"]')!.dataset.collapsed, undefined);
   for (const view of mounted.splice(0)) await view.unmount();
 
   await mount(sidePane({ side: "end", defaultCollapsed: true }));
   const pane = document.querySelector<HTMLElement>('[data-slot="side-pane"]')!;
-  assert.equal(pane.dataset.state, "collapsed");
+  assert.equal(pane.dataset.collapsed, "");
   assert.equal(pane.dataset.side, "end");
   assert.ok(document.querySelector('button[aria-label="Show filters"]'));
 });

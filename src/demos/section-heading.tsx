@@ -16,18 +16,14 @@ export default function SectionHeadingDemo({ copy: overrides = {} }: { copy?: Pa
     <div className="grid w-full gap-14">
       {/* The hero line and an inner page's title are each a page's h1; the demo shows them as paragraphs so the gallery keeps one h1. */}
       <div>
-        <HeroTitle asChild>
-          <p>{copy.hero}</p>
-        </HeroTitle>
+        <HeroTitle render={<p />}>{copy.hero}</HeroTitle>
         <PageLead>{copy.heroLead}</PageLead>
       </div>
       <div>
         <Eyebrow>{copy.help}</Eyebrow>
-        <PageTitle asChild className="mt-3">
-          <p>
-            {copy.pageTitle}
-            <HeadingMark>.</HeadingMark>
-          </p>
+        <PageTitle className="mt-3" render={<p />}>
+          {copy.pageTitle}
+          <HeadingMark>.</HeadingMark>
         </PageTitle>
         <PageLead>{copy.lead}</PageLead>
       </div>

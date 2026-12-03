@@ -1,42 +1,40 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
  * The row over a list: its search first, then the filters, the grouping and the view, and at the far end what acts
  * on the whole list (export, add). Every list in a product uses the same row, so the search sits in the same place
  * on each and the controls keep one height and one gap. It wraps on a narrow screen, the search taking the full width.
- * It is a `div` unless `asChild` gives the page's own element, such as the `form` that submits the search.
+ * It is a `div` unless `render` gives the page's own element, such as the `form` that submits the search.
  * Not a role="toolbar": its controls are ordinary tab stops, a search box among them. For a row of formatting
  * buttons with arrow-key focus use Toolbar.
  */
-function ListToolbar({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="list-toolbar"
-      className={cn("flex w-full min-w-0 flex-wrap items-center gap-2", className)}
-      {...props}
-    />
+function ListToolbar({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "list-toolbar",
+      className: cn("flex w-full min-w-0 flex-wrap items-center gap-2", className),
+      ...props,
+    },
+    render,
   );
 }
 
 /**
  * The search's place: the full width on a narrow screen, a steady width beside the filters on a wider one. A `div`
- * unless `asChild` gives the page's own element, such as the `form` or `label` around the search box.
+ * unless `render` gives the page's own element, such as the `form` or `label` around the search box.
  */
-function ListToolbarSearch({
-  className,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="list-toolbar-search"
-      className={cn("relative w-full min-w-0 sm:w-64 sm:shrink-0", className)}
-      {...props}
-    />
+function ListToolbarSearch({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "list-toolbar-search",
+      className: cn("relative w-full min-w-0 sm:w-64 sm:shrink-0", className),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -78,7 +76,7 @@ function ListToolbarChips({ className, ...props }: React.ComponentProps<"div">) 
 
 /**
  * One condition as a chip that opens its choices: the field in quiet text, then the value in force and a chevron,
- * 32px like the controls beside it. Pass it as the trigger of a DropdownMenu or Popover (`asChild` there).
+ * 32px like the controls beside it. Pass it as the `render` of a DropdownMenu's or Popover's trigger.
  * `value` left out shows the field alone; `add` draws the dashed chip that adds a condition ("Add filter"), without a
  * chevron.
  */

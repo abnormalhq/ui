@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 import { scrollIntoRow, useScrollFade, useWheelSideways } from "@/components/ui/use-scroll-fade";
 
@@ -99,28 +99,31 @@ function NavTabs({
 }
 
 /**
- * One tab: a link, or with asChild the router's link (or a button that opens something, such as a custom period).
+ * One tab: a link, or with `render` the router's link (or a button that opens something, such as a custom period).
  * `current` marks it with aria-current: true for "page", or "location" for a section of the page being read.
  */
 function NavTab({
   current = false,
-  asChild = false,
+  render,
   className,
   ...props
 }: Omit<React.ComponentProps<"a">, "aria-current"> & {
   current?: boolean | "page" | "location";
-  asChild?: boolean;
+  render?: RenderProp;
 }) {
   const variant = React.useContext(NavTabsContext);
-  const Comp = asChild ? Slot.Root : "a";
   return (
     <li data-slot="nav-tab-item" className="flex shrink-0">
-      <Comp
-        data-slot="nav-tab"
-        aria-current={current === false ? undefined : current === true ? "page" : current}
-        className={cn(navTabVariants({ variant }), className)}
-        {...props}
-      />
+      {renderElement(
+        "a",
+        {
+          "data-slot": "nav-tab",
+          "aria-current": current === false ? undefined : current === true ? "page" : current,
+          className: cn(navTabVariants({ variant }), className),
+          ...props,
+        },
+        render,
+      )}
     </li>
   );
 }
