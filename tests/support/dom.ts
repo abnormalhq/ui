@@ -1,6 +1,6 @@
 /*
- * A browser environment for the interaction tests. Import it before anything from React or Radix: react-dom and
- * some Radix modules check for a document once, when they load.
+ * A browser environment for the interaction tests. Import it before anything from React or UI SDK: react-dom and
+ * UI SDK modules check for a document once, when they load.
  */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 

@@ -2,15 +2,15 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
+import * as ScrollAreaPrimitive from "@ui-sdk/react/scroll-area";
 import { type ScrollAxis, usePointerFocus, useScrollFade, useWheelSideways } from "@/components/ui/use-scroll-fade";
 
 /**
  * A box that scrolls its content under thin bars of its own, the same in every browser and system: a long list in a
  * panel, a message thread, a code sample. The scrolling is the browser's; only the bars are drawn, and they appear
  * while the pointer is over the area or it is scrolling. Give it a height (or a max-height) with a class.
- * A keyboard user must be able to scroll it too. While the content overflows, the viewport is a tab stop, so arrow
- * keys, Page Up, Page Down and Space scroll it; an area that fits adds none. Its focus ring is the keyboard's: a click
+ * A keyboard user must be able to scroll it too. While the content overflows and holds nothing focusable, the
+ * viewport is a tab stop, so arrow keys, Page Up, Page Down and Space scroll it; an area that fits adds none. Its focus ring is the keyboard's: a click
  * that focuses it draws none, even after a key is pressed (usePointerFocus). Name it with aria-label or
  * aria-labelledby and it also becomes a region to assistive technology; the component has no words to name it with.
  * `orientation` picks the bars: vertical, horizontal or both.
@@ -29,7 +29,7 @@ function ScrollArea({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...props
-}: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
+}: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollArea> & {
   orientation?: "vertical" | "horizontal" | "both";
   /** Fade the edges that have more content past them. */
   fade?: boolean;
@@ -46,53 +46,32 @@ function ScrollArea({
   );
   useWheelSideways(viewport, strip);
   usePointerFocus(viewport);
-  const [scrollable, setScrollable] = React.useState(false);
-
-  React.useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
-    const measure = () =>
-      setScrollable(element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth);
-    measure();
-    // The viewport changes with the layout, its content with the data.
-    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
-    observer?.observe(element);
-    if (element.firstElementChild) observer?.observe(element.firstElementChild);
-    element.addEventListener("scroll", measure, { passive: true });
-    return () => {
-      observer?.disconnect();
-      element.removeEventListener("scroll", measure);
-    };
-  }, []);
-
   const named = ariaLabel !== undefined || ariaLabelledby !== undefined;
   return (
-    <ScrollAreaPrimitive.Root
-      data-slot="scroll-area"
+    <ScrollAreaPrimitive.ScrollArea
       data-strip={strip ? "" : undefined}
       className={cn("relative overflow-hidden", className)}
       {...props}
     >
-      <ScrollAreaPrimitive.Viewport
+      <ScrollAreaPrimitive.ScrollAreaViewport
         ref={viewport}
-        data-slot="scroll-area-viewport"
-        tabIndex={scrollable ? 0 : undefined}
         role={named ? "region" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         className={cn(
           "size-full rounded-[inherit] focus-visible:-outline-offset-2 data-pointer-focus:outline-none",
-          // Radix wraps the content in a table as wide as the viewport; a strip's is as wide as its content.
-          strip && "[&>div]:w-max",
           viewportClassName,
         )}
       >
-        {children}
-      </ScrollAreaPrimitive.Viewport>
+        {/* The content is as wide as the viewport; a strip's is as wide as its content, on one line. */}
+        <ScrollAreaPrimitive.ScrollAreaContent className={strip ? "w-max" : undefined}>
+          {children}
+        </ScrollAreaPrimitive.ScrollAreaContent>
+      </ScrollAreaPrimitive.ScrollAreaViewport>
       {orientation !== "horizontal" && <ScrollBar orientation="vertical" />}
       {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
-      <ScrollAreaPrimitive.Corner />
-    </ScrollAreaPrimitive.Root>
+      <ScrollAreaPrimitive.ScrollAreaCorner />
+    </ScrollAreaPrimitive.ScrollArea>
   );
 }
 
@@ -101,23 +80,19 @@ function ScrollBar({
   className,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<typeof ScrollAreaPrimitive.Scrollbar>) {
+}: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>) {
   return (
-    <ScrollAreaPrimitive.Scrollbar
-      data-slot="scroll-area-scrollbar"
+    <ScrollAreaPrimitive.ScrollAreaScrollbar
       orientation={orientation}
       className={cn(
-        "flex touch-none p-0.5 transition-opacity duration-100 select-none data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[state=hidden]:animate-fade-out data-[state=visible]:animate-fade-in",
+        "flex touch-none p-0.5 opacity-0 transition-opacity duration-100 select-none data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5 data-visible:opacity-100 motion-reduce:transition-none",
         className,
       )}
       {...props}
     >
       {/* The theme's scrollbar color, as native scrollbars use, keeps the thumb at 3:1 against the page; a theme from before it falls back to muted-foreground. */}
-      <ScrollAreaPrimitive.Thumb
-        data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-[var(--scrollbar-thumb,var(--muted-foreground))] transition-colors duration-100 hover:bg-muted-foreground"
-      />
-    </ScrollAreaPrimitive.Scrollbar>
+      <ScrollAreaPrimitive.ScrollAreaThumb className="relative rounded-full bg-[var(--scrollbar-thumb,var(--muted-foreground))] transition-colors duration-100 hover:bg-muted-foreground" />
+    </ScrollAreaPrimitive.ScrollAreaScrollbar>
   );
 }
 
@@ -125,7 +100,7 @@ function ScrollBar({
  * A plain element that fades its edges while there is more to scroll to, and with `wheel` lets a vertical mouse wheel
  * scroll it sideways: the browser's own scrolling, without ScrollArea's bars. The page gives it its overflow and
  * layout classes. It suits a row that hides its scrollbar, such as a header's actions on a phone, and a server
- * component's row can take it through asChild (PageHeaderActions with `scroll`).
+ * component's row can take it through `render` (PageHeaderActions with `scroll`).
  */
 function ScrollFade({
   axis = "x",

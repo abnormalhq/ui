@@ -48,6 +48,17 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- **Every interactive item now runs on [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to 0.1.0-beta.24) instead of Radix.** Reinstall the items you use together, with `theme`, and change the code around them:
+  - `asChild` is gone: pass the element as `render` (`<DialogTrigger render={<Button />}>Open</DialogTrigger>`). The element keeps its own `data-slot` and props, which win over the item's.
+  - State is read from bare data attributes: `data-open` / `data-closed`, `data-checked` / `data-unchecked`, `data-pressed`, `data-selected`, `data-disabled`, `data-highlighted`, never `data-state`. `Sidebar` and `SidePane` mark the folded state with `data-collapsed` (`group-data-collapsed/side-pane:`), and a selected `TableRow` with `data-selected`.
+  - Change callbacks receive a second `details` argument with `reason` and `cancel()`; `ToggleGroup` takes `multiple` instead of `type`, and its and `Accordion`'s values are arrays.
+  - Popups (dialogs, menus, popovers, selects, tooltips) open in the browser's top layer, so no portal, scrolling box or `z-index` can cover or clip them. `DialogPortal`, `DropdownMenuPortal`, `PopoverAnchor`, `TooltipProvider` and the select's scroll buttons are removed; `Popover`'s `anchor` takes an element or a selector. A page imports `@ui-sdk/core/layer.css` before Tailwind, and one with a strict CSP sets `<meta property="csp-nonce" nonce="…">`.
+  - `DropdownMenuLabel` and `ContextMenuLabel` go inside a `Group` or `RadioGroup`, which they name.
+  - `Switch` renders its form checkbox beside the button rather than inside it, and follows a form reset without `@abnormal/form-reset`. `Slider`'s thumbs are native range inputs. Closed `Tabs`, `Accordion` and `Collapsible` panels are unmounted. Disabled tabs, toolbar items and accordion headers stay focusable with `aria-disabled`, and `Accordion` has no arrow keys.
+  - `SelectItem` with a `mark` and plain-text children passes them as the option's `label`, so the trigger shows the name alone; with other children, pass `label` yourself.
+  - `theme` drops the `animate-expand` and `animate-collapse` tokens, and the `data-state` arms of its `data-open`, `data-closed`, `data-checked` and `data-unchecked` variants.
+  - `button`: a Button with no children and not loading sets no children, and `disabled` only when it is, so a Button a Server Component renders and hands to a trigger's `render` keeps the trigger's text.
+  - `eslint-plugin`: `abnormal/icon-button-label` reads a childless button given as another element's `render` through that element.
 - `theme`: indigo moves from OKLCH hue 271 to 255, a deep blue rather than a violet: #12549d light and #89addb dark, with its soft and ink shades. The name stays `indigo`. Focus outlines keep 7.0:1 and 6.1:1.
 - `button`: `size="cta"`, the landing page's 44px action, the one size that moves: 1px up under a mouse, 1px down and 0.985 when pressed, and still with reduced motion.
 - `bento`: tiles take the 20px tile radius and, as links, lift 2px under a mouse; `BentoVisual` is a lit panel running off the tile's foot, its content fading out over the last 64px. Needs the new `theme` (`rounded-tile`, `bg-lit`).

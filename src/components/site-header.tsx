@@ -41,10 +41,10 @@ function MobileNav({ groups, locale }: { groups: NavGroup[]; locale: Locale }) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <IconButton variant="ghost" size="icon" className="lg:hidden" label={t("openNavigation")}>
-          <MenuIcon />
-        </IconButton>
+      <SheetTrigger
+        render={<IconButton variant="ghost" size="icon" className="lg:hidden" label={t("openNavigation")} />}
+      >
+        <MenuIcon />
       </SheetTrigger>
       <SheetContent side="left" closeLabel={t("closeNavigation")} aria-describedby={undefined}>
         <SheetHeader>

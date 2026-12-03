@@ -30,16 +30,19 @@ Projects import their own code through a `~` alias for the source root, never th
 
 Items are written with `@/lib/utils` and `@/components/ui/*`, the paths the CLI rewrites to a project's aliases, so an installed copy matches the registry byte for byte. The `eslint-plugin` item's `abnormal/no-parent-imports` keeps `../` out.
 
-Install the theme, and import it once right after Tailwind in the project's CSS entry:
+Install the theme, and import it once right after Tailwind in the project's CSS entry, with UI SDK's layer before both:
 
 ```bash
 pnpm dlx shadcn@latest add @abnormal/theme
 ```
 
 ```css
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "./abnormal.css";
 ```
+
+The interactive items are built on [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to one exact beta). `layer.css` declares its `ui-sdk` layer ahead of every other, so anything a project writes wins over its few defaults, and it carries the rules server-rendered markup needs before the page hydrates. Menus, popovers, selects, tooltips and dialogs open in the browser's top layer and render in place: there is no portal and no z-index to manage. A part takes another element through `render` (`<DialogTrigger render={<Button />}>`), and its state is a plain attribute (`data-open`, `data-closed`, `data-checked`, `data-pressed`, `data-selected`, `data-highlighted`, `data-disabled`), styled with Tailwind's `data-open:` and the like. A page with a Content Security Policy that uses nonces sets `<meta property="csp-nonce" nonce="…">` so the style sheets the parts write carry the nonce.
 
 The theme is written on `<html data-theme="light|dark">`, and follows the system preference until a script has written it. The `dark:` variant follows the same rule as the tokens, so a page with JavaScript off still gets matching `dark:` utilities on a dark system.
 
@@ -98,9 +101,7 @@ The family direction is **paper-like tool minimalism**: warm paper, ink structur
     <nav aria-label={messages.navigationLabel}>{navigation}</nav>
   </WorkspaceNavigation>
   <WorkspacePane padding="compact">{list}</WorkspacePane>
-  <WorkspacePane asChild>
-    <article aria-labelledby="message-title">{reader}</article>
-  </WorkspacePane>
+  <WorkspacePane render={<article aria-labelledby="message-title" />}>{reader}</WorkspacePane>
 </Workspace>
 ```
 
@@ -139,11 +140,11 @@ jobs:
 
 Items stay generic. A component imports only `@/lib/utils`, `@/components/ui/*` and its declared packages: no product code, no `next/*`, and no built-in copy, so anything a user reads comes in through a prop (`closeLabel` on `Dialog` and `Sheet`, required whenever the close button shows). That rules out a default or fallback for a label prop (`closeLabel = "Close"`, `closeLabel ?? "Close"`), a literal `aria-label` and literal `sr-only` text. The same goes for a locale: `calendar`, `date-picker` and `date-range-picker` require one. `tests/registry.test.ts` enforces this, and checks every file of an item: an item can bring several, and each one's imports, scoped packages and side-effect imports included, must be declared.
 
-An item adds a package only when the behavior cannot reasonably be owned here. Each declared package must also be a dependency of this site at the same version floor, so it is installed, built and tested here (`tests/registry.test.ts`), and its Node.js floor counts toward `engines.node` (`tests/toolchain.test.ts`). `command`, `combobox`, `input-otp`, `calendar`, `date-picker` and `date-range-picker` were written without `cmdk`, `input-otp` or `react-day-picker` for that reason: Radix, the popover and `Intl` already cover them, and a package would have brought its own labels or its own locale data.
+An item adds a package only when the behavior cannot reasonably be owned here. Each declared package must also be a dependency of this site at the same version floor, so it is installed, built and tested here (`tests/registry.test.ts`), and its Node.js floor counts toward `engines.node` (`tests/toolchain.test.ts`). `command`, `combobox`, `input-otp`, `calendar`, `date-picker` and `date-range-picker` were written without `cmdk`, `input-otp` or `react-day-picker` for that reason: UI SDK, the popover and `Intl` already cover them, and a package would have brought its own labels or its own locale data.
 
 A file with the `"use client"` directive exports components only: PascalCase functions, or `forwardRef`/`memo` of one, and no constants, `cva()` variants, contexts or re-exports. A Server Component receives every export of such a file as a client reference, so a class string or helper from it silently stops working there; helpers live in a file without the directive, such as `table-row.ts` next to `table.tsx` and `use-open-count.ts` next to `guarded-dialog.tsx`. Another item imports such a file by its module name (`@/components/ui/table-row`) and declares the item that brings it (`@abnormal/table`). A helper several items share is an item of its own, so each of them declares it and the CLI installs it with them: `form-reset` brings `use-form-reset.ts`.
 
-A file without the directive stays a server module, so a page made only of such items ships no client JavaScript. It imports neither `lucide-react`, whose 1.x `Icon` is a client module, nor an item with the directive, directly or through another item; `tests/registry.test.ts` checks both. Its icons are drawn inline with lucide's paths, size and stroke and `aria-hidden`, as in `disclosure`, `breadcrumb`, `pagination`, `stepper`, `pricing-card`, `banner`, `page-header`, `stat`, `item-list` and `tag`, and it takes any other icon as children. `label` is a client module (Radix's `Label`), so a page that must ship no client JavaScript labels its fields with a native `<label>`, given the same classes if it should look the same.
+A file without the directive stays a server module, so a page made only of such items ships no client JavaScript. It imports neither `lucide-react`, whose 1.x `Icon` is a client module, nor an item with the directive, directly or through another item; `tests/registry.test.ts` checks both. Its icons are drawn inline with lucide's paths, size and stroke and `aria-hidden`, as in `disclosure`, `breadcrumb`, `pagination`, `stepper`, `pricing-card`, `banner`, `page-header`, `stat`, `item-list` and `tag`, and it takes any other icon as children. `label` is a client module (UI SDK's `Label`), so a page that must ship no client JavaScript labels its fields with a native `<label>`, given the same classes if it should look the same.
 
 When editing the theme, keep two things in step, both also tested: the dark values in `:root[data-theme="dark"]` and in the system preference fallback, and any new `--radius-*`, `--shadow-*` or `--animate-*` token with `CN_THEME` in `registry/lib/utils.ts`.
 

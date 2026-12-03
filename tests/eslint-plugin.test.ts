@@ -176,7 +176,7 @@ test("icon buttons need IconButton or a tooltip around them", () => {
       'const e = <button type="button">Save</button>;',
       'const f = <button type="button">{label}</button>;',
       'const g = <LabelTooltip label="Clear"><button type="button" aria-label="Clear"><XIcon /></button></LabelTooltip>;',
-      'const h = <TooltipTrigger asChild><Button size="icon" aria-label="Help"><HelpIcon /></Button></TooltipTrigger>;',
+      'const h = <TooltipTrigger render={<Button size="icon" aria-label="Help" />}><HelpIcon /></TooltipTrigger>;',
       "const i = <button {...props} />;",
       'const j = <Button size="sm">Save</Button>;',
       'const k = <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />;',
@@ -195,6 +195,11 @@ test("icon buttons need IconButton or a tooltip around them", () => {
       'const x = <button type="button"><BadgeCount count={3} /><BellIcon /></button>;',
       'const y = <button type="button" aria-label="Clear">{open && <Label className="sr-only" />}<XIcon /></button>;',
       'const z = <button type="button" aria-label="Done"><Check aria-hidden /></button>;',
+      // A button given as another element's render shows that element's children, and sits where it does.
+      'const r1 = <ItemListRow render={<button type="button" />}><ItemListTitle>Ada</ItemListTitle></ItemListRow>;',
+      'const r2 = <ItemListRow render={<button type="button" aria-label="Open" />}><OpenIcon /></ItemListRow>;',
+      'const r3 = <LabelTooltip label="Open"><ItemListRow render={<button type="button" aria-label="Open" />}><OpenIcon /></ItemListRow></LabelTooltip>;',
+      'const r4 = <TooltipTrigger render={<button type="button" aria-label="Help" />}><HelpIcon /></TooltipTrigger>;',
     ].join("\n"),
     {
       languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
@@ -204,7 +209,7 @@ test("icon buttons need IconButton or a tooltip around them", () => {
   );
   assert.deepEqual(
     messages.map(({ line }) => line),
-    [1, 3, 4, 13, 14, 15, 17, 18, 23, 25, 26],
+    [1, 3, 4, 13, 14, 15, 17, 18, 23, 25, 26, 28],
   );
   assert.match(messages[0]!.message, /IconButton/);
 });

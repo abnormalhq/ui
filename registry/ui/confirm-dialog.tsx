@@ -36,7 +36,7 @@ interface BaseProps {
   destructive?: boolean;
   /** The confirm button cannot be clicked yet, such as while an extra option in the dialog is not chosen. */
   confirmDisabled?: boolean;
-  /** A controlled dialog has no trigger, and Radix would drop focus back to body: focus returns to this element instead. */
+  /** A controlled dialog has no trigger, so focus would fall back to the nearest element still on the page: it returns to this element instead. */
   returnFocusTo?: React.RefObject<HTMLElement | null>;
   /**
    * Given, the dialog closes only when the caller closes it: confirming does not close it, and while true neither
@@ -117,16 +117,10 @@ function ConfirmDialog({
     >
       <AlertDialogContent
         className={className}
-        onOpenAutoFocus={(event) => {
-          if (confirmText === undefined) return;
-          event.preventDefault();
-          typedRef.current?.focus();
-        }}
-        onCloseAutoFocus={(event) => {
-          if (!returnFocusTo?.current) return;
-          event.preventDefault();
-          returnFocusTo.current.focus();
-        }}
+        // With a word to type, focus starts in its field; otherwise on Cancel, the least destructive action.
+        initialFocus={confirmText === undefined ? undefined : () => typedRef.current}
+        // A function that finds no element falls back to the trigger, as it would with none.
+        finalFocus={returnFocusTo ? () => returnFocusTo.current : undefined}
       >
         <AlertDialogHeader>
           {/* Above the title rather than beside it, so the title, the description and any field below share one edge. */}

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
@@ -125,7 +125,7 @@ const clipTrackClipVariants = cva(
 );
 
 /**
- * The clip itself, usually a button (`asChild`) that makes it the current clip. `selected` marks the clip the page
+ * The clip itself, usually a button (`render`) that makes it the current clip. `selected` marks the clip the page
  * shows with the muted highlighter; it is visual only, so the page sets `aria-pressed` or `aria-current` too. `tone`
  * colors the bar along its foot by state, and `progress` (0 to 1) fills that bar for a clip that is still being made;
  * leave it out for a finished clip, whose bar is full. Put the clip's number and name inside, and say its state in
@@ -133,15 +133,14 @@ const clipTrackClipVariants = cva(
  */
 function ClipTrackClip({
   className,
-  asChild = false,
+  render,
   selected = false,
   tone,
   progress,
   children,
   ...props
 }: React.ComponentProps<"div"> &
-  VariantProps<typeof clipTrackClipVariants> & { asChild?: boolean; selected?: boolean; progress?: number }) {
-  const Comp = asChild ? Slot.Root : "div";
+  VariantProps<typeof clipTrackClipVariants> & { render?: RenderProp; selected?: boolean; progress?: number }) {
   const share = progress === undefined ? 1 : Math.min(1, Math.max(0, progress));
   const bar = (
     <span
@@ -151,16 +150,21 @@ function ClipTrackClip({
       style={{ transform: `scaleX(${share})` }}
     />
   );
-  return (
-    <Comp
-      data-slot="clip-track-clip"
-      data-selected={selected || undefined}
-      className={cn(clipTrackClipVariants({ tone }), className)}
-      {...props}
-    >
-      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
-      {bar}
-    </Comp>
+  return renderElement(
+    "div",
+    {
+      "data-slot": "clip-track-clip",
+      "data-selected": selected || undefined,
+      className: cn(clipTrackClipVariants({ tone }), className),
+      ...props,
+      children: (
+        <>
+          {children}
+          {bar}
+        </>
+      ),
+    },
+    render,
   );
 }
 

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const defaultCopy = {
   hover: "Hover me",
@@ -15,26 +15,18 @@ export default function TooltipDemo({ copy: overrides = {} }: { copy?: Partial<t
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="outline">{copy.hover}</Button>
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button variant="outline" />}>{copy.hover}</TooltipTrigger>
         <TooltipContent>{copy.archived}</TooltipContent>
       </Tooltip>
-      {/* A provider shares the delay: once one of these is open, moving to the next opens it at once. */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline">{copy.inbox}</Button>
-          </TooltipTrigger>
-          <TooltipContent>{copy.unread}</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline">{copy.spam}</Button>
-          </TooltipTrigger>
-          <TooltipContent>{copy.emptied}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      {/* Tooltips share the delay on their own: once one of these is open, moving to the next opens it at once. */}
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>{copy.inbox}</TooltipTrigger>
+        <TooltipContent>{copy.unread}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>{copy.spam}</TooltipTrigger>
+        <TooltipContent>{copy.emptied}</TooltipContent>
+      </Tooltip>
     </div>
   );
 }

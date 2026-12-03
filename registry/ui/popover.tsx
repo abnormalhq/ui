@@ -2,42 +2,44 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Popover as PopoverPrimitive } from "radix-ui";
+import * as PopoverPrimitive from "@ui-sdk/react/popover";
 
-/** Popover panel (interactive content such as filter conditions): the same paper, radius and shadow as the dropdown menu. */
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+/**
+ * Popover panel (interactive content such as filter conditions): the same paper, radius and shadow as the dropdown
+ * menu. It opens in the browser's top layer beside its trigger, or beside `anchor` on the content when the panel
+ * belongs to a wider field than the button that opens it.
+ */
+function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Popover>) {
+  return <PopoverPrimitive.Popover {...props} />;
 }
 
-function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.PopoverTrigger>) {
+  return <PopoverPrimitive.PopoverTrigger {...props} />;
 }
 
-function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
-  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
+function PopoverClose({ ...props }: React.ComponentProps<typeof PopoverPrimitive.PopoverClose>) {
+  return <PopoverPrimitive.PopoverClose {...props} />;
 }
 
 function PopoverContent({
   className,
   align = "start",
   sideOffset = 6,
+  collisionPadding = 12,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.PopoverContent>) {
   return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        data-slot="popover-content"
-        align={align}
-        sideOffset={sideOffset}
-        collisionPadding={12}
-        className={cn(
-          "z-overlay max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) overflow-y-auto rounded-mark border border-border bg-popover p-3 text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave",
-          className,
-        )}
-        {...props}
-      />
-    </PopoverPrimitive.Portal>
+    <PopoverPrimitive.PopoverContent
+      align={align}
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      className={cn(
+        "max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-mark border border-border bg-popover p-3 text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
-export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger };
+export { Popover, PopoverClose, PopoverContent, PopoverTrigger };

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 import { DefaultMark } from "@/components/ui/default-mark";
 import { FieldMessage } from "@/components/ui/field-message";
@@ -85,21 +85,33 @@ function FieldLabel({ className, ...props }: Omit<React.ComponentProps<typeof La
 }
 
 /**
- * Wraps the one control of the field (an Input, a Select's trigger, a Switch) and hands it the id, the
- * aria-describedby and the aria-invalid; it renders no element of its own. A describedby the control already has is kept.
+ * Hands the field's one control, given as `render` (an Input, a Select's trigger, a Switch), the id, the
+ * aria-describedby and the aria-invalid: `<FieldControl render={<Input name="name" />} />`. It renders no element of
+ * its own. A describedby passed to FieldControl is kept beside the hint's.
  */
-function FieldControl({ "aria-describedby": describedBy, ...props }: React.ComponentProps<typeof Slot.Root>) {
+function FieldControl({
+  "aria-describedby": describedBy,
+  render,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & {
+  /** The control. Its own props win over the field's, so leave the id and aria-describedby to the field. */
+  render: React.ReactElement;
+}) {
   const field = useField("FieldControl");
-  return (
-    <Slot.Root
-      data-field-control=""
-      id={field.controlId}
-      aria-describedby={[describedBy, field.hintId].filter(Boolean).join(" ")}
-      aria-invalid={field.error !== undefined || undefined}
-      // Slot's own props do not know `disabled`; it reaches the control, which does.
-      {...(field.disabled ? { disabled: true } : {})}
-      {...props}
-    />
+  // The control's own describedby stays and the hint joins it; the element's props win, so the joined list goes on it.
+  const own = (render.props as { "aria-describedby"?: string })["aria-describedby"];
+  const describedByAll = [describedBy, own, field.hintId].filter(Boolean).join(" ") || undefined;
+  return renderElement(
+    "input",
+    {
+      "data-field-control": "",
+      id: field.controlId,
+      "aria-describedby": describedByAll,
+      "aria-invalid": field.error !== undefined || undefined,
+      ...(field.disabled ? { disabled: true } : {}),
+      ...props,
+    },
+    own === undefined ? render : React.cloneElement(render, { "aria-describedby": describedByAll } as object),
   );
 }
 
@@ -161,7 +173,9 @@ function SwitchField({
   className,
   disabled,
   ...props
-}: Omit<React.ComponentProps<typeof Switch>, "aria-label" | "aria-labelledby"> & {
+}: Omit<React.ComponentProps<typeof Switch>, "aria-label" | "aria-labelledby" | "className"> & {
+  /** Classes for the row. */
+  className?: string;
   label: React.ReactNode;
   description?: React.ReactNode;
   /** Whether the switch starts on or off, in the page's words, shown as a DefaultMark after the description. */
@@ -172,9 +186,7 @@ function SwitchField({
     <Field id={id} error={error} disabled={disabled} orientation="row" className={className}>
       <FieldLabel>{label}</FieldLabel>
       <FieldHint defaultMark={defaultMark}>{description}</FieldHint>
-      <FieldControl>
-        <Switch {...props} />
-      </FieldControl>
+      <FieldControl render={<Switch {...props} />} />
     </Field>
   );
 }

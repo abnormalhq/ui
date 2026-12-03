@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,33 +19,34 @@ function CardListItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 /**
- * The card. As a link or a button (`asChild`) the whole card takes the pointer and the focus. `selected` lays it on
+ * The card. As a link or a button (`render`) the whole card takes the pointer and the focus. `selected` lays it on
  * paper and draws the mark; it is visual only, so the page gives aria-current on a link or aria-pressed on a button.
  * `unread` sets the first line in bold and lights its dot (CardListDot), whose `label` says so to a screen reader.
  */
 function CardListCard({
   className,
-  asChild = false,
+  render,
   selected = false,
   unread = false,
   ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean; selected?: boolean; unread?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="card-list-card"
-      data-selected={selected || undefined}
-      data-unread={unread || undefined}
-      className={cn(
+}: React.ComponentProps<"div"> & { render?: RenderProp; selected?: boolean; unread?: boolean }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "card-list-card",
+      "data-selected": selected || undefined,
+      "data-unread": unread || undefined,
+      className: cn(
         "group/card relative grid w-full min-w-0 gap-0.5 rounded-mark border border-transparent px-2.5 py-2 text-left text-sm",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-[background-color,border-color,box-shadow] [&:is(a,button)]:duration-100 motion-reduce:transition-none [&:is(a,button)]:focus-visible:-outline-offset-2 [&:is(a,button)]:disabled:pointer-events-none [&:is(a,button)]:disabled:opacity-50",
         selected
           ? "bg-background before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-signal"
           : "[&:is(a,button)]:hover:bg-control",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

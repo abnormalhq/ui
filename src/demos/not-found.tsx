@@ -21,31 +21,27 @@ export default function NotFoundDemo({ copy: overrides = {} }: { copy?: Partial<
   const copy = { ...defaultCopy, ...overrides };
   return (
     // The gallery page already has its main, so the demo sets the page on a section, framed to the size of a window.
-    <NotFound asChild className="min-h-0 rounded-panel border border-border py-12">
-      <section aria-label={copy.code}>
-        <NotFoundCode>{copy.code}</NotFoundCode>
-        <NotFoundTitle asChild>
-          <h2>{copy.title}</h2>
-        </NotFoundTitle>
-        <NotFoundDescription>{copy.description}</NotFoundDescription>
-        <NotFoundActions>
-          <Button>{copy.home}</Button>
-        </NotFoundActions>
-        <NotFoundAside>
-          <ul className="flex flex-wrap gap-x-8 gap-y-2">
-            <li>
-              <a href="#" className="underline decoration-current/40 underline-offset-4 hover:text-foreground">
-                {copy.help}
-              </a>
-            </li>
-            <li>
-              <a href="#" className="underline decoration-current/40 underline-offset-4 hover:text-foreground">
-                {copy.pricing}
-              </a>
-            </li>
-          </ul>
-        </NotFoundAside>
-      </section>
+    <NotFound className="min-h-0 rounded-panel border border-border py-12" render={<section aria-label={copy.code} />}>
+      <NotFoundCode>{copy.code}</NotFoundCode>
+      <NotFoundTitle render={<h2 />}>{copy.title}</NotFoundTitle>
+      <NotFoundDescription>{copy.description}</NotFoundDescription>
+      <NotFoundActions>
+        <Button>{copy.home}</Button>
+      </NotFoundActions>
+      <NotFoundAside>
+        <ul className="flex flex-wrap gap-x-8 gap-y-2">
+          <li>
+            <a href="#" className="underline decoration-current/40 underline-offset-4 hover:text-foreground">
+              {copy.help}
+            </a>
+          </li>
+          <li>
+            <a href="#" className="underline decoration-current/40 underline-offset-4 hover:text-foreground">
+              {copy.pricing}
+            </a>
+          </li>
+        </ul>
+      </NotFoundAside>
     </NotFound>
   );
 }

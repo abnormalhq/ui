@@ -83,7 +83,7 @@ function SidePane({
       <aside
         data-slot="side-pane"
         data-side={side}
-        data-state={collapsed ? "collapsed" : "expanded"}
+        data-collapsed={collapsed ? "" : undefined}
         className={cn(
           "group/side-pane flex min-h-0 min-w-0 shrink-0 flex-col overflow-hidden",
           // Folded, the rail is 40px whatever width the page gave the open pane, at every breakpoint.
@@ -109,7 +109,7 @@ function SidePaneHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "flex min-h-10 shrink-0 items-center gap-1 px-2",
         "group-data-[side=end]/side-pane:flex-row-reverse group-data-[side=end]/side-pane:justify-end",
-        "group-data-[state=collapsed]/side-pane:flex-col! group-data-[state=collapsed]/side-pane:items-center group-data-[state=collapsed]/side-pane:gap-2 group-data-[state=collapsed]/side-pane:px-0 group-data-[state=collapsed]/side-pane:py-1.5",
+        "group-data-collapsed/side-pane:flex-col! group-data-collapsed/side-pane:items-center group-data-collapsed/side-pane:gap-2 group-data-collapsed/side-pane:px-0 group-data-collapsed/side-pane:py-1.5",
         className,
       )}
       {...props}
@@ -124,7 +124,7 @@ function SidePaneTitle({ className, ...props }: React.ComponentProps<"h2">) {
       data-slot="side-pane-title"
       className={cn(
         "min-w-0 flex-1 truncate px-1 text-xs font-medium text-muted-foreground",
-        "group-data-[state=collapsed]/side-pane:flex-none group-data-[state=collapsed]/side-pane:px-0 group-data-[state=collapsed]/side-pane:[writing-mode:vertical-rl]",
+        "group-data-collapsed/side-pane:flex-none group-data-collapsed/side-pane:px-0 group-data-collapsed/side-pane:[writing-mode:vertical-rl]",
         className,
       )}
       {...props}
@@ -168,7 +168,7 @@ function SidePaneToggle({
       aria-expanded={!collapsed}
       aria-controls={contentId}
       label={label}
-      className={cn("shrink-0 text-muted-foreground group-data-[state=collapsed]/side-pane:order-first", className)}
+      className={cn("shrink-0 text-muted-foreground group-data-collapsed/side-pane:order-first", className)}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) toggle();

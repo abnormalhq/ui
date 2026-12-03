@@ -260,13 +260,13 @@ test("a SortableHead marks its column's sort and links to the other direction", 
   assert.match(head(), /aria-sort="none"/);
   assert.match(head("asc"), /lucide-arrow-up/);
   assert.match(head(), /lucide-chevrons-up-down/);
-  // With the router's link as the child, the arrow goes inside that link.
-  const asChild = renderToStaticMarkup(
-    <SortableHead direction="desc" asChild>
-      <a href="/list?sort=name">Name</a>
+  // With the router's link as the render element, the arrow goes inside that link.
+  const link = renderToStaticMarkup(
+    <SortableHead direction="desc" render={<a href="/list?sort=name" />}>
+      Name
     </SortableHead>,
   );
-  assert.match(asChild, /<a[^>]*href="\/list\?sort=name"[^>]*>Name<svg[^>]*lucide-arrow-down/);
+  assert.match(link, /<a[^>]*href="\/list\?sort=name"[^>]*>Name<svg[^>]*lucide-arrow-down/);
 });
 
 test("a PricingCard reads the original price out before striking it", () => {
@@ -324,9 +324,7 @@ test("the page and list pieces render the elements their outline needs", () => {
 
   const empty = renderToStaticMarkup(
     <EmptyState>
-      <EmptyStateTitle asChild>
-        <h1>Page not found</h1>
-      </EmptyStateTitle>
+      <EmptyStateTitle render={<h1 />}>Page not found</EmptyStateTitle>
     </EmptyState>,
   );
   assert.match(empty, /<h1 data-slot="empty-state-title"/);
@@ -364,11 +362,7 @@ test("the page and list pieces render the elements their outline needs", () => {
   assert.match(timeline, /<time data-slot="timeline-time"[^>]*="2026-11-14T04:10:00Z">04:10<\/time>/);
 
   assert.match(
-    renderToStaticMarkup(
-      <ItemListRow asChild>
-        <a href="/tickets/1">Ticket</a>
-      </ItemListRow>,
-    ),
+    renderToStaticMarkup(<ItemListRow render={<a href="/tickets/1" />}>Ticket</ItemListRow>),
     /^<a href="\/tickets\/1" data-slot="item-list-row"[^>]*>Ticket<\/a>$/,
   );
   assert.match(
@@ -421,7 +415,7 @@ test("useModifierKey renders the request's platform on the server under Modifier
   assert.deepEqual(seen, ["meta", "control", null]);
 });
 
-test("PageHeaderActions wrap by default, and keep one scrolling line with scroll, on any element given asChild", () => {
+test("PageHeaderActions wrap by default, and keep one scrolling line with scroll, on any element given through render", () => {
   const wrapped = renderToStaticMarkup(
     <PageHeaderActions>
       <button type="button">Export</button>
@@ -431,10 +425,8 @@ test("PageHeaderActions wrap by default, and keep one scrolling line with scroll
   assert.doesNotMatch(wrapped, /overflow-x-auto|data-scroll/);
 
   const scrolling = renderToStaticMarkup(
-    <PageHeaderActions scroll asChild>
-      <section aria-label="Actions">
-        <button type="button">Export</button>
-      </section>
+    <PageHeaderActions scroll render={<section aria-label="Actions" />}>
+      <button type="button">Export</button>
     </PageHeaderActions>,
   );
   assert.match(scrolling, /^<section [^>]*data-slot="page-header-actions" data-scroll="true" class="[^"]*flex-nowrap/);
@@ -518,23 +510,15 @@ test("PricingPrice renders the card's price on its own, and the card renders it 
 
 test("a Bento renders on the server as a list of tiles, a wide tile spanning two columns from sm", () => {
   const html = renderToStaticMarkup(
-    <Bento asChild>
-      <ul role="list">
-        <BentoTile asChild wide>
-          <li>
-            <BentoTitle>Undo</BentoTitle>
-            <BentoDescription>Take it back.</BentoDescription>
-            <BentoVisual aria-hidden="true">Sent</BentoVisual>
-          </li>
-        </BentoTile>
-        <BentoTile asChild>
-          <li>
-            <BentoTitle asChild>
-              <h4>Search</h4>
-            </BentoTitle>
-          </li>
-        </BentoTile>
-      </ul>
+    <Bento render={<ul role="list" />}>
+      <BentoTile wide render={<li />}>
+        <BentoTitle>Undo</BentoTitle>
+        <BentoDescription>Take it back.</BentoDescription>
+        <BentoVisual aria-hidden="true">Sent</BentoVisual>
+      </BentoTile>
+      <BentoTile render={<li />}>
+        <BentoTitle render={<h4 />}>Search</BentoTitle>
+      </BentoTile>
     </Bento>,
   );
   assert.match(html, /^<ul role="list" data-slot="bento" class="[^"]*sm:grid-cols-2[^"]*lg:grid-cols-3/);
@@ -564,10 +548,8 @@ test("a ClipTrack shares the lane by length, marks the selected clip and fills a
       <ClipTrackRuler total={20} ticks={[0, 10, 20]} format={(time) => `${time}s`} />
       <ClipTrackLane>
         <ClipTrackItem length={5}>
-          <ClipTrackClip asChild selected tone="success">
-            <button type="button" aria-pressed="true">
-              01 Window
-            </button>
+          <ClipTrackClip selected tone="success" render={<button type="button" aria-pressed="true" />}>
+            01 Window
           </ClipTrackClip>
         </ClipTrackItem>
         <ClipTrackItem length={15}>
@@ -587,7 +569,7 @@ test("a ClipTrack shares the lane by length, marks the selected clip and fills a
   // Each clip takes exactly its share of the width, so its edge sits on its start time on the ruler.
   assert.match(html, /<li data-slot="clip-track-item" class="[^"]*" style="flex:5 1 0px">/);
   assert.match(html, /style="flex:15 1 0px"/);
-  // asChild hands the clip's look to the page's button, with the bar inside it.
+  // render hands the clip's look to the page's button, with the bar inside it.
   assert.match(
     html,
     /<button type="button" aria-pressed="true" data-slot="clip-track-clip" data-selected="true" class="[^"]*border-signal[^"]*">01 Window<span aria-hidden="true" data-slot="clip-track-bar"[^>]*style="transform:scaleX\(1\)"><\/span><\/button>/,
@@ -620,10 +602,8 @@ test("a NotFound is a main with the mark first, or the page's own element, and l
   assert.match(plain, /^<main data-slot="not-found"[^>]*><svg[^>]*>.*<\/svg><h1[^>]*>Gone<\/h1><\/main>$/s);
 
   const own = renderToStaticMarkup(
-    <NotFound asChild>
-      <section aria-label="Lost">
-        <NotFoundTitle>Gone</NotFoundTitle>
-      </section>
+    <NotFound render={<section aria-label="Lost" />}>
+      <NotFoundTitle>Gone</NotFoundTitle>
     </NotFound>,
   );
   assert.doesNotMatch(own, /<main/);
@@ -633,10 +613,8 @@ test("a NotFound is a main with the mark first, or the page's own element, and l
   );
 
   const bare = renderToStaticMarkup(
-    <NotFound asChild mark={false}>
-      <section>
-        <NotFoundTitle>Gone</NotFoundTitle>
-      </section>
+    <NotFound mark={false} render={<section />}>
+      <NotFoundTitle>Gone</NotFoundTitle>
     </NotFound>,
   );
   assert.doesNotMatch(bare, /<svg/);

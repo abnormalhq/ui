@@ -16,12 +16,12 @@ export default function ToggleGroupDemo({ copy: overrides = {} }: { copy?: Parti
   const copy = { ...defaultCopy, ...overrides };
   return (
     <div className="grid justify-items-center gap-4">
-      <ToggleGroup type="single" defaultValue="week" variant="outline" aria-label={copy.view}>
+      <ToggleGroup defaultValue={["week"]} variant="outline" aria-label={copy.view}>
         <ToggleGroupItem value="day">{copy.day}</ToggleGroupItem>
         <ToggleGroupItem value="week">{copy.week}</ToggleGroupItem>
         <ToggleGroupItem value="month">{copy.month}</ToggleGroupItem>
       </ToggleGroup>
-      <ToggleGroup type="multiple" defaultValue={["left"]} aria-label={copy.alignment}>
+      <ToggleGroup multiple defaultValue={["left"]} aria-label={copy.alignment}>
         <ToggleGroupItem value="left" aria-label={copy.alignLeft}>
           <AlignLeftIcon />
         </ToggleGroupItem>

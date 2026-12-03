@@ -75,17 +75,18 @@ export default function FacetListDemo({ copy: overrides = {} }: { copy?: Partial
         <FacetList aria-labelledby="facet-demo-views">
           {views.map(({ id, count, tone }) => (
             <FacetItem key={id}>
-              <FacetRow asChild selected={view === id}>
-                <button type="button" aria-pressed={view === id} onClick={() => setView(id)}>
-                  <span
-                    aria-hidden="true"
-                    className={
-                      tone ? statusDotVariants({ tone }) : "size-[6px] shrink-0 rounded-full border border-current"
-                    }
-                  />
-                  <FacetLabel>{copy[id]}</FacetLabel>
-                  <FacetCount>{count}</FacetCount>
-                </button>
+              <FacetRow
+                selected={view === id}
+                render={<button type="button" aria-pressed={view === id} onClick={() => setView(id)} />}
+              >
+                <span
+                  aria-hidden="true"
+                  className={
+                    tone ? statusDotVariants({ tone }) : "size-[6px] shrink-0 rounded-full border border-current"
+                  }
+                />
+                <FacetLabel>{copy[id]}</FacetLabel>
+                <FacetCount>{count}</FacetCount>
               </FacetRow>
             </FacetItem>
           ))}
@@ -112,17 +113,20 @@ export default function FacetListDemo({ copy: overrides = {} }: { copy?: Partial
           {shown.map(({ name, count }) => (
             <FacetItem key={name}>
               <LabelTooltip label={name}>
-                <FacetRow asChild selected={domain === name}>
-                  <button
-                    type="button"
-                    aria-pressed={domain === name}
-                    data-domain={name}
-                    ref={revealed}
-                    onClick={() => setDomain(domain === name ? null : name)}
-                  >
-                    <FacetLabel>{name}</FacetLabel>
-                    <FacetCount>{count}</FacetCount>
-                  </button>
+                <FacetRow
+                  selected={domain === name}
+                  render={
+                    <button
+                      type="button"
+                      aria-pressed={domain === name}
+                      data-domain={name}
+                      ref={revealed}
+                      onClick={() => setDomain(domain === name ? null : name)}
+                    />
+                  }
+                >
+                  <FacetLabel>{name}</FacetLabel>
+                  <FacetCount>{count}</FacetCount>
                 </FacetRow>
               </LabelTooltip>
             </FacetItem>
@@ -130,16 +134,18 @@ export default function FacetListDemo({ copy: overrides = {} }: { copy?: Partial
         </FacetList>
         {matched.length === 0 && <FacetMore>{copy.noDomains}</FacetMore>}
         {matched.length > shown.length && (
-          <FacetMore asChild>
-            <button
-              type="button"
-              onClick={() => {
-                reveal.current = matched[shown.length]?.name ?? null;
-                setLimit((current) => current + DOMAIN_PAGE);
-              }}
-            >
-              {copy.showMore}
-            </button>
+          <FacetMore
+            render={
+              <button
+                type="button"
+                onClick={() => {
+                  reveal.current = matched[shown.length]?.name ?? null;
+                  setLimit((current) => current + DOMAIN_PAGE);
+                }}
+              />
+            }
+          >
+            {copy.showMore}
           </FacetMore>
         )}
       </FacetGroup>

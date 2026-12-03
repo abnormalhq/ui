@@ -81,9 +81,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
     <article className="mx-auto grid max-w-4xl gap-10">
       <header>
         <Eyebrow>{catalogT(`groups.${groupIndex}`)}</Eyebrow>
-        <SectionTitle asChild>
-          <h1>{registryCopy(locale, item).title}</h1>
-        </SectionTitle>
+        <SectionTitle render={<h1 />}>{registryCopy(locale, item).title}</SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{registryCopy(locale, item).description}</p>
       </header>
 
@@ -138,8 +136,8 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
           <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <span className="mr-1">{t("bringsIn")}</span>
             {requires.map((name) => (
-              <Badge key={name} variant="outline" asChild>
-                <Link href={localeHref(locale, "/components/" + name)}>{name}</Link>
+              <Badge key={name} variant="outline" render={<Link href={localeHref(locale, "/components/" + name)} />}>
+                {name}
               </Badge>
             ))}
             {packages.map((name) => (

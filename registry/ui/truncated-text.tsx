@@ -25,24 +25,23 @@ function TruncatedText({
   side?: React.ComponentProps<typeof TooltipContent>["side"];
 }) {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const [open, setOpen] = React.useState(false);
   return (
     <Tooltip
-      open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
         const element = ref.current;
-        // Measured as it opens, so a column that was resized since is read as it is now.
-        setOpen(
-          next &&
-            element !== null &&
-            (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1),
-        );
+        // Measured as it opens, so a column that was resized since is read as it is now; text that fits opens nothing.
+        const cut =
+          element !== null &&
+          (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+        if (next && !cut) details.cancel();
       }}
     >
-      <TooltipTrigger asChild>
-        <span ref={ref} data-slot="truncated-text" className={cn("block min-w-0 truncate", className)} {...props}>
-          {children ?? text}
-        </span>
+      <TooltipTrigger
+        render={
+          <span ref={ref} data-slot="truncated-text" className={cn("block min-w-0 truncate", className)} {...props} />
+        }
+      >
+        {children ?? text}
       </TooltipTrigger>
       <TooltipContent side={side} className="max-w-sm font-normal break-words whitespace-pre-wrap">
         {text}

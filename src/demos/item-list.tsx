@@ -43,15 +43,13 @@ export default function ItemListDemo({ copy: overrides = {} }: { copy?: Partial<
       <ItemList>
         {tickets.map((ticket) => (
           <ItemListItem key={ticket.id}>
-            <ItemListRow asChild>
-              <a href={`#ticket-${ticket.id}`}>
-                <ItemListContent>
-                  <ItemListTitle>{copy[ticket.subject]}</ItemListTitle>
-                  <ItemListDescription>{copy[ticket.updated]}</ItemListDescription>
-                </ItemListContent>
-                <StatusLabel tone={ticket.tone}>{copy[ticket.status]}</StatusLabel>
-                <ItemListChevron />
-              </a>
+            <ItemListRow render={<a href={`#ticket-${ticket.id}`} />}>
+              <ItemListContent>
+                <ItemListTitle>{copy[ticket.subject]}</ItemListTitle>
+                <ItemListDescription>{copy[ticket.updated]}</ItemListDescription>
+              </ItemListContent>
+              <StatusLabel tone={ticket.tone}>{copy[ticket.status]}</StatusLabel>
+              <ItemListChevron />
             </ItemListRow>
           </ItemListItem>
         ))}

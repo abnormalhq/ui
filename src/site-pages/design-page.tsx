@@ -83,8 +83,8 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
     <article className="mx-auto grid max-w-4xl gap-12">
       <header>
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <SectionTitle asChild>
-          <h1>{t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}</h1>
+        <SectionTitle render={<h1 />}>
+          {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{t("examplesNotice")}</p>

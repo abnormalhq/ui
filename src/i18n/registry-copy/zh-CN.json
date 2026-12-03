@@ -81,7 +81,7 @@
   },
   "card": {
     "title": "卡片",
-    "description": "无填充色的细边框面板，也可渲染为链接。标题支持 asChild，以匹配页面的标题层级。"
+    "description": "无填充色的细边框面板，也可渲染为链接。标题支持 render，以匹配页面的标题层级。"
   },
   "checkbox": {
     "title": "复选框",
@@ -373,7 +373,7 @@
   },
   "tooltip": {
     "title": "工具提示",
-    "description": "悬停或键盘聚焦时显示的简短提示，渲染在 portal 中并自动避开窗口边缘。LabelTooltip 一行包裹单个元素；TooltipProvider 在一个区域内共享延迟。"
+    "description": "悬停或键盘聚焦时显示的简短提示，位于浏览器顶层并自动避开窗口边缘。LabelTooltip 一行包裹单个元素；提示之间自动共享延迟，无需 provider。"
   },
   "turnstile": {
     "title": "Turnstile",

@@ -19,12 +19,8 @@ const englishMessages = JSON.parse(readFileSync("src/i18n/messages/en.json", "ut
 test("paper panes are siblings of the ink scope, including when supplying semantic elements", () => {
   const html = renderToStaticMarkup(
     <Workspace>
-      <WorkspaceNavigation asChild>
-        <nav aria-label="Folders">Navigation</nav>
-      </WorkspaceNavigation>
-      <WorkspacePane asChild>
-        <article aria-label="Message">Paper</article>
-      </WorkspacePane>
+      <WorkspaceNavigation render={<nav aria-label="Folders" />}>Navigation</WorkspaceNavigation>
+      <WorkspacePane render={<article aria-label="Message" />}>Paper</WorkspacePane>
     </Workspace>,
   );
   assert.match(html, /<nav aria-label="Folders"[^>]*class="ink /);
@@ -37,10 +33,8 @@ test("paper panes are siblings of the ink scope, including when supplying semant
 
 test("a selected compact list row keeps the child's element and state semantics", () => {
   const html = renderToStaticMarkup(
-    <ItemListRow asChild selected density="compact">
-      <button type="button" aria-pressed="true">
-        Read message
-      </button>
+    <ItemListRow selected density="compact" render={<button type="button" aria-pressed="true" />}>
+      Read message
     </ItemListRow>,
   );
   assert.match(html, /^<button type="button" aria-pressed="true"/);
@@ -84,12 +78,8 @@ test("the canvas frame keeps the sheet out of the ink scope and clips without sc
   const html = renderToStaticMarkup(
     <AppFrame>
       <AppFrameBody>
-        <AppFrameColumn asChild>
-          <nav aria-label="Folders">Navigation</nav>
-        </AppFrameColumn>
-        <AppFrameSheet asChild>
-          <article aria-label="Message">Paper</article>
-        </AppFrameSheet>
+        <AppFrameColumn render={<nav aria-label="Folders" />}>Navigation</AppFrameColumn>
+        <AppFrameSheet render={<article aria-label="Message" />}>Paper</AppFrameSheet>
       </AppFrameBody>
     </AppFrame>,
   );
@@ -104,11 +94,9 @@ test("the canvas frame keeps the sheet out of the ink scope and clips without sc
 
 test("a selected card is lifted with the bar and an unread one lights its dot, without adding semantics", () => {
   const html = renderToStaticMarkup(
-    <CardListCard asChild selected unread>
-      <a href="#one" aria-current="true">
-        <CardListDot />
-        Lin Shu
-      </a>
+    <CardListCard selected unread render={<a href="#one" aria-current="true" />}>
+      <CardListDot />
+      Lin Shu
     </CardListCard>,
   );
   assert.match(
@@ -130,7 +118,7 @@ test("a selected card is lifted with the bar and an unread one lights its dot, w
 
 test("a toggle group item takes the page's own corners and pressed surface over its variant's", () => {
   const plain = renderToStaticMarkup(
-    <ToggleGroup type="single" defaultValue="a">
+    <ToggleGroup defaultValue={["a"]}>
       <ToggleGroupItem value="a" className="rounded-full first:rounded-full last:rounded-full">
         A
       </ToggleGroupItem>
@@ -139,25 +127,22 @@ test("a toggle group item takes the page's own corners and pressed surface over 
   assert.match(plain, /rounded-full first:rounded-full last:rounded-full/);
   assert.doesNotMatch(plain, /rounded-none|rounded-l-control|rounded-r-control/);
   const segment = renderToStaticMarkup(
-    <ToggleGroup type="single" variant="outline" defaultValue="a">
+    <ToggleGroup variant="outline" defaultValue={["a"]}>
       {/* As with a plain Toggle, a page that recolors the pressed state names its hover too. */}
-      <ToggleGroupItem
-        value="a"
-        className="rounded-control data-[state=on]:bg-control data-[state=on]:hover:bg-control"
-      >
+      <ToggleGroupItem value="a" className="rounded-control data-pressed:bg-control data-pressed:hover:bg-control">
         A
       </ToggleGroupItem>
     </ToggleGroup>,
   );
   assert.match(segment, /rounded-control/);
-  assert.match(segment, /data-\[state=on\]:bg-control/);
-  assert.match(segment, /data-\[state=on\]:hover:bg-control/);
-  assert.doesNotMatch(segment, /rounded-chip|data-\[state=on\]:bg-\[color:var|data-\[state=on\]:hover:bg-\[color:var/);
+  assert.match(segment, /data-pressed:bg-control/);
+  assert.match(segment, /data-pressed:hover:bg-control/);
+  assert.doesNotMatch(segment, /rounded-chip|data-pressed:bg-\[color:var|data-pressed:hover:bg-\[color:var/);
 });
 
 test("a toggle group item never shrinks below its label, and the pressed one is raised in the segment color", () => {
   const html = renderToStaticMarkup(
-    <ToggleGroup type="single" variant="outline" defaultValue="a">
+    <ToggleGroup variant="outline" defaultValue={["a"]}>
       <ToggleGroupItem value="a">Traffic</ToggleGroupItem>
       <ToggleGroupItem value="b">Subscription</ToggleGroupItem>
     </ToggleGroup>,
@@ -168,7 +153,7 @@ test("a toggle group item never shrinks below its label, and the pressed one is 
   assert.match(html, /\bmin-w-max\b/);
   assert.doesNotMatch(html, /\bmin-w-0\b/);
   // The pressed segment uses the segment token, a raised step in dark dialogs too, not the popover color.
-  assert.match(html, /data-\[state=on\]:bg-\[color:var\(--segment,var\(--popover\)\)\]/);
+  assert.match(html, /data-pressed:bg-\[color:var\(--segment,var\(--popover\)\)\]/);
 });
 
 test("a button group is one named group whose buttons share the edge where they meet", () => {

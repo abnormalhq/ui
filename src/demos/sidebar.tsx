@@ -78,9 +78,9 @@ export default function SidebarDemo({ copy: overrides = {} }: { copy?: Partial<t
       <Sidebar cookieName="sidebar" shortcut="b" className="ink">
         <SidebarHeader>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <SidebarSwitcher icon={<BrandMark className="size-5" />} label={copy.mail} />
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              render={<SidebarSwitcher icon={<BrandMark className="size-5" />} label={copy.mail} />}
+            />
             <DropdownMenuContent align="start" className="w-48">
               <DropdownMenuItem>
                 {copy.mail}

@@ -60,20 +60,20 @@ function LanguageOptions({ options, value, onValueChange }: LanguageOptionsProps
           // the check a radio item draws. The handler exists only when the page gave one.
           <DropdownMenuItem
             key={option.value}
-            asChild
             className="pr-8"
             onSelect={onValueChange && (() => onValueChange(option.value))}
+            render={
+              <a
+                href={option.href}
+                hrefLang={option.lang}
+                lang={option.lang}
+                aria-current={option.value === value ? "true" : undefined}
+              />
+            }
           >
-            <a
-              href={option.href}
-              hrefLang={option.lang}
-              lang={option.lang}
-              aria-current={option.value === value ? "true" : undefined}
-            >
-              {option.label}
-              {option.mark}
-              {option.value === value && <CheckIcon aria-hidden="true" className="absolute right-2" />}
-            </a>
+            {option.label}
+            {option.mark}
+            {option.value === value && <CheckIcon aria-hidden="true" className="absolute right-2" />}
           </DropdownMenuItem>
         ),
       )}
@@ -119,25 +119,27 @@ function LanguagePicker({
   tooltipSide?: Side;
   /** The menu opening or closing, for a header that closes its other menus when this one opens. */
   onOpenChange?: (open: boolean) => void;
-} & Omit<React.ComponentProps<typeof Button>, "value" | "onChange" | "children" | "aria-label" | "asChild">) {
+} & Omit<React.ComponentProps<typeof Button>, "value" | "onChange" | "children" | "aria-label" | "render">) {
   const current = options.find((option) => option.value === value);
   const hint = tooltip === undefined && !showValue ? label : tooltip;
   const trigger = (
-    <DropdownMenuTrigger asChild>
-      <Button
-        variant={variant}
-        size={size ?? (showValue ? "sm" : "icon")}
-        aria-label={label}
-        className={cn(showValue && "min-w-0", className)}
-        {...props}
-      >
-        <LanguagesIcon />
-        {showValue && current && (
-          <span lang={current.lang} className="truncate">
-            {current.label}
-          </span>
-        )}
-      </Button>
+    <DropdownMenuTrigger
+      render={
+        <Button
+          variant={variant}
+          size={size ?? (showValue ? "sm" : "icon")}
+          aria-label={label}
+          className={cn(showValue && "min-w-0", className)}
+          {...props}
+        />
+      }
+    >
+      <LanguagesIcon />
+      {showValue && current && (
+        <span lang={current.lang} className="truncate">
+          {current.label}
+        </span>
+      )}
     </DropdownMenuTrigger>
   );
   return (

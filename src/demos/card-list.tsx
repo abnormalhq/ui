@@ -63,23 +63,27 @@ export default function CardListDemo({ copy: overrides = {} }: { copy?: Partial<
       <CardList aria-label={copy.label}>
         {cards.map((card) => (
           <CardListItem key={card.id}>
-            <CardListCard asChild selected={selected === card.id} unread={!read.includes(card.id)}>
-              <button
-                type="button"
-                aria-pressed={selected === card.id}
-                onClick={() => {
-                  setSelected(card.id);
-                  setRead((was) => (was.includes(card.id) ? was : [...was, card.id]));
-                }}
-              >
-                <CardListHeader>
-                  <CardListDot label={copy.unread} />
-                  <CardListTitle>{card.from}</CardListTitle>
-                  <CardListMeta>{card.time}</CardListMeta>
-                </CardListHeader>
-                <CardListLine>{card.subject}</CardListLine>
-                <CardListPreview>{card.preview}</CardListPreview>
-              </button>
+            <CardListCard
+              selected={selected === card.id}
+              unread={!read.includes(card.id)}
+              render={
+                <button
+                  type="button"
+                  aria-pressed={selected === card.id}
+                  onClick={() => {
+                    setSelected(card.id);
+                    setRead((was) => (was.includes(card.id) ? was : [...was, card.id]));
+                  }}
+                />
+              }
+            >
+              <CardListHeader>
+                <CardListDot label={copy.unread} />
+                <CardListTitle>{card.from}</CardListTitle>
+                <CardListMeta>{card.time}</CardListMeta>
+              </CardListHeader>
+              <CardListLine>{card.subject}</CardListLine>
+              <CardListPreview>{card.preview}</CardListPreview>
             </CardListCard>
           </CardListItem>
         ))}

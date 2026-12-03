@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,22 +36,22 @@ function FacetItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 /**
- * One choice, as a link or a button (`asChild`), or a plain row. `selected` marks the choice the list is filtered by
+ * One choice, as a link or a button (`render`), or a plain row. `selected` marks the choice the list is filtered by
  * with the selected tint; it is visual only, so the page also sets `aria-current` on a link or `aria-pressed` on
  * a toggle button. Put a status dot or an icon first, then FacetLabel and FacetCount.
  */
 function FacetRow({
   className,
-  asChild = false,
+  render,
   selected = false,
   ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean; selected?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="facet-row"
-      data-selected={selected || undefined}
-      className={cn(
+}: React.ComponentProps<"div"> & { render?: RenderProp; selected?: boolean }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "facet-row",
+      "data-selected": selected || undefined,
+      className: cn(
         "flex h-8 w-full min-w-0 items-center gap-2 rounded-control px-2 text-left text-sm",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-colors [&:is(a,button)]:duration-100 motion-reduce:transition-none [&:is(a,button)]:focus-visible:-outline-offset-2 [&:is(a,button)]:disabled:pointer-events-none [&:is(a,button)]:disabled:opacity-50",
@@ -59,9 +59,10 @@ function FacetRow({
           ? "bg-selected font-medium text-foreground"
           : "text-foreground/85 [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:hover:text-foreground",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -83,20 +84,21 @@ function FacetCount({ className, ...props }: React.ComponentProps<"span">) {
 
 /**
  * The quiet row at the end of a long group: "Show 50 more", "No more domains", or a note that the search found
- * nothing. As a button (`asChild`) it loads the next page of choices; plain, it is a line of text.
+ * nothing. As a button (`render`) it loads the next page of choices; plain, it is a line of text.
  */
-function FacetMore({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="facet-more"
-      className={cn(
+function FacetMore({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "facet-more",
+      className: cn(
         "flex h-8 w-full min-w-0 items-center gap-2 rounded-control px-2 text-left text-xs text-muted-foreground",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:hover:text-foreground [&:is(a,button)]:focus-visible:-outline-offset-2 [&:is(a,button)]:disabled:pointer-events-none [&:is(a,button)]:disabled:opacity-50",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

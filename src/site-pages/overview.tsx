@@ -15,10 +15,8 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
     <div className="mx-auto grid max-w-4xl gap-14">
       <header>
         <Eyebrow>{t("items", { count: items.length })}</Eyebrow>
-        <SectionTitle asChild>
-          <h1>
-            Abnormal UI<HeadingMark>.</HeadingMark>
-          </h1>
+        <SectionTitle render={<h1 />}>
+          Abnormal UI<HeadingMark>.</HeadingMark>
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
         <Link
@@ -63,16 +61,18 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
           <h2 className="font-heading text-2xl font-semibold">{catalogT(`groups.${index}`)}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {group.items.map((item) => (
-              <Card key={item.name} asChild variant="interactive">
-                <Link href={localeHref(locale, `/components/${item.name}`)}>
-                  <CardHeader className="pb-4">
-                    {/* Under the group's h2, so each card title is an h3. */}
-                    <CardTitle asChild className="text-base font-semibold">
-                      <h3>{registryCopy(locale, item).title}</h3>
-                    </CardTitle>
-                    <CardDescription>{registryCopy(locale, item).description}</CardDescription>
-                  </CardHeader>
-                </Link>
+              <Card
+                key={item.name}
+                variant="interactive"
+                render={<Link href={localeHref(locale, `/components/${item.name}`)} />}
+              >
+                <CardHeader className="pb-4">
+                  {/* Under the group's h2, so each card title is an h3. */}
+                  <CardTitle className="text-base font-semibold" render={<h3 />}>
+                    {registryCopy(locale, item).title}
+                  </CardTitle>
+                  <CardDescription>{registryCopy(locale, item).description}</CardDescription>
+                </CardHeader>
               </Card>
             ))}
           </div>

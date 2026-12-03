@@ -12,7 +12,7 @@
  *
  * and leave out the theme (abnormal.css), where the literal values live. The Tailwind syntax lets the CSS parser read
  * @theme, @utility, @apply with variants and nested rules, so every declaration in them is checked. A @keyframes inside
- * @theme and an @apply of an arbitrary variant (data-[state=open]:underline) are beyond that syntax for now and fail as
+ * @theme and an @apply of an arbitrary variant (data-[orientation=vertical]:underline) are beyond that syntax for now and fail as
  * a parse error, so nothing passes unchecked; add `tolerant: true` only if your CSS holds one, knowing it also lets
  * other syntax errors (a missing brace) through. Blocks of your config
  * that set rules without `files` (eslint-config-next's, for one) also run on CSS, whose syntax their rules cannot read:
@@ -73,8 +73,9 @@
  * icon-button-label reports a Button of an icon size (icon, icon-xs, icon-sm, icon-lg) outside a TooltipTrigger: use
  * IconButton, whose required label is the name and the tooltip. It also reports a bare <button> that shows no text
  * (only icons, or text marked sr-only) outside a TooltipTrigger or LabelTooltip. A button whose attributes are spread
- * is left alone, since the name may be in the spread, and so is one that is hidden or aria-hidden. A server-only page, which cannot run the tooltip, marks its
- * buttons with `abnormal-allow:` and a reason.
+ * is left alone, since the name may be in the spread, and so is one that is hidden or aria-hidden. A childless button
+ * given as another element's `render` is read through that element: its children and where it sits. A server-only
+ * page, which cannot run the tooltip, marks its buttons with `abnormal-allow:` and a reason.
  *
  */
 
@@ -487,6 +488,15 @@ function rendersText(children) {
 
 const TOOLTIP_WRAPPERS = new Set(["TooltipTrigger", "LabelTooltip", "Tooltip.Trigger", "TooltipPrimitive.Trigger"]);
 
+/** The element whose `render` attribute this element is the value of, as in `<Trigger render={<button />}>`. */
+function renderOwner(node) {
+  const container = node.parent;
+  const attribute = container?.type === "JSXExpressionContainer" ? container.parent : undefined;
+  if (attribute?.type !== "JSXAttribute" || attribute.name.type !== "JSXIdentifier" || attribute.name.name !== "render")
+    return undefined;
+  return attribute.parent?.parent?.type === "JSXElement" ? attribute.parent.parent : undefined;
+}
+
 /** @type {import("eslint").Rule.RuleModule} */
 const iconButtonLabel = {
   meta: {
@@ -543,6 +553,14 @@ const iconButtonLabel = {
         )
           return;
         if (rendersText(node.children) || insideTooltip(node)) return;
+        // A childless button passed as another element's `render` shows that element's children, and sits where that
+        // element does, so both are read from the owner.
+        const owner = renderOwner(node);
+        if (owner && node.children.length === 0) {
+          if (TOOLTIP_WRAPPERS.has(elementName(owner.openingElement.name))) return;
+          if (owner.openingElement.attributes.some((attribute) => attribute.type === "JSXSpreadAttribute")) return;
+          if (rendersText(owner.children) || insideTooltip(owner)) return;
+        }
         context.report({
           node: opening,
           message:

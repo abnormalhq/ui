@@ -41,10 +41,8 @@ export default function DefaultMarkDemo({ copy: overrides = {} }: { copy?: Parti
         <FieldLabel>{copy.retention}</FieldLabel>
         <Select defaultValue="90">
           {/* The label's id goes to the trigger: Select itself renders no element to take it. */}
-          <FieldControl>
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
+          <FieldControl render={<SelectTrigger className="w-40" />}>
+            <SelectValue />
           </FieldControl>
           <SelectContent>
             {retentionOptions.map(({ value, label }) => (
@@ -74,9 +72,9 @@ export default function DefaultMarkDemo({ copy: overrides = {} }: { copy?: Parti
       />
       <Field>
         <FieldLabel>{copy.attachmentLimit}</FieldLabel>
-        <FieldControl>
-          <Input name="limit" type="number" defaultValue={DEFAULT_ATTACHMENT_LIMIT} className="w-24" />
-        </FieldControl>
+        <FieldControl
+          render={<Input name="limit" type="number" defaultValue={DEFAULT_ATTACHMENT_LIMIT} className="w-24" />}
+        />
         <FieldHint defaultMark={copy.attachmentLimitDefault}>{copy.attachmentLimitHint}</FieldHint>
       </Field>
     </div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -36,7 +36,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 /**
  * One page's link, a ghost button in looks. `current` marks the page being shown: aria-current="page" and the
  * selected tint of a selected row. A bare number tells a screen reader little, so give each link an aria-label such as
- * "Page 3". Pass asChild with the router's link.
+ * "Page 3". Pass the router's link as `render`, with the words in the PaginationLink's children.
  * `disabled` is for Previous on the first page and Next on the last: the link loses its href, which takes it out of
  * the tab order, and is announced as a dimmed link rather than vanishing, so the row does not shift between pages.
  */
@@ -45,7 +45,7 @@ function PaginationLink({
   current = false,
   disabled = false,
   size = "icon",
-  asChild = false,
+  render,
   href,
   children,
   ...props
@@ -53,33 +53,29 @@ function PaginationLink({
   current?: boolean;
   disabled?: boolean;
   size?: "default" | "icon";
-  asChild?: boolean;
+  render?: RenderProp;
 }) {
-  const Comp = asChild && !disabled ? Slot.Root : "a";
-  // A disabled link goes nowhere, so under asChild the router's link is left out and only its content is kept.
-  const content =
-    asChild && disabled && React.isValidElement<{ children?: React.ReactNode }>(children)
-      ? children.props.children
-      : children;
-  return (
-    <Comp
-      data-slot="pagination-link"
-      data-current={current || undefined}
-      aria-current={current ? "page" : undefined}
+  // A disabled link goes nowhere, so the router's link is left out and a plain anchor keeps the words.
+  return renderElement(
+    "a",
+    {
+      "data-slot": "pagination-link",
+      "data-current": current || undefined,
+      "aria-current": current ? "page" : undefined,
       // An anchor without an href is not a link to assistive technology, so the role is spelled out.
-      role={disabled ? "link" : undefined}
-      aria-disabled={disabled || undefined}
-      href={disabled ? undefined : href}
-      className={cn(
+      role: disabled ? "link" : undefined,
+      "aria-disabled": disabled || undefined,
+      href: disabled ? undefined : href,
+      className: cn(
         buttonVariants({ variant: "ghost", size }),
         "min-w-8 tabular-nums data-current:bg-selected data-current:text-foreground data-current:hover:bg-selected",
         size === "icon" && "w-auto px-2",
         className,
-      )}
-      {...props}
-    >
-      {content}
-    </Comp>
+      ),
+      ...props,
+      children,
+    },
+    disabled ? undefined : render,
   );
 }
 

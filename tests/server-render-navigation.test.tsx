@@ -85,7 +85,7 @@ test("a Sidebar renders the state the server read, rows and names included", () 
       </SidebarNav>
     </Sidebar>,
   );
-  assert.match(html, /^<aside data-slot="sidebar" data-state="collapsed"/);
+  assert.match(html, /^<aside data-slot="sidebar" data-collapsed=""/);
   assert.match(html, /<nav data-slot="sidebar-nav" aria-label="Main"/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /<span data-slot="sidebar-item-label" class="sr-only">Inbox<\/span>/);
@@ -182,25 +182,19 @@ test("A FacetList is links in the server markup, the chosen one marked by the pa
       <FacetGroupLabel id="domains">Domains</FacetGroupLabel>
       <FacetList aria-labelledby="domains">
         <FacetItem>
-          <FacetRow asChild selected>
-            <a href="?domain=lumen.example" aria-current="true">
-              <FacetLabel>lumen.example</FacetLabel>
-              <FacetCount>1,204</FacetCount>
-            </a>
+          <FacetRow selected render={<a href="?domain=lumen.example" aria-current="true" />}>
+            <FacetLabel>lumen.example</FacetLabel>
+            <FacetCount>1,204</FacetCount>
           </FacetRow>
         </FacetItem>
         <FacetItem>
-          <FacetRow asChild>
-            <a href="?domain=harbor.example">
-              <FacetLabel>harbor.example</FacetLabel>
-              <FacetCount>3,988</FacetCount>
-            </a>
+          <FacetRow render={<a href="?domain=harbor.example" />}>
+            <FacetLabel>harbor.example</FacetLabel>
+            <FacetCount>3,988</FacetCount>
           </FacetRow>
         </FacetItem>
       </FacetList>
-      <FacetMore asChild>
-        <button type="button">Show 50 more</button>
-      </FacetMore>
+      <FacetMore render={<button type="button" />}>Show 50 more</FacetMore>
     </FacetGroup>,
   );
   assert.match(html, /<ul data-slot="facet-list"[^>]*aria-labelledby="domains"/);
@@ -215,9 +209,7 @@ test("A FacetList is links in the server markup, the chosen one marked by the pa
 test("A StatusBar is a footer with its entries, a spacer and key caps, and no script", () => {
   const html = renderToStaticMarkup(
     <StatusBar className="ink">
-      <StatusBarItem asChild>
-        <a href="/docs">/docs</a>
-      </StatusBarItem>
+      <StatusBarItem render={<a href="/docs" />}>/docs</StatusBarItem>
       <StatusBarItem>Queue 12</StatusBarItem>
       <StatusBarSpacer />
       <StatusBarShortcut keys={["J", "K"]}>Move</StatusBarShortcut>
@@ -233,29 +225,25 @@ test("A StatusBar is a footer with its entries, a spacer and key caps, and no sc
 
 test("a ListToolbar lays out the search, the filters and the actions, and can be the page's form", () => {
   const html = renderToStaticMarkup(
-    <ListToolbar asChild>
-      <form role="search">
-        <ListToolbarSearch>
-          <input type="search" aria-label="Search" />
-        </ListToolbarSearch>
-        <ListToolbarGroup>
-          <button type="button">Status</button>
-        </ListToolbarGroup>
-        <ListToolbarActions>
-          <button type="button">Export</button>
-        </ListToolbarActions>
-      </form>
+    <ListToolbar render={<form role="search" />}>
+      <ListToolbarSearch>
+        <input type="search" aria-label="Search" />
+      </ListToolbarSearch>
+      <ListToolbarGroup>
+        <button type="button">Status</button>
+      </ListToolbarGroup>
+      <ListToolbarActions>
+        <button type="button">Export</button>
+      </ListToolbarActions>
     </ListToolbar>,
   );
   assert.match(html, /^<form role="search" data-slot="list-toolbar" class="[^"]*flex-wrap/);
   assert.match(html, /data-slot="list-toolbar-search" class="[^"]*sm:w-64/);
   assert.match(html, /data-slot="list-toolbar-actions" class="[^"]*ms-auto/);
   const search = renderToStaticMarkup(
-    <ListToolbarSearch asChild>
-      <label>
-        <span className="sr-only">Search</span>
-        <input type="search" />
-      </label>
+    <ListToolbarSearch render={<label />}>
+      <span className="sr-only">Search</span>
+      <input type="search" />
     </ListToolbarSearch>,
   );
   assert.match(search, /^<label data-slot="list-toolbar-search" class="[^"]*sm:w-64/);

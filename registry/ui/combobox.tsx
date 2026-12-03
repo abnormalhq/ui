@@ -103,31 +103,33 @@ function Combobox({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          // PopoverTrigger adds aria-expanded, aria-controls and aria-haspopup="dialog" to the button.
-          // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
-          role="combobox"
-          data-slot="combobox-trigger"
-          data-size={size}
-          data-placeholder={chosen ? undefined : ""}
-          disabled={disabled}
-          form={form}
-          ref={buttonRef}
-          className={cn(
-            "flex w-56 min-w-0 items-center justify-between gap-1.5 rounded-control border border-input bg-popover text-left text-foreground shadow-control transition-[border-color,background-color,box-shadow] duration-100 select-none hover:bg-accent active:shadow-none focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-accent aria-invalid:border-destructive data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
-            COMBOBOX_SIZES[size],
-            className,
-          )}
-          {...props}
-        >
-          <span data-slot="combobox-value" className="flex min-w-0 items-center gap-1.5 truncate">
-            {chosen ? (renderOption?.(chosen) ?? chosen.label) : placeholder}
-          </span>
-          <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden="true" />
-          {submits && <input type="hidden" name={name} value={value ?? ""} form={form} />}
-        </button>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            // PopoverTrigger adds aria-expanded, aria-controls and aria-haspopup="dialog" to the button.
+            // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
+            role="combobox"
+            data-slot="combobox-trigger"
+            data-size={size}
+            data-placeholder={chosen ? undefined : ""}
+            disabled={disabled}
+            form={form}
+            ref={buttonRef}
+            className={cn(
+              "flex w-56 min-w-0 items-center justify-between gap-1.5 rounded-control border border-input bg-popover text-left text-foreground shadow-control transition-[border-color,background-color,box-shadow] duration-100 select-none hover:bg-accent active:shadow-none focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-accent aria-invalid:border-destructive data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+              COMBOBOX_SIZES[size],
+              className,
+            )}
+            {...props}
+          />
+        }
+      >
+        <span data-slot="combobox-value" className="flex min-w-0 items-center gap-1.5 truncate">
+          {chosen ? (renderOption?.(chosen) ?? chosen.label) : placeholder}
+        </span>
+        <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden="true" />
+        {submits && <input type="hidden" name={name} value={value ?? ""} form={form} />}
       </PopoverTrigger>
       <PopoverContent
         aria-label={searchLabel}

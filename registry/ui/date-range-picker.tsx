@@ -215,51 +215,45 @@ function DateRangePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          // PopoverTrigger adds aria-expanded, aria-controls and aria-haspopup="dialog" to the button.
-          // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
-          role="combobox"
-          data-slot="date-range-picker-trigger"
-          data-size={size}
-          data-placeholder={fromDay || toDay ? undefined : ""}
-          disabled={disabled}
-          form={form}
-          ref={buttonRef}
-          className={cn(
-            "flex w-64 min-w-0 items-center gap-2 rounded-control border border-input bg-popover text-left text-foreground shadow-control transition-[border-color,background-color,box-shadow] duration-100 select-none hover:bg-accent active:shadow-none focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-accent aria-invalid:border-destructive data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
-            DATE_RANGE_PICKER_SIZES[size],
-            className,
-          )}
-          {...props}
-        >
-          <CalendarIcon className="text-muted-foreground" aria-hidden="true" />
-          {/* The spaces around the dash of a range differ from one release of the Intl data to the next, so the
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            // PopoverTrigger adds aria-expanded, aria-controls and aria-haspopup="dialog" to the button.
+            // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
+            role="combobox"
+            data-slot="date-range-picker-trigger"
+            data-size={size}
+            data-placeholder={fromDay || toDay ? undefined : ""}
+            disabled={disabled}
+            form={form}
+            ref={buttonRef}
+            className={cn(
+              "flex w-64 min-w-0 items-center gap-2 rounded-control border border-input bg-popover text-left text-foreground shadow-control transition-[border-color,background-color,box-shadow] duration-100 select-none hover:bg-accent active:shadow-none focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-accent aria-invalid:border-destructive data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+              DATE_RANGE_PICKER_SIZES[size],
+              className,
+            )}
+            {...props}
+          />
+        }
+      >
+        <CalendarIcon className="text-muted-foreground" aria-hidden="true" />
+        {/* The spaces around the dash of a range differ from one release of the Intl data to the next, so the
               server's text may not be the browser's to the character: both are right, and hydration keeps the first. */}
-          <span data-slot="date-range-picker-value" className="min-w-0 flex-1 truncate" suppressHydrationWarning>
-            {text ?? placeholder}
-          </span>
-          {submits && fromName !== undefined && (
-            <input type="hidden" name={fromName} value={value?.from ?? ""} form={form} />
-          )}
-          {submits && toName !== undefined && <input type="hidden" name={toName} value={value?.to ?? ""} form={form} />}
-        </button>
+        <span data-slot="date-range-picker-value" className="min-w-0 flex-1 truncate" suppressHydrationWarning>
+          {text ?? placeholder}
+        </span>
+        {submits && fromName !== undefined && (
+          <input type="hidden" name={fromName} value={value?.from ?? ""} form={form} />
+        )}
+        {submits && toName !== undefined && <input type="hidden" name={toName} value={value?.to ?? ""} form={form} />}
       </PopoverTrigger>
       <PopoverContent
         aria-label={calendarLabel}
         align={align}
         className="w-auto p-3"
         // The popover opens on the grid, at the start of the range or today, not on the month buttons.
-        onOpenAutoFocus={(event) => {
-          const day =
-            event.currentTarget instanceof HTMLElement
-              ? event.currentTarget.querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]')
-              : null;
-          if (!day) return;
-          event.preventDefault();
-          day.focus();
-        }}
+        initialFocus='[data-slot="calendar-day"][tabindex="0"]'
       >
         <Calendar
           mode="range"
