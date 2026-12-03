@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 /**
  * A button that stays pressed: bold in an editor, a filter that is on. Off, it looks like a ghost button; on, it
  * takes the selected tint, the surface of a selected row, so the pressed state reads as a selection.
- * `outline` gives it the input border, for a toggle standing alone in a toolbar of outline buttons.
+ * `outline` gives it the input border, for a toggle standing alone in a toolbar of outline buttons. Pressed, that border
+ * takes the text color: the selected tint is about as dark as the outline's own surface, so on its own it barely showed.
  */
 const toggleVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[background-color,border-color,color] duration-100 select-none hover:bg-control hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:hover:bg-selected [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -14,7 +15,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "",
-        outline: "border-input bg-control",
+        outline: "border-input bg-control data-[state=on]:border-foreground",
       },
       size: {
         default: "h-8 min-w-8 px-2.5 text-base",

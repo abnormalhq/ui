@@ -435,7 +435,7 @@
     "One section: a link to its heading (`href=\"#id\"`) in a list item. The current one is marked by a 2px bar in the signal color over the list's hairline, as in vertical Tabs. `level` indents a subsection.": "单个目录项，在 li 中链接到标题 href=#id。当前项以信号色 2px 条覆盖细线，类似垂直 Tabs；level 缩进子分区。"
   },
   "toggle": {
-    "A button that stays pressed: bold in an editor, a filter that is on. Off, it looks like a ghost button; on, it takes the selected tint, the surface of a selected row, so the pressed state reads as a selection. `outline` gives it the input border, for a toggle standing alone in a toolbar of outline buttons.": "可保持按下状态的按钮，例如编辑器加粗或启用的筛选。关闭时像 ghost 按钮，开启时使用选中行的选中色，按下即读作选中。outline 增加输入边框，适合轮廓按钮工具栏中的独立开关。"
+    "A button that stays pressed: bold in an editor, a filter that is on. Off, it looks like a ghost button; on, it takes the selected tint, the surface of a selected row, so the pressed state reads as a selection. `outline` gives it the input border, for a toggle standing alone in a toolbar of outline buttons. Pressed, that border takes the text color: the selected tint is about as dark as the outline's own surface, so on its own it barely showed.": "可保持按下状态的按钮，例如编辑器加粗或启用的筛选。关闭时像 ghost 按钮，开启时使用选中行的选中色，按下即读作选中。outline 增加输入边框，适合轮廓按钮工具栏中的独立开关。按下时边框改用文字颜色：选中色和 outline 自身的底色深浅相近，单靠底色几乎看不出按下。"
   },
   "toggle-group": {
     "The variant and size set on the group, so every item matches without repeating them.": "组上的 variant 与 size 自动应用到每个项目，无需重复。",
