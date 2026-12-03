@@ -98,8 +98,9 @@ function FieldControl({
   render: React.ReactElement;
 }) {
   const field = useField("FieldControl");
+  const control = useUnwrapped(render);
   // The control's own describedby stays and the hint joins it; the element's props win, so the joined list goes on it.
-  const own = (render.props as { "aria-describedby"?: string })["aria-describedby"];
+  const own = (control.props as { "aria-describedby"?: string })["aria-describedby"];
   const describedByAll = [describedBy, own, field.hintId].filter(Boolean).join(" ") || undefined;
   return renderElement(
     "input",
@@ -111,8 +112,21 @@ function FieldControl({
       ...(field.disabled ? { disabled: true } : {}),
       ...props,
     },
-    own === undefined ? render : React.cloneElement(render, { "aria-describedby": describedByAll } as object),
+    own === undefined ? control : React.cloneElement(control, { "aria-describedby": describedByAll } as object),
   );
+}
+
+// The element itself when it comes as a lazy reference, as a server component's child of a client component does:
+// that reference has no props to read until it is unwrapped. The same as LabelTooltip's, kept here so a field needs
+// no tooltip.
+function useUnwrapped(element: React.ReactElement): React.ReactElement {
+  let current = element;
+  // A payload can resolve to another lazy reference, so this goes on until it reaches the element.
+  for (;;) {
+    const lazy = current as unknown as { $$typeof?: symbol; _payload?: PromiseLike<React.ReactElement> };
+    if (lazy?.$$typeof !== Symbol.for("react.lazy") || typeof lazy._payload?.then !== "function") return current;
+    current = React.use(lazy._payload as Promise<React.ReactElement>);
+  }
 }
 
 /**

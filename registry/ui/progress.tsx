@@ -24,7 +24,6 @@ function Progress({
   tone?: "default" | "warning" | "destructive" | "muted";
 }) {
   const indeterminate = value === undefined || value === null;
-  const shown = indeterminate ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <ProgressPrimitive.Progress
       value={value ?? null}
@@ -44,9 +43,9 @@ function Progress({
                 : tone === "muted"
                   ? "bg-muted-foreground"
                   : "bg-signal",
-            indeterminate ? "w-1/3 animate-progress-sweep" : "w-full transition-transform duration-300 ease-out",
+            // A value sets the bar's width inline, from the track's start; without one it sweeps.
+            indeterminate ? "w-1/3 animate-progress-sweep" : "transition-[width] duration-300 ease-out",
           )}
-          style={indeterminate ? undefined : { transform: `translateX(-${100 - shown}%)` }}
         />
       </ProgressPrimitive.ProgressTrack>
     </ProgressPrimitive.Progress>

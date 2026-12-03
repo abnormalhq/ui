@@ -117,7 +117,9 @@ test("an InfoHint toggles on every tap or click, and on Enter", async () => {
 test("a Progress bar scales to its max, and sweeps without a value", async () => {
   const { container, rerender } = await mount(<Progress value={50} max={200} aria-label="Import" />);
   const bar = () => container.querySelector<HTMLElement>('[data-slot="progress-indicator"]')!;
-  assert.equal(bar().style.transform, "translateX(-75%)");
+  // The bar is as wide as its share of the track, from the track's start, and moves no further.
+  assert.equal(bar().style.width, "25%");
+  assert.equal(bar().style.transform, "");
   assert.equal(container.querySelector('[role="progressbar"]')?.getAttribute("aria-valuemax"), "200");
   await rerender(<Progress aria-label="Import" />);
   assert.match(bar().className, /animate-progress-sweep/);

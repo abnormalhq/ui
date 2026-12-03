@@ -94,6 +94,24 @@ test("a Field ties its label, control and hint together, and the error takes the
   assert.equal(container.querySelector('[data-slot="field"]')?.hasAttribute("data-invalid"), true);
 });
 
+test("a FieldControl reads a control that arrives as a lazy reference, as a server component's child does", async () => {
+  const element = <input name="address" aria-describedby="rules" />;
+  // What React's server components hand a client component: a lazy node whose payload has already resolved.
+  const payload = Object.assign(Promise.resolve(element), { status: "fulfilled", value: element });
+  const lazy = { $$typeof: Symbol.for("react.lazy"), _payload: payload, _init: () => element };
+  const { container } = await mount(
+    <Field>
+      <FieldLabel>Address</FieldLabel>
+      <FieldControl render={lazy as unknown as React.ReactElement} />
+      <FieldHint>Letters and dots.</FieldHint>
+    </Field>,
+  );
+  const input = container.querySelector("input")!;
+  const hint = container.querySelector<HTMLElement>('[data-slot="field-message"]')!;
+  assert.equal(container.querySelector("label")!.htmlFor, input.id);
+  assert.deepEqual(input.getAttribute("aria-describedby")?.split(" "), ["rules", hint.id]);
+});
+
 test("a SwitchField's name labels the switch and its line describes it, and a click on the name toggles it", async () => {
   const onCheckedChange = mock.fn();
   const { container } = await mount(
@@ -441,7 +459,7 @@ test("a Progress bar that stopped or finished turns grey with tone=muted, and ke
   assert.equal(root.dataset.tone, "muted");
   assert.match(bar.className, /bg-muted-foreground/);
   assert.doesNotMatch(bar.className, /bg-signal/);
-  assert.equal(bar.style.transform, "translateX(-60%)");
+  assert.equal(bar.style.width, "40%");
 });
 
 test("a SelectionBar without onSelectAll has no checkbox, and keeps its count, actions and clear button", async () => {

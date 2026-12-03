@@ -108,6 +108,8 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- `field`: `FieldControl` reads a control that arrives as a lazy reference, as a server component's element handed to a client component can, instead of throwing on its missing props.
+- `progress`: a determinate bar fills its share of the track again. UI SDK sizes the indicator to the value, and the transform left from Radix moved that narrower bar back by the rest, so 24% showed as about 6%.
 - `dropdown-menu`: choosing a `DropdownMenuRadioItem` or `DropdownMenuCheckboxItem` closes the menu again, as every other item does and as the items did before UI SDK, whose default keeps the menu open. `closeOnSelect={false}` keeps it open to set several. The language and theme pickers close on a choice with it.
 - `eslint-plugin`: `icon-button-label` reads a childless button given as `render` through its owner when the button is one branch of a condition too (`render={href ? <a /> : <button />}`), as it already did for a plain `render={<button />}`.
 - `theme`: `link-draw` (`text-link`) keeps a plain underline in forced colors, which drop the background line it is drawn with.
