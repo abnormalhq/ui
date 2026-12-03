@@ -360,6 +360,7 @@ test("useTurnstile renders the widget once, in the page's theme, and holds a for
   assert.equal(options.action, "subscribe");
   assert.equal(options.theme, "dark");
   assert.equal(options.language, "zh-cn");
+  assert.equal(options.size, "flexible", "the widget fills the form's width like its fields");
   assert.equal(options["response-field-name"], "token");
   assert.equal(one("output").textContent, "pending");
 
