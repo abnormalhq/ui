@@ -50,12 +50,10 @@ const TABS_TRIGGER_VARIANTS = {
 
 const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
 
-/**
- * Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
- * focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
- * scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
- * arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
- */
+// Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
+// focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
+// scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
+// arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
 function keepScrolledDown(list: HTMLElement) {
   const { ownerDocument } = list;
   const held: [Element, number][] = [];
