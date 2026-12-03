@@ -574,6 +574,45 @@ test("a GuardedDialog closes by Escape, an outside press and its close button, b
   assert.match(document.body.textContent ?? "", /Rename mailbox/);
 });
 
+test("a GuardedDialog passes its root props and the change details on", async () => {
+  const onOpenChange = mock.fn();
+  const outside = document.createElement("button");
+  outside.textContent = "Kept";
+  document.body.append(outside);
+  try {
+    await mount(
+      <GuardedDialog
+        open
+        onOpenChange={onOpenChange}
+        pending={false}
+        closeLabel="Close"
+        dialogProps={{ persistentElements: () => [outside] }}
+      >
+        <DialogTitle>Rename mailbox</DialogTitle>
+      </GuardedDialog>,
+    );
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
+    // The persistent element stays usable while the rest of the page is inert, and a press on it keeps the dialog.
+    assert.equal(outside.closest("[inert]"), null);
+    await act(async () => {
+      for (const type of ["pointerdown", "pointerup"]) {
+        outside.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }),
+        );
+      }
+      outside.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    });
+    assert.equal(onOpenChange.mock.callCount(), 0);
+
+    await pressEscape();
+    const [open, details] = onOpenChange.mock.calls[0]!.arguments as [boolean, { reason: string }];
+    assert.equal(open, false);
+    assert.equal(details.reason, "escape-key");
+  } finally {
+    outside.remove();
+  }
+});
+
 const confirmProps = {
   title: "Delete mailbox?",
   description: "Its mail goes with it.",

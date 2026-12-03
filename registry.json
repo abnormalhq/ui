@@ -645,6 +645,7 @@
       "type": "registry:ui",
       "title": "Guarded Dialog",
       "description": "A dialog that cannot be closed while it is saving, with a hook that keys its form per open.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": ["@abnormal/dialog", "@abnormal/utils"],
       "files": [
         {
