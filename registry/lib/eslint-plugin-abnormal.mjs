@@ -488,9 +488,18 @@ function rendersText(children) {
 
 const TOOLTIP_WRAPPERS = new Set(["TooltipTrigger", "LabelTooltip", "Tooltip.Trigger", "TooltipPrimitive.Trigger"]);
 
-/** The element whose `render` attribute this element is the value of, as in `<Trigger render={<button />}>`. */
+/**
+ * The element whose `render` attribute this element is the value of, as in `<Trigger render={<button />}>`, also as one
+ * branch of a condition (`render={href ? <a /> : <button />}`).
+ */
 function renderOwner(node) {
-  const container = node.parent;
+  let value = node;
+  while (
+    (value.parent?.type === "ConditionalExpression" && value.parent.test !== value) ||
+    (value.parent?.type === "LogicalExpression" && value.parent.right === value)
+  )
+    value = value.parent;
+  const container = value.parent;
   const attribute = container?.type === "JSXExpressionContainer" ? container.parent : undefined;
   if (attribute?.type !== "JSXAttribute" || attribute.name.type !== "JSXIdentifier" || attribute.name.name !== "render")
     return undefined;

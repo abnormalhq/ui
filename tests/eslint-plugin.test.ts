@@ -200,6 +200,10 @@ test("icon buttons need IconButton or a tooltip around them", () => {
       'const r2 = <ItemListRow render={<button type="button" aria-label="Open" />}><OpenIcon /></ItemListRow>;',
       'const r3 = <LabelTooltip label="Open"><ItemListRow render={<button type="button" aria-label="Open" />}><OpenIcon /></ItemListRow></LabelTooltip>;',
       'const r4 = <TooltipTrigger render={<button type="button" aria-label="Help" />}><HelpIcon /></TooltipTrigger>;',
+      // Either branch of a condition handed to render is read the same way.
+      'const r5 = <PaginationLink render={go ? <button type="button" /> : <Link href="/2" />}>2</PaginationLink>;',
+      'const r6 = <ItemListRow render={go ? <button type="button" /> : undefined}><OpenIcon /></ItemListRow>;',
+      'const r7 = <ItemListRow render={go && <button type="button" />}><ItemListTitle>Ada</ItemListTitle></ItemListRow>;',
     ].join("\n"),
     {
       languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
@@ -209,7 +213,7 @@ test("icon buttons need IconButton or a tooltip around them", () => {
   );
   assert.deepEqual(
     messages.map(({ line }) => line),
-    [1, 3, 4, 13, 14, 15, 17, 18, 23, 25, 26, 28],
+    [1, 3, 4, 13, 14, 15, 17, 18, 23, 25, 26, 28, 32],
   );
   assert.match(messages[0]!.message, /IconButton/);
 });
