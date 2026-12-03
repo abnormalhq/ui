@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { act, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmButton, ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { GuardedDialog } from "@/components/ui/guarded-dialog";
@@ -202,6 +203,30 @@ test("a controlled Switch reports the change and waits for its owner", async () 
   // A disabled switch is left out of the form, like a disabled checkbox.
   const data = new FormData(container.querySelector("form")!);
   assert.deepEqual([...data.keys()], []);
+});
+
+test("Enter flips a Switch and leaves a Checkbox alone, and neither submits the form around it", async () => {
+  const onSubmit = mock.fn((event: SubmitEvent) => event.preventDefault());
+  const { container } = await mount(
+    <form>
+      <Switch name="ipv6" aria-label="IPv6" />
+      <Checkbox name="group" aria-label="Group" />
+      <button type="submit">Save</button>
+    </form>,
+  );
+  container.querySelector("form")!.addEventListener("submit", onSubmit);
+  const enter = (element: Element) =>
+    act(async () => {
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+  await enter(button("IPv6"));
+  await enter(container.querySelector('[role="checkbox"]')!);
+  assert.equal(onSubmit.mock.callCount(), 0);
+  assert.equal(button("IPv6").getAttribute("aria-checked"), "true");
+  assert.equal(container.querySelector('[role="checkbox"]')!.getAttribute("aria-checked"), "false");
+  // The form still submits from its own button.
+  await click(button("Save"));
+  assert.equal(onSubmit.mock.callCount(), 1);
 });
 
 /** UI SDK resets a switch a task after the form's reset event, once the page has had its say. */
