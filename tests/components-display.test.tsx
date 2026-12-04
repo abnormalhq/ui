@@ -625,6 +625,24 @@ test("a tooltip whose trigger took focus from the pointer closes on a scroll, th
   assert.equal(open(), false);
 });
 
+test("an InfoHint reopened by keyboard before any tooltip opened stays through a scroll while focus is on it", async () => {
+  const { container } = await mount(
+    <div data-testid="list">
+      <InfoHint label="About quotas">Resets on the 1st</InfoHint>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const hint = button("About quotas");
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]') !== null;
+
+  // A Tab onto the button, then Enter, which arrives as a click with no press behind it.
+  await act(async () => hint.focus());
+  await click(hint);
+  assert.equal(open(), true);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), true);
+});
+
 test("a controlled tooltip that takes every change it is asked for stays shut while its list scrolls", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   function Controlled() {

@@ -33,6 +33,18 @@ const openTooltips = new Set<OpenTooltip>();
 const lastScroll = { at: -Infinity, scroller: null as Node | null };
 const watchedDocuments = new WeakSet<Document>();
 
+/**
+ * Starts listening in a document, once: from the first Tooltip that mounts there, so focus that arrives before any
+ * tooltip opens is known too.
+ */
+function watch(doc: Document) {
+  if (watchedDocuments.has(doc)) return;
+  watchedDocuments.add(doc);
+  // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
+  doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
+  doc.addEventListener("focusin", focusArrived, { capture: true });
+}
+
 function scrolled(event: Event) {
   const target = event.target;
   const scroller = target instanceof Document ? target.documentElement : target instanceof Node ? target : null;
@@ -117,13 +129,7 @@ function Tooltip({
   };
   const register = (trigger: Element | null) => {
     unregister();
-    const doc = trigger?.ownerDocument ?? content.current?.ownerDocument ?? document;
-    if (!watchedDocuments.has(doc)) {
-      watchedDocuments.add(doc);
-      // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
-      doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
-      doc.addEventListener("focusin", focusArrived, { capture: true });
-    }
+    watch(trigger?.ownerDocument ?? content.current?.ownerDocument ?? document);
     const entry: OpenTooltip = {
       trigger: trigger ?? triggerElement.current,
       content,
@@ -136,7 +142,10 @@ function Tooltip({
     registered.current = entry;
     openTooltips.add(entry);
   };
-  React.useEffect(() => unregister, []);
+  React.useEffect(() => {
+    watch(triggerElement.current?.ownerDocument ?? document);
+    return unregister;
+  }, []);
   // A controlled tooltip its owner opened without asking is closed by a scroll too, unless it opened on focus.
   React.useEffect(() => {
     if (props.open && !registered.current && openReason.current !== "trigger-focus") register(null);
