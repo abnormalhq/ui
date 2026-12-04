@@ -462,8 +462,40 @@ test("a HoverTooltip opens over plain words on a resting mouse and closes as it 
   assert.equal(open()?.textContent, "42% · fetched 5 minutes ago");
   assert.equal(words.hasAttribute("aria-describedby"), false);
   await unhover(words);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 200)));
   assert.equal(open(), null);
+});
+
+// As on a trigger's tooltip, the hint can be reached with the pointer, to read or select it: it closes only once the
+// pointer has left the words and the hint for a moment, not as it crosses the gap between them.
+test("a HoverTooltip stays open while the pointer moves from its words onto the hint, and closes once it leaves both", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <HoverTooltip label="42% · fetched 5 minutes ago">
+      <span data-testid="usage">120 MB / 1 GB</span>
+    </HoverTooltip>,
+  );
+  const words = container.querySelector('[data-testid="usage"]')!;
+  const content = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"][data-open]');
+  await pointerOver(words);
+  await wait(350);
+  const hint = content()!;
+  assert.ok(hint);
+  // Off the words, across the gap, onto the hint.
+  await unhover(words);
+  await wait(40);
+  await pointerOver(hint);
+  await wait(300);
+  assert.equal(content()?.textContent, "42% · fetched 5 minutes ago");
+  // Back onto the words, and off the hint again: still open.
+  await unhover(hint);
+  await pointerOver(words);
+  await wait(300);
+  assert.equal(content()?.textContent, "42% · fetched 5 minutes ago");
+  // Off both: it closes.
+  await unhover(words);
+  await wait(200);
+  assert.equal(content(), null);
 });
 
 test("a scroll around a HoverTooltip's words hides it at once, and a hover while it scrolls opens none", async () => {
