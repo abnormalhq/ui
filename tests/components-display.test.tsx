@@ -534,6 +534,48 @@ test("a LabelTooltip describes its child when it adds words, and does not open o
   assert.equal(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent, "Archive (E)");
 });
 
+test("a scroll around a hovered tooltip's trigger hides it at once, and a hover while it scrolls opens none", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <>
+      <div data-testid="list">
+        {["@a.example", "@b.example"].map((name) => (
+          <LabelTooltip key={name} label={name}>
+            <div role="option" aria-selected={false}>
+              {name}
+            </div>
+          </LabelTooltip>
+        ))}
+      </div>
+      <div data-testid="elsewhere" />
+    </>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const [first, second] = list.querySelectorAll('[role="option"]');
+  const content = () => document.querySelector('[data-slot="tooltip-content"][data-open]');
+  // The open tooltip's words, or null: comparing elements would print a whole document when a check fails.
+  const open = () => content()?.textContent ?? null;
+
+  await pointerOver(first!);
+  await wait(350);
+  assert.equal(open(), "@a.example");
+  // A box the trigger is not in scrolls: the tooltip stays.
+  await act(async () => container.querySelector('[data-testid="elsewhere"]')!.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), "@a.example");
+
+  // Its list scrolls: it closes, and is hidden at once instead of fading out beside a row that moved away.
+  const hint = content()!;
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), null);
+  assert.equal(hint.hasAttribute("data-scrolled-away"), true);
+  assert.match(hint.className, /data-scrolled-away:invisible/);
+
+  // A row the list brings under the resting pointer opens nothing while it scrolls, though one was open a moment ago.
+  await pointerOver(second!);
+  await wait(350);
+  assert.equal(open(), null);
+});
+
 test("a LabelTooltip with no label, or inside a TooltipTrigger, adds nothing", async () => {
   const { container } = await mount(
     <>
