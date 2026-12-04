@@ -721,6 +721,35 @@ test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewh
   assert.deepEqual(open(), ["Resets on the 1st"]);
 });
 
+test("a press gives the pointer's position, so a trigger a scroll carries under it opens nothing", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <IconButton label="Mailboxes">
+        <svg aria-hidden="true" />
+      </IconButton>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  // A press where the pointer rests, which no move has reported, then the list scrolls a button under it. A wheel
+  // reports the position the same way in a browser; the test DOM's WheelEvent carries no coordinates.
+  await act(async () =>
+    list.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse", clientX: 70, clientY: 30 }),
+    ),
+  );
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  await act(async () => {
+    const init = { pointerType: "mouse", relatedTarget: document.body, clientX: 70, clientY: 30 };
+    button("Mailboxes").dispatchEvent(new PointerEvent("pointerover", { ...init, bubbles: true }));
+    button("Mailboxes").dispatchEvent(new PointerEvent("pointerenter", init));
+  });
+  await wait(350);
+  assert.equal(open(), null);
+});
+
 test("a pointer that moves onto a trigger just after a scroll still opens its tooltip", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   const { container } = await mount(
