@@ -48,6 +48,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- `brand-mark`: a new abnormal mark. `BrandMark` is nine ink squares on the yellow tile, three by three, with the top right one stepped out of line, drawn with the square corners of the products' glyphs. It replaces the lowercase "a", its paper-white offset shadow and its arrow: the shadow all but vanished on the yellow, and the arrow was the same shape as `BrandArrow`, so the mark read as "a" and an outbound link. `BrandArrow` and `ProductMark` are unchanged. Reinstall `brand-mark` and redraw any copy of the mark (favicons, social cards, BIMI).
 - `guarded-dialog`: `dialogProps` takes the dialog root's props, such as `persistentElements`, and `onOpenChange` gets the change details as its second argument, so a caller can cancel one close it does not want (an Escape meant for a window above the dialog). The item now lists `@ui-sdk/react` and `@ui-sdk/core`, whose types it imports.
 - **Every interactive item now runs on [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to 0.1.0-beta.24) instead of Radix.** Reinstall the items you use together, with `theme`, and change the code around them:
   - `asChild` is gone: pass the element as `render` (`<DialogTrigger render={<Button />}>Open</DialogTrigger>`). The element keeps its own `data-slot` and props, which win over the item's.
