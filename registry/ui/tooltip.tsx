@@ -30,6 +30,8 @@ type OpenTooltip = { trigger: Element | null; content: React.RefObject<HTMLEleme
 
 /** The tooltips a hover or a press opened, which a scroll around their trigger closes; each stays until it fades. */
 const openTooltips = new Set<OpenTooltip>();
+/** When a tooltip last finished closing, so a HoverTooltip opens at once just after another, as triggers do. */
+let lastClosedAt = -Infinity;
 const lastScroll = { at: -Infinity, scroller: null as Node | null };
 const watchedDocuments = new WeakSet<Document>();
 
@@ -197,6 +199,7 @@ function Tooltip({
           }}
           onOpenChangeComplete={(open) => {
             if (!open) {
+              lastClosedAt = performance.now();
               unregister();
               openReason.current = null;
               // Shown again however it opens next, a controlled owner's own open included.
@@ -289,6 +292,110 @@ function useUnwrapped(child: React.ReactElement): React.ReactElement {
   }
 }
 
+/** How long after a tooltip closes the next HoverTooltip opens without its delay, in milliseconds. */
+const WARM_FOR = 400;
+
+/**
+ * A hint over words that are already on the page, such as a number or a cut-off address in a table cell: it opens
+ * while a mouse rests on the element and adds nothing else. The element is not a tooltip trigger (no button type, no
+ * aria-describedby, no focus stop), since a screen reader and the keyboard reach its words themselves, and a plain
+ * span or div has no name for a trigger to carry. So anything only the hint says belongs on the page as well, as
+ * sr-only text beside the words. `when` is asked as the pointer arrives, and the hint opens only if it says yes, as a
+ * TruncatedText does for text that was really cut. It opens after the delay, at once while another tooltip is open or
+ * was a moment ago, and a scroll around the element closes it like any hovered tooltip.
+ */
+function HoverTooltip({
+  label,
+  side,
+  align,
+  delay = 300,
+  when,
+  contentClassName,
+  children,
+}: {
+  /** The hint. Nothing, an empty string or false leaves the child as it is. */
+  label: React.ReactNode;
+  side?: React.ComponentProps<typeof TooltipContent>["side"];
+  align?: React.ComponentProps<typeof TooltipContent>["align"];
+  delay?: number;
+  /** Whether the hint should open for the element now. */
+  when?: (element: HTMLElement) => boolean;
+  contentClassName?: string;
+  /** One element that takes a ref and pointer handlers, such as a span or a div. */
+  children: React.ReactElement;
+}) {
+  children = useUnwrapped(children);
+  const [controller] = React.useState(() => TooltipPrimitive.createTooltipController());
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = () => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  React.useEffect(() => stop, []);
+  const shown = label !== null && label !== undefined && label !== false && label !== "";
+  if (!shown) return children;
+  const own = children.props as {
+    ref?: React.Ref<HTMLElement>;
+    onPointerEnter?: React.PointerEventHandler<HTMLElement>;
+    onPointerLeave?: React.PointerEventHandler<HTMLElement>;
+  };
+  return (
+    <Tooltip controller={controller}>
+      <HoverAnchor
+        element={children}
+        onPointerEnter={(event) => {
+          own.onPointerEnter?.(event);
+          const element = event.currentTarget;
+          // A touch has no hover to rest; a scroll carrying rows under a resting pointer is not one either.
+          if (event.pointerType === "touch" || scrolledAround(element)) return;
+          if (when && !when(element)) return;
+          stop();
+          const open = () => {
+            timer.current = null;
+            void controller.open({ anchor: element });
+          };
+          if (openTooltips.size > 0 || performance.now() - lastClosedAt < WARM_FOR) open();
+          else timer.current = setTimeout(open, delay);
+        }}
+        onPointerLeave={(event) => {
+          own.onPointerLeave?.(event);
+          stop();
+          if (controller.isOpen()) controller.close();
+        }}
+      />
+      <TooltipContent side={side} align={align} className={contentClassName}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** HoverTooltip's element with its handlers, handed to the Tooltip around it as the element a scroll is measured by. */
+function HoverAnchor({
+  element,
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  element: React.ReactElement;
+  onPointerEnter: React.PointerEventHandler<HTMLElement>;
+  onPointerLeave: React.PointerEventHandler<HTMLElement>;
+}) {
+  const setTriggerElement = React.useContext(TooltipTriggerElementContext);
+  const ref = (element.props as { ref?: React.Ref<HTMLElement> }).ref;
+  const setRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      setTriggerElement?.(node);
+      return assignRef(ref, node);
+    },
+    [setTriggerElement, ref],
+  );
+  return React.cloneElement(element as React.ReactElement<Record<string, unknown>>, {
+    ref: setRef,
+    onPointerEnter,
+    onPointerLeave,
+  });
+}
+
 /**
  * A tooltip around one element, in one line: `<LabelTooltip label="Archive (E)"><button …/></LabelTooltip>`. It is
  * what IconButton uses for its label, and the way to give a hint to any other element that would have used the
@@ -354,4 +461,4 @@ function LabelTooltip({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, LabelTooltip };
+export { Tooltip, TooltipTrigger, TooltipContent, LabelTooltip, HoverTooltip };
