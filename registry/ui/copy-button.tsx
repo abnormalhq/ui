@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -15,10 +14,14 @@ type Anchor = { x: number; y: number; below: boolean };
 /** The bubble needs about this much room above the button; with less, it opens below. */
 const BUBBLE_ROOM = 32;
 
+/** The gap between the button's edge and the bubble. */
+const BUBBLE_GAP = 6;
+
 /**
  * Copies a value and shows how it went. The icon turns into a check or a cross for 1.5 seconds, and an icon-only
- * button also pops a small bubble, since it has no text to change. The bubble is attached to body and placed by
- * viewport coordinates, so a clipping container (a scrolling table, a floating window) cannot cut it off.
+ * button also pops a small bubble, since it has no text to change. The bubble opens in the browser's top layer, placed by
+ * viewport coordinates, so a clipping container (a scrolling table) cannot cut it off and a dialog, popover or floating
+ * window the button sits in cannot cover it.
  * The button keeps its name throughout; a status region announces the outcome once, so a screen reader does not
  * hear it a second time as a name change. With children it is a text button ("Copy address") and shows no bubble.
  * Without `write` it uses the Clipboard API, and where there is none (a page served over plain HTTP, such as an
@@ -114,6 +117,7 @@ function CopyButton({
   const [feedback, setFeedback] = React.useState<Feedback>("idle");
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
   const reset = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const bubble = React.useRef<HTMLSpanElement>(null);
   const mounted = React.useRef(false);
   React.useEffect(() => {
     mounted.current = true;
@@ -130,6 +134,17 @@ function CopyButton({
     clearTimeout(reset.current);
     reset.current = setTimeout(() => setFeedback("idle"), 1500);
   };
+
+  const bubbleShown = feedback !== "idle" && anchor !== null;
+  React.useLayoutEffect(() => {
+    const element = bubble.current;
+    // Without the Popover API (a test DOM) the bubble stays in the page, placed the same way.
+    if (!element || typeof element.showPopover !== "function") return;
+    // Each copy shows it again, so it goes above whatever rose since the last one: a mail window raised by this very
+    // press, a dialog or a popover opened in between. The top layer stacks in the order things were shown.
+    if (element.matches(":popover-open")) element.hidePopover();
+    element.showPopover();
+  }, [bubbleShown, anchor]);
 
   const Icon = feedback === "copied" ? CheckIcon : feedback === "failed" ? XIcon : CopyIcon;
   const outcome = feedback === "copied" ? copiedLabel : feedback === "failed" ? failedLabel : "";
@@ -183,23 +198,21 @@ function CopyButton({
           {children}
         </Button>
       </LabelTooltip>
-      {iconOnly &&
-        feedback !== "idle" &&
-        anchor &&
-        createPortal(
-          <span
-            aria-hidden="true"
-            data-slot="copy-button-bubble"
-            style={{ left: anchor.x, top: anchor.y }}
-            className={cn(
-              "pointer-events-none fixed z-floating -translate-x-1/2 rounded-control bg-foreground px-2 py-1 text-xs leading-none font-medium whitespace-nowrap text-background",
-              anchor.below ? "mt-1.5" : "-mt-1.5 -translate-y-full",
-            )}
-          >
-            <span className="block animate-pop">{outcome}</span>
-          </span>,
-          document.body,
-        )}
+      {iconOnly && feedback !== "idle" && anchor && (
+        <span
+          ref={bubble}
+          popover="manual"
+          aria-hidden="true"
+          data-slot="copy-button-bubble"
+          style={{ left: anchor.x, top: anchor.below ? anchor.y + BUBBLE_GAP : anchor.y - BUBBLE_GAP }}
+          className={cn(
+            "pointer-events-none fixed inset-auto m-0 -translate-x-1/2 overflow-visible rounded-control border-0 bg-foreground px-2 py-1 font-sans text-xs leading-none font-medium tracking-normal whitespace-nowrap text-background normal-case",
+            !anchor.below && "-translate-y-full",
+          )}
+        >
+          <span className="block animate-pop">{outcome}</span>
+        </span>
+      )}
       <span role="status" className="sr-only">
         {outcome}
       </span>
