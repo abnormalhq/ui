@@ -104,7 +104,7 @@
       "name": "brand-mark",
       "type": "registry:ui",
       "title": "Brand Mark",
-      "description": "The abnormal tile, the wordmark and the mark's arrow.",
+      "description": "The abnormal tile, the wordmark, the product marks and the outbound-link arrow.",
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
