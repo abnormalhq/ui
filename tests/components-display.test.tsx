@@ -629,6 +629,35 @@ test("a controlled tooltip a keyboard-focused control around its trigger opened 
   assert.equal(shown(), true);
 });
 
+test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewhere open", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <>
+      <InfoHint label="About quotas">Resets on the 1st</InfoHint>
+      <div data-testid="list">
+        <IconButton label="Mailboxes">
+          <svg aria-hidden="true" />
+        </IconButton>
+      </div>
+    </>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const hint = button("About quotas");
+  const open = () =>
+    [...document.querySelectorAll('[data-slot="tooltip-content"][data-open]')].map((element) => element.textContent);
+
+  // A Tab onto the hint, then Enter: its note opens on keyboard focus.
+  await act(async () => hint.focus());
+  await click(hint);
+  assert.deepEqual(open(), ["Resets on the 1st"]);
+  // The list scrolls a button under the resting pointer. The note is warm, so the button's tooltip would open at once
+  // and take over; the hover is turned down before it can close the note.
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  await pointerOver(button("Mailboxes"));
+  await wait(50);
+  assert.deepEqual(open(), ["Resets on the 1st"]);
+});
+
 test("a hovered tooltip closes when the list it sits in scrolls, though the list has keyboard focus", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   const { container } = await mount(

@@ -43,6 +43,21 @@ function watch(doc: Document) {
   // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
   doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
   doc.addEventListener("focusin", focusArrived, { capture: true });
+  doc.addEventListener("pointerenter", pointerArrived, { capture: true });
+}
+
+/** Every mounted TooltipTrigger's element, for a scroll to turn down the hover the browser reports on it. */
+const triggerElements = new WeakSet<Element>();
+
+/**
+ * A trigger a scroll carries under the resting pointer is not hovered, so UI SDK never hears that pointer. Turning the
+ * hover down in onOpenChange comes too late when another tooltip is open: the next one then opens at once and closes
+ * the open one before it asks, so a tooltip open on keyboard focus elsewhere would close for a hover that is turned
+ * down. Heard on the way down to the trigger, before UI SDK's own listener on it.
+ */
+function pointerArrived(event: Event) {
+  const target = event.target;
+  if (target instanceof Element && triggerElements.has(target) && scrolledAround(target)) event.stopPropagation();
 }
 
 function scrolled(event: Event) {
@@ -200,6 +215,7 @@ function TooltipTrigger({ ref, ...props }: React.ComponentProps<typeof TooltipPr
   const setTriggerElement = React.useContext(TooltipTriggerElementContext);
   const setRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
+      if (node) triggerElements.add(node);
       setTriggerElement?.(node);
       return assignRef(ref, node);
     },
