@@ -1,5 +1,5 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, hover as pointerOver, render } from "./support/render.tsx";
+import { click, hover as pointerOver, render, unhover } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import * as React from "react";
@@ -18,7 +18,7 @@ import { InfoHint } from "@/components/ui/info-hint";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SortableHead } from "@/components/ui/table";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
-import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { HoverTooltip, LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toggle } from "@/components/ui/toggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -426,6 +426,68 @@ test("a TruncatedText shows its tooltip only when the text was cut", async () =>
   const cut = await mount(<TruncatedText text="A subject far too long for its column" />);
   await hoverFor(cut.container.querySelector('[data-slot="truncated-text"]')!);
   assert.equal(tooltip()?.textContent?.includes("A subject far too long for its column"), true);
+});
+
+// The cut text is on the page whole, so its span stays plain text: no button type, nothing pointing at the tooltip, no
+// focus stop, and so no tooltip trigger without a name of its own, which UI SDK warns about in development.
+test("a TruncatedText leaves its span plain text, with nothing of a tooltip trigger on it", async () => {
+  overflowing("width", true);
+  const warn = mock.method(console, "warn", () => {});
+  const { container } = await mount(<TruncatedText text="A subject far too long for its column" />);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  const span = container.querySelector('[data-slot="truncated-text"]')!;
+  for (const name of ["type", "aria-describedby", "aria-labelledby", "tabindex"])
+    assert.equal(span.hasAttribute(name), false, name);
+  assert.deepEqual(
+    warn.mock.calls.map((call) => String(call.arguments[0])).filter((text) => text.includes("accessible name")),
+    [],
+  );
+});
+
+test("a HoverTooltip opens over plain words on a resting mouse and closes as it leaves, but not for a touch", async () => {
+  const { container } = await mount(
+    <HoverTooltip label="42% · fetched 5 minutes ago">
+      <span data-testid="usage">120 MB / 1 GB</span>
+    </HoverTooltip>,
+  );
+  const words = container.querySelector('[data-testid="usage"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]');
+  await act(async () => {
+    words.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "touch" }));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  });
+  assert.equal(open(), null);
+  await pointerOver(words);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+  assert.equal(open()?.textContent, "42% · fetched 5 minutes ago");
+  assert.equal(words.hasAttribute("aria-describedby"), false);
+  await unhover(words);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+  assert.equal(open(), null);
+});
+
+test("a scroll around a HoverTooltip's words hides it at once, and a hover while it scrolls opens none", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      {["120 MB", "80 MB"].map((usage) => (
+        <HoverTooltip key={usage} label={`${usage} used`}>
+          <span>{usage}</span>
+        </HoverTooltip>
+      ))}
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const [first, second] = list.querySelectorAll("span");
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+  await pointerOver(first!);
+  await wait(350);
+  assert.equal(open(), "120 MB used");
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), null);
+  await pointerOver(second!);
+  await wait(350);
+  assert.equal(open(), null);
 });
 
 test("a CodeBlock's copy button copies its code, and its title names the block", async () => {
