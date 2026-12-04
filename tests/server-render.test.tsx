@@ -43,7 +43,7 @@ import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { rowActionClassName } from "@/components/ui/table-row";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 test("a Tooltip renders with no provider around it", () => {
   const html = renderToStaticMarkup(
@@ -53,6 +53,24 @@ test("a Tooltip renders with no provider around it", () => {
     </Tooltip>,
   );
   assert.match(html, /data-slot="tooltip-trigger"[^>]*>Info</);
+});
+
+test("a tooltip in a paragraph keeps the paragraph whole", () => {
+  // A describing tooltip stays in the markup while closed, beside its trigger: a div there would end the paragraph
+  // when the browser parses the page, and the page would not hydrate.
+  const html = renderToStaticMarkup(
+    <p>
+      Seen{" "}
+      <LabelTooltip label="3 December 2026, 21:04">
+        <span>an hour ago</span>
+      </LabelTooltip>
+    </p>,
+  );
+  assert.match(
+    html,
+    /<span[^>]*data-slot="tooltip-content"[^>]*><span[^>]*>3 December 2026, 21:04<\/span><\/span><\/p>$/,
+  );
+  assert.doesNotMatch(html, /<div/);
 });
 
 test("CardTitle is an h2 unless the page asks for another level", () => {

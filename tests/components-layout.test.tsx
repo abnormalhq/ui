@@ -96,6 +96,45 @@ test("a click on a tab focuses it without scrolling the page, and opens it", asy
   assert.equal(shownPanel()!.textContent, "Four records");
 });
 
+test("arrow keys focus a tab without the browser's scroll, and bring back a tab a scrolling box hides", async () => {
+  await mount(<div style={{ overflowY: "auto" }}>{tabs()}</div>);
+  const body = document.querySelector<HTMLElement>('[role="tablist"]')!.closest<HTMLElement>("div[style]")!;
+  Object.defineProperties(body, { scrollHeight: { value: 1000 }, clientHeight: { value: 200 } });
+  let tabTop = 150;
+  mock.method(HTMLElement.prototype, "getBoundingClientRect", function (this: HTMLElement) {
+    return this === body ? new DOMRect(0, 100, 400, 200) : new DOMRect(0, tabTop, 80, 36);
+  });
+  const revealed = mock.fn();
+  mock.method(HTMLElement.prototype, "scrollIntoView", revealed);
+  // The browser scrolls a box to the top as it focuses a tab in a sticky row inside it, unless told not to.
+  const calls: (FocusOptions | undefined)[] = [];
+  const focus = HTMLElement.prototype.focus;
+  mock.method(HTMLElement.prototype, "focus", function (this: HTMLElement, options?: FocusOptions) {
+    calls.push(options);
+    if (!options?.preventScroll) body.scrollTop = 0;
+    focus.call(this, options);
+  });
+  await act(async () => tab("General").focus({ preventScroll: true }));
+
+  body.scrollTop = 300;
+  calls.length = 0;
+  await press(tab("General"), "ArrowRight");
+  assert.equal(focused(), "DNS");
+  assert.ok(calls.length > 0 && calls.every((options) => options?.preventScroll === true));
+  assert.equal(body.scrollTop, 300);
+  assert.equal(revealed.mock.callCount(), 0, "a tab in sight stays where it is");
+
+  // A tab above the box's top edge is in the window but out of sight, as under a drawer's fixed header.
+  tabTop = 40;
+  await press(tab("DNS"), "ArrowRight");
+  assert.equal(focused(), "Billing");
+  assert.equal(revealed.mock.callCount(), 1);
+  assert.deepEqual(revealed.mock.calls[0]!.arguments, [{ block: "nearest", inline: "nearest" }]);
+  // Once the key is handled, a tab focuses as it always does.
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  assert.equal(Object.hasOwn(tab("DNS"), "focus"), false);
+});
+
 test("arrow keys move between tabs and open them, and wrap around the ends", async () => {
   const onValueChange = mock.fn();
   await mount(tabs({ onValueChange }));

@@ -74,12 +74,16 @@ function DropdownMenuItem({
   );
 }
 
-/** A setting turned on and off from the menu. `value` names it in the menu's own onCheckedChange; it defaults to an id. */
+/**
+ * A setting turned on and off from the menu. `value` names it in the menu's own onCheckedChange; it defaults to an id.
+ * Choosing it closes the menu, as every other item does; `closeOnSelect={false}` keeps the menu open to set several.
+ */
 function DropdownMenuCheckboxItem({
   className,
   children,
   inset,
   value,
+  closeOnSelect = true,
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>, "value" | "children"> & {
   children?: React.ReactNode;
@@ -90,6 +94,7 @@ function DropdownMenuCheckboxItem({
   return (
     <MenuPrimitive.MenuCheckboxItem
       value={value ?? id}
+      closeOnSelect={closeOnSelect}
       data-inset={inset}
       className={cn(itemClassName, "pr-8", className)}
       {...props}
@@ -108,17 +113,24 @@ function DropdownMenuRadioGroup({ ...props }: React.ComponentProps<typeof MenuPr
   return <MenuPrimitive.MenuRadioGroup {...props} />;
 }
 
+/** One choice of a radio group. Choosing it closes the menu, as every other item does, unless `closeOnSelect={false}`. */
 function DropdownMenuRadioItem({
   className,
   children,
   inset,
+  closeOnSelect = true,
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.MenuRadioItem>, "children"> & {
   children?: React.ReactNode;
   inset?: boolean;
 }) {
   return (
-    <MenuPrimitive.MenuRadioItem data-inset={inset} className={cn(itemClassName, "pr-8", className)} {...props}>
+    <MenuPrimitive.MenuRadioItem
+      data-inset={inset}
+      closeOnSelect={closeOnSelect}
+      className={cn(itemClassName, "pr-8", className)}
+      {...props}
+    >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <MenuPrimitive.MenuItemIndicator>
           <CheckIcon />

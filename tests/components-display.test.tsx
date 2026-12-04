@@ -26,8 +26,11 @@ import { TimeSeriesChart } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -91,6 +94,24 @@ test("a Field ties its label, control and hint together, and the error takes the
   assert.equal(container.querySelector('[data-slot="field"]')?.hasAttribute("data-invalid"), true);
 });
 
+test("a FieldControl reads a control that arrives as a lazy reference, as a server component's child does", async () => {
+  const element = <input name="address" aria-describedby="rules" />;
+  // What React's server components hand a client component: a lazy node whose payload has already resolved.
+  const payload = Object.assign(Promise.resolve(element), { status: "fulfilled", value: element });
+  const lazy = { $$typeof: Symbol.for("react.lazy"), _payload: payload, _init: () => element };
+  const { container } = await mount(
+    <Field>
+      <FieldLabel>Address</FieldLabel>
+      <FieldControl render={lazy as unknown as React.ReactElement} />
+      <FieldHint>Letters and dots.</FieldHint>
+    </Field>,
+  );
+  const input = container.querySelector("input")!;
+  const hint = container.querySelector<HTMLElement>('[data-slot="field-message"]')!;
+  assert.equal(container.querySelector("label")!.htmlFor, input.id);
+  assert.deepEqual(input.getAttribute("aria-describedby")?.split(" "), ["rules", hint.id]);
+});
+
 test("a SwitchField's name labels the switch and its line describes it, and a click on the name toggles it", async () => {
   const onCheckedChange = mock.fn();
   const { container } = await mount(
@@ -103,6 +124,44 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   await click(label);
   assert.equal(control.getAttribute("aria-checked"), "true");
   assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+});
+
+test("choosing a menu's radio or checkbox item closes it, unless the item says to stay open", async () => {
+  const onOpenChange = mock.fn();
+  const onValueChange = mock.fn();
+  const onCheckedChange = mock.fn();
+  await mount(
+    <DropdownMenu open onOpenChange={onOpenChange}>
+      <DropdownMenuTrigger render={<button type="button" />}>View</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup value="comfortable" onValueChange={onValueChange}>
+          <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuCheckboxItem checked={false} onCheckedChange={onCheckedChange} closeOnSelect={false}>
+          Wrap lines
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={false}>Show previews</DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const item = (name: string) => {
+    const match = [...document.querySelectorAll('[role="menuitemradio"], [role="menuitemcheckbox"]')].find(
+      (element) => element.textContent?.trim() === name,
+    );
+    assert.ok(match, `an item named ${name}`);
+    return match;
+  };
+  const closes = () => onOpenChange.mock.calls.filter(({ arguments: [open] }) => open === false).length;
+
+  await click(item("Wrap lines"));
+  assert.equal(onCheckedChange.mock.callCount(), 1);
+  assert.equal(closes(), 0);
+  await click(item("Compact"));
+  assert.equal(onValueChange.mock.calls[0]?.arguments[0], "compact");
+  assert.equal(closes(), 1);
+  await click(item("Show previews"));
+  assert.equal(closes(), 2);
 });
 
 test("a disabled menu half of a split button is the tooltip wrapper's child, which the group's corner rule reaches", async () => {
@@ -400,7 +459,7 @@ test("a Progress bar that stopped or finished turns grey with tone=muted, and ke
   assert.equal(root.dataset.tone, "muted");
   assert.match(bar.className, /bg-muted-foreground/);
   assert.doesNotMatch(bar.className, /bg-signal/);
-  assert.equal(bar.style.transform, "translateX(-60%)");
+  assert.equal(bar.style.width, "40%");
 });
 
 test("a SelectionBar without onSelectAll has no checkbox, and keeps its count, actions and clear button", async () => {

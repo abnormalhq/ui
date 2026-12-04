@@ -338,6 +338,7 @@ function SidebarItem({
   render,
   hint,
   className,
+  children,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> & {
   /** The row's icon; it is hidden from assistive technology, which reads `label`. */
@@ -356,6 +357,8 @@ function SidebarItem({
   render?: RenderProp;
   /** Shown after the name in the tooltip, such as the shortcut; with one the expanded row shows it in a tooltip too. */
   hint?: React.ReactNode;
+  /** More of the row after the count and dot, such as a status light the project places itself or a visually hidden word. */
+  children?: React.ReactNode;
 }) {
   const { collapsed } = useSidebar();
   // Open for the layout it opened in: folding or unfolding under an open tooltip closes it, so the other layout does
@@ -428,6 +431,7 @@ function SidebarItem({
               )}
             />
           )}
+          {children}
         </>
       ),
     },

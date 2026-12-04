@@ -48,10 +48,58 @@ const TABS_TRIGGER_VARIANTS = {
   chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-selected:border-transparent data-selected:bg-secondary data-selected:text-foreground",
 };
 
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+
+// Brings a tab the keys moved to into view without the browser's focus scroll. That scroll moves a tab in a sticky row
+// back to the row's resting place, so on a long settings page scrolled down the row jumped on every arrow key. The row
+// scrolls sideways just far enough to show the tab, and the page or a box around the row scrolls only when the row is out
+// of sight: outside the window, or outside a scrolling box around it, such as a drawer's body under its fixed header.
+function reveal(list: HTMLElement, tab: HTMLElement) {
+  const view = list.ownerDocument.defaultView;
+  // The row, or the strip it sits in, such as a ScrollArea's viewport.
+  let strip: HTMLElement | null = list;
+  while (strip && !(strip.scrollWidth > strip.clientWidth && view?.getComputedStyle(strip).overflowX !== "visible")) {
+    strip = strip.parentElement;
+  }
+  const { left, right, top, bottom } = tab.getBoundingClientRect();
+  if (strip && strip !== list.ownerDocument.scrollingElement) {
+    const row = strip.getBoundingClientRect();
+    if (left < row.left) strip.scrollLeft -= row.left - left;
+    else if (right > row.right) strip.scrollLeft += right - row.right;
+  }
+  let shownTop = 0;
+  let shownBottom = view?.innerHeight ?? 0;
+  for (let box = list.parentElement; box && box !== list.ownerDocument.scrollingElement; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight || view?.getComputedStyle(box).overflowY === "visible") continue;
+    const shown = box.getBoundingClientRect();
+    shownTop = Math.max(shownTop, shown.top + box.clientTop);
+    shownBottom = Math.min(shownBottom, shown.top + box.clientTop + box.clientHeight);
+  }
+  if (top < shownTop || bottom > shownBottom) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
+// UI SDK moves the focus between tabs with a plain focus(), as the key is handled, or a moment later for a tab that is
+// not ready. For that while, each tab of the list focuses without scrolling and is then brought into view by reveal().
+function focusWithoutScroll(list: HTMLElement) {
+  const held = [...list.querySelectorAll<HTMLElement>('[role="tab"]')].map((tab) => {
+    const focus = (options?: FocusOptions) => {
+      HTMLElement.prototype.focus.call(tab, { ...options, preventScroll: true });
+      if (tab.ownerDocument.activeElement === tab) reveal(list, tab);
+    };
+    tab.focus = focus;
+    return [tab, focus] as const;
+  });
+  setTimeout(() => {
+    // A later key holds the tabs for its own while.
+    for (const [tab, focus] of held) if (tab.focus === focus) delete (tab as { focus?: unknown }).focus;
+  }, 100);
+}
+
 /** The row scrolls sideways when the tabs do not fit, without a scrollbar of its own: arrow keys bring a tab into view. */
 function TabsList({
   className,
   variant = "underline",
+  onKeyDownCapture,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.TabsList>, "children"> & {
@@ -67,6 +115,15 @@ function TabsList({
         TABS_LIST_VARIANTS[variant],
         className,
       )}
+      // In the capture phase, so the tabs focus without scrolling before UI SDK handles the key on the tab.
+      onKeyDownCapture={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDownCapture?.(event);
+        const list = event.currentTarget;
+        if (event.defaultPrevented || !MOVE_KEYS.has(event.key)) return;
+        // A vertical list scrolls down to its tab on purpose.
+        if (list.getAttribute("data-orientation") === "vertical") return;
+        focusWithoutScroll(list);
+      }}
       {...props}
     >
       <TabsListContext.Provider value={variant}>{children}</TabsListContext.Provider>
