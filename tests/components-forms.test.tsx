@@ -506,6 +506,25 @@ test("a Toaster's toasts stay usable over a modal dialog, and a press on one lea
   assert.equal(onOpenChange.mock.callCount(), 0);
 });
 
+test("the copy button's bubble opens in the top layer, above a modal dialog the button sits in", async () => {
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+  await mount(
+    <Dialog open>
+      <DialogContent closeLabel="Close">
+        <DialogTitle>Mailbox</DialogTitle>
+        <CopyButton text="terko@example.com" label="Copy address" copiedLabel="Copied" failedLabel="Copy failed" />
+      </DialogContent>
+    </Dialog>,
+  );
+  await click(named("Copy address"));
+  const bubble = one('[data-slot="copy-button-bubble"]');
+  assert.equal(bubble.textContent, "Copied");
+  // It stays beside the button, inside the dialog, rather than under it at the end of the body.
+  assert.ok(bubble.closest('[role="dialog"]'));
+  assert.equal(bubble.getAttribute("popover"), "manual");
+  if (typeof bubble.showPopover === "function") assert.ok(bubble.matches(":popover-open"));
+});
+
 test("the copy button tells the page how the copy went, with the text or the error", async () => {
   const onCopied = mock.fn();
   const onCopyFailed = mock.fn();
