@@ -14,6 +14,7 @@ import { SelectionBar } from "@/components/ui/selection-bar";
 import { Tag, TagList } from "@/components/ui/tag";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import { IconButton } from "@/components/ui/icon-button";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SortableHead } from "@/components/ui/table";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
@@ -552,7 +553,7 @@ test("a scroll around a hovered tooltip's trigger hides it at once, and a hover 
   );
   const list = container.querySelector('[data-testid="list"]')!;
   const [first, second] = list.querySelectorAll('[role="option"]');
-  const content = () => document.querySelector('[data-slot="tooltip-content"][data-open]');
+  const content = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"][data-open]');
   // The open tooltip's words, or null: comparing elements would print a whole document when a check fails.
   const open = () => content()?.textContent ?? null;
 
@@ -567,13 +568,74 @@ test("a scroll around a hovered tooltip's trigger hides it at once, and a hover 
   const hint = content()!;
   await act(async () => list.dispatchEvent(new Event("scroll")));
   assert.equal(open(), null);
-  assert.equal(hint.hasAttribute("data-scrolled-away"), true);
+  // Out of the page at once: no fade-out is left running beside the row.
+  assert.equal(hint.hidden, true);
   assert.match(hint.className, /data-scrolled-away:invisible/);
 
   // A row the list brings under the resting pointer opens nothing while it scrolls, though one was open a moment ago.
   await pointerOver(second!);
   await wait(350);
   assert.equal(open(), null);
+});
+
+test("a controlled tooltip that takes every change it is asked for stays shut while its list scrolls", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  function Controlled() {
+    // As a sidebar row does: whatever the tooltip asks for becomes its open state.
+    const [open, setOpen] = useState(false);
+    return (
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger render={<div role="option" aria-selected={false} />}>@b.example</TooltipTrigger>
+        <TooltipContent>@b.example</TooltipContent>
+      </Tooltip>
+    );
+  }
+  const { container } = await mount(
+    <div data-testid="list">
+      <LabelTooltip label="@a.example">
+        <div role="option" aria-selected={false}>
+          @a.example
+        </div>
+      </LabelTooltip>
+      <Controlled />
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const [first, second] = list.querySelectorAll('[role="option"]');
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await pointerOver(first!);
+  await wait(350);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  await pointerOver(second!);
+  await wait(350);
+  assert.equal(open(), null);
+});
+
+test("an InfoHint a scroll closed shows again on a press, and a scroll closes the pressed note too", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <InfoHint label="About quotas">Resets on the 1st</InfoHint>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const hint = button("About quotas");
+  const note = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')!;
+  const shown = () => note().hasAttribute("data-open") && !note().hasAttribute("data-scrolled-away");
+
+  await pointerOver(hint);
+  await wait(350);
+  assert.equal(shown(), true);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(note().hasAttribute("data-open"), false);
+
+  await wait(200);
+  await click(hint, { detail: 1 });
+  assert.equal(shown(), true);
+  await wait(200);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(note().hasAttribute("data-open"), false);
 });
 
 test("a LabelTooltip with no label, or inside a TooltipTrigger, adds nothing", async () => {

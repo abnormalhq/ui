@@ -456,6 +456,7 @@
   "tooltip": {
     "Set inside a TooltipTrigger, so an IconButton or LabelTooltip within one does not add a second tooltip.": "在 TooltipTrigger 内设置，使其中的 IconButton 或 LabelTooltip 不再叠加第二个提示。",
     "Hands the Tooltip around it its content element, so a scroll can hide it at once.": "把内容元素交给外层的 Tooltip，以便滚动时能立即隐藏它。",
+    "Hands the Tooltip around it its trigger element, for a scroll to test when no event says where it opened.": "把触发元素交给外层的 Tooltip；没有事件说明提示从哪里打开时，滚动用它来判断。",
     "Points a ref passed to a part at its element, beside the part's own.": "让传给部件的 ref 也指向它的元素，与部件自己的 ref 并存。",
     "How long after a scroll a hover does not open a tooltip, in milliseconds. While a list scrolls under a resting pointer, the browser sends the rows it passes pointer events, and each would open its tooltip at once, since another was open a moment ago.": "滚动后多长时间内悬停不打开提示，单位毫秒。列表在静止的指针下滚动时，浏览器会给经过的每一行发送指针事件；由于刚有提示打开过，每一行都会立即打开自己的提示。",
     "The tooltips a hover or a press opened, which a scroll around their trigger closes; each stays until it fades.": "由悬停或按下打开的提示，触发元素外层滚动时将其关闭；每个提示在淡出结束前一直保留在这里。",
