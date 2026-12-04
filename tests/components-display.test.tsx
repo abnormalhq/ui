@@ -578,6 +578,71 @@ test("a scroll around a hovered tooltip's trigger hides it at once, and a hover 
   assert.equal(open(), null);
 });
 
+test("a hovered tooltip whose trigger then gets keyboard focus stays through a scroll", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <IconButton label="Mailboxes">
+        <svg aria-hidden="true" />
+      </IconButton>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await pointerOver(button("Mailboxes"));
+  await wait(350);
+  assert.equal(open(), "Mailboxes");
+  // A Tab onto the hovered button: the tooltip stays open without asking again, and focus now holds it.
+  await act(async () => button("Mailboxes").focus());
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), "Mailboxes");
+});
+
+test("a tooltip whose trigger took focus from the pointer closes on a scroll, though a later key makes it focus-visible", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <InfoHint label="About quotas">Resets on the 1st</InfoHint>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const hint = button("About quotas");
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]') !== null;
+
+  await pointerOver(hint);
+  await wait(350);
+  assert.equal(open(), true);
+  // Focus from a press, which is not focus-visible; a browser starts matching it only on a later key, like PageDown.
+  const matches = Element.prototype.matches;
+  mock.method(Element.prototype, "matches", function (this: Element, selector: string) {
+    return selector === ":focus-visible" ? false : matches.call(this, selector);
+  });
+  await act(async () => hint.focus());
+  mock.restoreAll();
+  assert.equal(hint.matches(":focus-visible"), true);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), false);
+});
+
+test("an InfoHint reopened by keyboard before any tooltip opened stays through a scroll while focus is on it", async () => {
+  const { container } = await mount(
+    <div data-testid="list">
+      <InfoHint label="About quotas">Resets on the 1st</InfoHint>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const hint = button("About quotas");
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]') !== null;
+
+  // A Tab onto the button, then Enter, which arrives as a click with no press behind it.
+  await act(async () => hint.focus());
+  await click(hint);
+  assert.equal(open(), true);
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), true);
+});
+
 test("a controlled tooltip that takes every change it is asked for stays shut while its list scrolls", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   function Controlled() {

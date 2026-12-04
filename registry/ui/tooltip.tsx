@@ -33,6 +33,18 @@ const openTooltips = new Set<OpenTooltip>();
 const lastScroll = { at: -Infinity, scroller: null as Node | null };
 const watchedDocuments = new WeakSet<Document>();
 
+/**
+ * Starts listening in a document, once: from the first Tooltip that mounts there, so focus that arrives before any
+ * tooltip opens is known too.
+ */
+function watch(doc: Document) {
+  if (watchedDocuments.has(doc)) return;
+  watchedDocuments.add(doc);
+  // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
+  doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
+  doc.addEventListener("focusin", focusArrived, { capture: true });
+}
+
 function scrolled(event: Event) {
   const target = event.target;
   const scroller = target instanceof Document ? target.documentElement : target instanceof Node ? target : null;
@@ -40,8 +52,34 @@ function scrolled(event: Event) {
   lastScroll.at = performance.now();
   lastScroll.scroller = scroller;
   for (const tooltip of openTooltips) {
-    if (tooltip.trigger && scroller.contains(tooltip.trigger)) tooltip.close();
+    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger)) tooltip.close();
   }
+}
+
+/**
+ * The element that last took focus by keyboard, read as focus arrives: a browser starts matching `:focus-visible` on a
+ * button a click focused once a key such as PageDown is pressed, though the focus came from the pointer.
+ */
+let keyboardFocus: WeakRef<Element> | null = null;
+
+function focusArrived(event: Event) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  try {
+    keyboardFocus = target.matches(":focus-visible") ? new WeakRef(target) : null;
+  } catch {
+    keyboardFocus = null;
+  }
+}
+
+/**
+ * Whether focus came by keyboard to `trigger` or inside it, and is still there. A hovered tooltip whose trigger then
+ * gets a Tab stays open without asking again, so it is still registered as hovered; with focus on its trigger it stays
+ * through a scroll, as one opened by focus does.
+ */
+function keyboardFocused(trigger: Element) {
+  const focused = trigger.ownerDocument.activeElement;
+  return !!focused && trigger.contains(focused) && keyboardFocus?.deref() === focused;
 }
 
 /** Whether something around `node` scrolled a moment ago. */
@@ -91,12 +129,7 @@ function Tooltip({
   };
   const register = (trigger: Element | null) => {
     unregister();
-    const doc = trigger?.ownerDocument ?? content.current?.ownerDocument ?? document;
-    if (!watchedDocuments.has(doc)) {
-      watchedDocuments.add(doc);
-      // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
-      doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
-    }
+    watch(trigger?.ownerDocument ?? content.current?.ownerDocument ?? document);
     const entry: OpenTooltip = {
       trigger: trigger ?? triggerElement.current,
       content,
@@ -109,7 +142,10 @@ function Tooltip({
     registered.current = entry;
     openTooltips.add(entry);
   };
-  React.useEffect(() => unregister, []);
+  React.useEffect(() => {
+    watch(triggerElement.current?.ownerDocument ?? document);
+    return unregister;
+  }, []);
   // A controlled tooltip its owner opened without asking is closed by a scroll too, unless it opened on focus.
   React.useEffect(() => {
     if (props.open && !registered.current && openReason.current !== "trigger-focus") register(null);
