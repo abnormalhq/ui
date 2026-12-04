@@ -506,7 +506,7 @@ test("a Toaster's toasts stay usable over a modal dialog, and a press on one lea
   assert.equal(onOpenChange.mock.callCount(), 0);
 });
 
-test("the copy button's bubble opens in the top layer, above a modal dialog the button sits in", async () => {
+test("the copy button's bubble opens in the top layer, above a modal dialog the button sits in, placed against the button", async () => {
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
   await mount(
     <Dialog open>
@@ -523,6 +523,8 @@ test("the copy button's bubble opens in the top layer, above a modal dialog the 
   assert.ok(bubble.closest('[role="dialog"]'));
   assert.equal(bubble.getAttribute("popover"), "manual");
   if (typeof bubble.showPopover === "function") assert.ok(bubble.matches(":popover-open"));
+  // UI SDK places it against the button, above it unless there is no room, so it moves with the button.
+  assert.match(bubble.dataset.side ?? "", /^(top|bottom)$/);
 });
 
 test("the copy button tells the page how the copy went, with the text or the error", async () => {

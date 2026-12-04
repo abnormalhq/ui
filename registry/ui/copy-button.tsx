@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { position } from "@ui-sdk/core";
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -8,20 +9,15 @@ import { LabelTooltip } from "@/components/ui/tooltip";
 
 type Feedback = "idle" | "copied" | "failed";
 
-/** Where the bubble points: the middle of the button's top edge, or of its bottom edge when the top is too close to the viewport edge. */
-type Anchor = { x: number; y: number; below: boolean };
-
-/** The bubble needs about this much room above the button; with less, it opens below. */
-const BUBBLE_ROOM = 32;
-
 /** The gap between the button's edge and the bubble. */
 const BUBBLE_GAP = 6;
 
 /**
  * Copies a value and shows how it went. The icon turns into a check or a cross for 1.5 seconds, and an icon-only
- * button also pops a small bubble, since it has no text to change. The bubble opens in the browser's top layer, placed by
- * viewport coordinates, so a clipping container (a scrolling table) cannot cut it off and a dialog, popover or floating
- * window the button sits in cannot cover it.
+ * button also pops a small bubble, since it has no text to change. The bubble opens in the browser's top layer above the
+ * button, or below it when there is no room, so a clipping container (a scrolling table) cannot cut it off and a dialog,
+ * popover or floating window the button sits in cannot cover it. It stays on the button while that moves, such as when
+ * the window it sits in is dragged or its list scrolls.
  * The button keeps its name throughout; a status region announces the outcome once, so a screen reader does not
  * hear it a second time as a name change. With children it is a text button ("Copy address") and shows no bubble.
  * Without `write` it uses the Clipboard API, and where there is none (a page served over plain HTTP, such as an
@@ -115,7 +111,9 @@ function CopyButton({
   onCopyFailed?: (error: unknown) => void;
 }) {
   const [feedback, setFeedback] = React.useState<Feedback>("idle");
-  const [anchor, setAnchor] = React.useState<Anchor | null>(null);
+  // Counts presses, so each copy shows the bubble again; the button pressed is the one it points at.
+  const [presses, setPresses] = React.useState(0);
+  const pressed = React.useRef<HTMLButtonElement>(null);
   const reset = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const bubble = React.useRef<HTMLSpanElement>(null);
   const mounted = React.useRef(false);
@@ -135,16 +133,22 @@ function CopyButton({
     reset.current = setTimeout(() => setFeedback("idle"), 1500);
   };
 
-  const bubbleShown = feedback !== "idle" && anchor !== null;
+  const bubbleShown = feedback !== "idle";
   React.useLayoutEffect(() => {
     const element = bubble.current;
-    // Without the Popover API (a test DOM) the bubble stays in the page, placed the same way.
-    if (!element || typeof element.showPopover !== "function") return;
+    const button = pressed.current;
+    if (!element || !button) return;
     // Each copy shows it again, so it goes above whatever rose since the last one: a mail window raised by this very
-    // press, a dialog or a popover opened in between. The top layer stacks in the order things were shown.
-    if (element.matches(":popover-open")) element.hidePopover();
-    element.showPopover();
-  }, [bubbleShown, anchor]);
+    // press, a dialog or a popover opened in between. The top layer stacks in the order things were shown. Without the
+    // Popover API (a test DOM) the bubble stays in the page, placed the same way.
+    if (typeof element.showPopover === "function") {
+      if (element.matches(":popover-open")) element.hidePopover();
+      element.showPopover();
+    }
+    // UI SDK's placement, as for a tooltip: anchored to the button, so the bubble moves with it, and turned below it
+    // where the top of the window leaves no room.
+    return position(button, element, { side: "top", align: "center", sideOffset: BUBBLE_GAP });
+  }, [bubbleShown, presses]);
 
   const Icon = feedback === "copied" ? CheckIcon : feedback === "failed" ? XIcon : CopyIcon;
   const outcome = feedback === "copied" ? copiedLabel : feedback === "failed" ? failedLabel : "";
@@ -186,9 +190,8 @@ function CopyButton({
           onClick={(event) => {
             onClick?.(event);
             if (event.defaultPrevented) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            const below = rect.top < BUBBLE_ROOM;
-            setAnchor({ x: rect.left + rect.width / 2, y: below ? rect.bottom : rect.top, below });
+            pressed.current = event.currentTarget;
+            setPresses((count) => count + 1);
             void copyFrom(event.currentTarget);
           }}
           {...props}
@@ -198,17 +201,13 @@ function CopyButton({
           {children}
         </Button>
       </LabelTooltip>
-      {iconOnly && feedback !== "idle" && anchor && (
+      {iconOnly && bubbleShown && (
         <span
           ref={bubble}
           popover="manual"
           aria-hidden="true"
           data-slot="copy-button-bubble"
-          style={{ left: anchor.x, top: anchor.below ? anchor.y + BUBBLE_GAP : anchor.y - BUBBLE_GAP }}
-          className={cn(
-            "pointer-events-none fixed inset-auto m-0 -translate-x-1/2 overflow-visible rounded-control border-0 bg-foreground px-2 py-1 font-sans text-xs leading-none font-medium tracking-normal whitespace-nowrap text-background normal-case",
-            !anchor.below && "-translate-y-full",
-          )}
+          className="pointer-events-none overflow-visible rounded-control border-0 bg-foreground px-2 py-1 font-sans text-xs leading-none font-medium tracking-normal whitespace-nowrap text-background normal-case"
         >
           <span className="block animate-pop">{outcome}</span>
         </span>

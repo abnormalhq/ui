@@ -403,7 +403,7 @@
       "type": "registry:ui",
       "title": "Copy Button",
       "description": "Copies a value and shows the outcome in the icon, a bubble and a status region, with every word passed in.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/button", "@abnormal/tooltip", "@abnormal/utils"],
       "files": [
         {
