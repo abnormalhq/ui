@@ -714,10 +714,60 @@ test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewh
   assert.deepEqual(open(), ["Resets on the 1st"]);
   // The list scrolls a button under the resting pointer. The note is warm, so the button's tooltip would open at once
   // and take over; the hover is turned down before it can close the note.
+  await act(async () => document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true })));
   await act(async () => list.dispatchEvent(new Event("scroll")));
   await pointerOver(button("Mailboxes"));
   await wait(50);
   assert.deepEqual(open(), ["Resets on the 1st"]);
+});
+
+test("a pointer that moves onto a trigger just after a scroll still opens its tooltip", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <IconButton label="Mailboxes">
+        <svg aria-hidden="true" />
+      </IconButton>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await act(async () => document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true })));
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  // The pointer arrives from elsewhere, so the person moved it: the hover counts, after the usual delay.
+  await act(async () => {
+    const init = { pointerType: "mouse", relatedTarget: document.body, clientX: 40, clientY: 12 };
+    button("Mailboxes").dispatchEvent(new PointerEvent("pointerover", { ...init, bubbles: true }));
+    button("Mailboxes").dispatchEvent(new PointerEvent("pointerenter", init));
+    button("Mailboxes").dispatchEvent(new PointerEvent("pointermove", { ...init, bubbles: true }));
+  });
+  await wait(350);
+  assert.equal(open(), "Mailboxes");
+});
+
+test("a hovered tooltip in a keyboard-focused table closes when the page around the table scrolls", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="page">
+      <div data-testid="table" tabIndex={0}>
+        <LabelTooltip label="Sort descending">
+          <a href="#address">Address</a>
+        </LabelTooltip>
+      </div>
+    </div>,
+  );
+  const page = container.querySelector('[data-testid="page"]')!;
+  const table = container.querySelector<HTMLElement>('[data-testid="table"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await act(async () => table.focus());
+  await pointerOver(container.querySelector("a")!);
+  await wait(350);
+  assert.equal(open(), "Sort descending");
+  // The table's focus did not open the hint, so it is not kept: only a control's own controlled tooltip is.
+  await act(async () => page.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), null);
 });
 
 test("a hovered tooltip closes when the list it sits in scrolls, though the list has keyboard focus", async () => {
