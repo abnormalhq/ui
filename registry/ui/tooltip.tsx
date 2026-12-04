@@ -40,7 +40,22 @@ function scrolled(event: Event) {
   lastScroll.at = performance.now();
   lastScroll.scroller = scroller;
   for (const tooltip of openTooltips) {
-    if (tooltip.trigger && scroller.contains(tooltip.trigger)) tooltip.close();
+    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger)) tooltip.close();
+  }
+}
+
+/**
+ * Whether keyboard focus is on `trigger` or inside it. A hovered tooltip whose trigger then gets a Tab stays open
+ * without asking again, so it is still registered as hovered; with focus on its trigger it stays through a scroll, as
+ * one opened by focus does.
+ */
+function keyboardFocused(trigger: Element) {
+  const focused = trigger.ownerDocument.activeElement;
+  if (!focused || !trigger.contains(focused)) return false;
+  try {
+    return focused.matches(":focus-visible");
+  } catch {
+    return false;
   }
 }
 

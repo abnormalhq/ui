@@ -578,6 +578,27 @@ test("a scroll around a hovered tooltip's trigger hides it at once, and a hover 
   assert.equal(open(), null);
 });
 
+test("a hovered tooltip whose trigger then gets keyboard focus stays through a scroll", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list">
+      <IconButton label="Mailboxes">
+        <svg aria-hidden="true" />
+      </IconButton>
+    </div>,
+  );
+  const list = container.querySelector('[data-testid="list"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await pointerOver(button("Mailboxes"));
+  await wait(350);
+  assert.equal(open(), "Mailboxes");
+  // A Tab onto the hovered button: the tooltip stays open without asking again, and focus now holds it.
+  await act(async () => button("Mailboxes").focus());
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), "Mailboxes");
+});
+
 test("a controlled tooltip that takes every change it is asked for stays shut while its list scrolls", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   function Controlled() {
