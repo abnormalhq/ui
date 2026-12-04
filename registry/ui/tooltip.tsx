@@ -53,6 +53,10 @@ function watch(doc: Document) {
   doc.addEventListener("focusin", focusArrived, { capture: true });
   doc.addEventListener("pointerenter", pointerArrived, { capture: true });
   doc.addEventListener("pointermove", pointerMoved, { capture: true, passive: true });
+  // A wheel and a press carry the pointer's position too, before any move: a page can scroll under a pointer that has
+  // not moved since it loaded.
+  doc.addEventListener("pointerdown", pointerMoved, { capture: true, passive: true });
+  doc.addEventListener("wheel", pointerMoved, { capture: true, passive: true });
 }
 
 /** Where the pointer last moved to, in the window's coordinates. */
@@ -67,15 +71,13 @@ function pointerMoved(event: Event) {
 /**
  * Whether a scroll carried `node` under a pointer that stayed where it was, rather than the pointer moving onto it: the
  * browser reports both alike, but only a moving pointer arrives somewhere other than where it last moved to. A person
- * who moves onto a trigger just after a scroll still gets its tooltip.
+ * who moves onto a trigger just after a scroll still gets its tooltip. Where the pointer is not known yet, an arrival
+ * just after a scroll counts as carried, as every one did before positions were compared.
  */
 function carriedByScroll(event: Event | undefined, node: unknown) {
-  return (
-    event instanceof MouseEvent &&
-    event.clientX === lastPointer.x &&
-    event.clientY === lastPointer.y &&
-    scrolledAround(node)
-  );
+  if (!scrolledAround(node)) return false;
+  if (Number.isNaN(lastPointer.x)) return true;
+  return event instanceof MouseEvent && event.clientX === lastPointer.x && event.clientY === lastPointer.y;
 }
 
 /** Every mounted TooltipTrigger's element, for a scroll to turn down the hover the browser reports on it. */
