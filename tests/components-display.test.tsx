@@ -599,6 +599,58 @@ test("a hovered tooltip whose trigger then gets keyboard focus stays through a s
   assert.equal(open(), "Mailboxes");
 });
 
+test("a controlled tooltip a keyboard-focused control around its trigger opened stays through a scroll", async () => {
+  // A play button over a whole video frame: its tooltip points at the round mark inside it, and opens on its focus.
+  function Overlay() {
+    const [focused, setFocused] = useState(false);
+    return (
+      <button type="button" aria-label="Play" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+        <Tooltip open={focused}>
+          <TooltipTrigger render={<span />}>
+            <svg aria-hidden="true" />
+          </TooltipTrigger>
+          <TooltipContent>Play</TooltipContent>
+        </Tooltip>
+      </button>
+    );
+  }
+  const { container } = await mount(
+    <div data-testid="page">
+      <Overlay />
+    </div>,
+  );
+  const page = container.querySelector('[data-testid="page"]')!;
+  const content = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')!;
+  const shown = () => content().hasAttribute("data-open") && !content().hasAttribute("data-scrolled-away");
+
+  await act(async () => button("Play").focus());
+  assert.equal(shown(), true);
+  await act(async () => page.dispatchEvent(new Event("scroll")));
+  assert.equal(shown(), true);
+});
+
+test("a hovered tooltip closes when the list it sits in scrolls, though the list has keyboard focus", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div data-testid="list" role="listbox" tabIndex={0}>
+      <LabelTooltip label="@a.example">
+        <div role="option" aria-selected={false}>
+          @a.example
+        </div>
+      </LabelTooltip>
+    </div>,
+  );
+  const list = container.querySelector<HTMLElement>('[data-testid="list"]')!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+
+  await act(async () => list.focus());
+  await pointerOver(list.querySelector('[role="option"]')!);
+  await wait(350);
+  assert.equal(open(), "@a.example");
+  await act(async () => list.dispatchEvent(new Event("scroll")));
+  assert.equal(open(), null);
+});
+
 test("a tooltip whose trigger took focus from the pointer closes on a scroll, though a later key makes it focus-visible", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   const { container } = await mount(

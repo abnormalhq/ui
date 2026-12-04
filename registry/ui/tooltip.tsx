@@ -52,7 +52,8 @@ function scrolled(event: Event) {
   lastScroll.at = performance.now();
   lastScroll.scroller = scroller;
   for (const tooltip of openTooltips) {
-    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger)) tooltip.close();
+    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger, scroller))
+      tooltip.close();
   }
 }
 
@@ -73,13 +74,23 @@ function focusArrived(event: Event) {
 }
 
 /**
- * Whether focus came by keyboard to `trigger` or inside it, and is still there. A hovered tooltip whose trigger then
- * gets a Tab stays open without asking again, so it is still registered as hovered; with focus on its trigger it stays
- * through a scroll, as one opened by focus does.
+ * Whether focus came by keyboard to `trigger`, inside it or to a control around it, and is still there. A hovered
+ * tooltip whose trigger then gets a Tab stays open without asking again, so it is still registered as hovered; with
+ * focus on its trigger it stays through a scroll, as one opened by focus does.
  */
-function keyboardFocused(trigger: Element) {
+function keyboardFocused(trigger: Element, scroller: Node) {
   const focused = trigger.ownerDocument.activeElement;
-  return !!focused && trigger.contains(focused) && keyboardFocus?.deref() === focused;
+  if (!focused || keyboardFocus?.deref() !== focused) return false;
+  return trigger.contains(focused) || focusedAround(trigger, focused, scroller);
+}
+
+/**
+ * Whether `focused` is a control around `trigger` that moves with it: a button that covers a whole frame and anchors
+ * its controlled tooltip to the mark inside it, opening it on its own keyboard focus. Only inside the box that
+ * scrolled: a focused list or dialog the box sits in, or the box itself, is not one control with a row in it.
+ */
+function focusedAround(trigger: Element, focused: Element, scroller: Node) {
+  return focused !== scroller && focused.contains(trigger) && scroller.contains(focused);
 }
 
 /** Whether something around `node` scrolled a moment ago. */
@@ -100,7 +111,7 @@ function scrolledAround(node: unknown) {
  * one up there. A scroll of anything around the trigger closes a tooltip a hover or a press opened, at once and
  * without fading out, and a hover does not open one while it scrolls: the content sits in the top layer and follows
  * its trigger, so it would otherwise ride out past the edge of a scrolling list beside a row the pointer has left. One
- * opened by keyboard focus stays, since focus is still on its trigger.
+ * opened by keyboard focus stays, since focus is still on its trigger, or on a control around it that opened it.
  */
 function Tooltip({
   delay = 300,
