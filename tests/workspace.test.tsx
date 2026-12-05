@@ -125,7 +125,21 @@ test("a toggle group item takes the page's own corners and pressed surface over 
     </ToggleGroup>,
   );
   assert.match(plain, /rounded-full first:rounded-full last:rounded-full/);
-  assert.doesNotMatch(plain, /rounded-none|rounded-l-control|rounded-r-control/);
+  const itemClass = (html: string) =>
+    [...html.matchAll(/<button[^>]* class="([^"]*)"/g)].map(([, value]) => value).join(" ");
+  assert.doesNotMatch(itemClass(plain), /rounded-none|rounded-button|rounded-l-|rounded-r-/);
+  // A page's corner class alone replaces the item's whole shape: no outer-corner class of the variant survives on the
+  // first or last item to flatten one side of it.
+  const corners = renderToStaticMarkup(
+    <ToggleGroup defaultValue={["a"]}>
+      <ToggleGroupItem value="a" className="rounded-control">
+        A
+      </ToggleGroupItem>
+      <ToggleGroupItem value="b">B</ToggleGroupItem>
+    </ToggleGroup>,
+  );
+  assert.match(itemClass(corners), /rounded-control/);
+  assert.doesNotMatch(itemClass(corners), /first:|last:|rounded-none/);
   const segment = renderToStaticMarkup(
     <ToggleGroup variant="outline" defaultValue={["a"]}>
       {/* As with a plain Toggle, a page that recolors the pressed state names its hover too. */}
