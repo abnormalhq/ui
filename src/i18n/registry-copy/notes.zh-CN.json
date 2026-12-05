@@ -323,7 +323,8 @@
   "select": {
     "One option. `mark` sits after its name in the list but not on the trigger, which shows the name alone: a DefaultMark on the option a setting starts with.": "一个选项。`mark` 显示在列表中选项名称之后，不会出现在触发按钮上（按钮只显示名称）：用于给设置的初始选项加上 DefaultMark。",
     "A select control as tall as the input, with the list in a separate popover in the top layer. Typing on the closed trigger picks an option, as on a native select; `name` submits the value with a form, and `required` blocks the submit until one is chosen. The trigger shows the chosen option's words: give an option whose content is more than plain words a `label`.": "与输入框同高的选择控件，选项列表在顶层的独立弹层中。在收起的触发器上打字会选中选项，和原生 select 一样；`name` 随表单提交值，`required` 在未选择时阻止提交。触发器显示所选选项的文字：内容不只是纯文字的选项请提供 `label`。",
-    "The heading of a SelectGroup. The control's own name comes from a Label or a Field around it.": "SelectGroup 的标题。控件自身的名称来自外层的 Label 或 Field。"
+    "The heading of a SelectGroup. The control's own name comes from a Label or a Field around it.": "SelectGroup 的标题。控件自身的名称来自外层的 Label 或 Field。",
+    "Children that are only words, such as `{count} days`, joined; null for anything else.": "只由文字组成的子节点（如 `{count} days`）拼接成的字符串；其他内容返回 null。"
   },
   "selection-bar": {
     "The bar's own select-all checkbox, or none: a list whose select-all sits in its table header leaves out `onSelectAll`, and the bar keeps the count, the actions and the clear button.": "工具栏可自带全选复选框；表头已有全选时省略 onSelectAll，保留计数、操作与清除按钮。",
