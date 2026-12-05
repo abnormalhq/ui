@@ -12,9 +12,9 @@ const fontOptions = { as: "font", type: "font/woff2", crossOrigin: "anonymous" }
 
 export async function SiteLayout({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   setRequestLocale(locale);
-  preload("/fonts/Inter-Variable.woff2", fontOptions);
+  preload("/fonts/Manrope-Variable.woff2", fontOptions);
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
-  preload("/fonts/JetBrainsMono-Variable.woff2", fontOptions);
+  preload("/fonts/IBMPlexMono-400.woff2", fontOptions);
 
   const messages = await getMessages();
   const categoryT = await getTranslations({ locale, namespace: "Catalog" });

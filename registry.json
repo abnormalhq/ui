@@ -50,7 +50,7 @@
       "name": "fonts",
       "type": "registry:item",
       "title": "Abnormal Fonts",
-      "description": "@font-face rules for projects without next/font: Inter, Bricolage Grotesque and JetBrains Mono are served at /fonts; the editorial serif (Newsreader, Noto Serif SC) comes from npm.",
+      "description": "@font-face rules for projects without next/font: Manrope, Bricolage Grotesque and IBM Plex Mono are served at /fonts; the editorial serif (Newsreader, Noto Serif SC) comes from npm.",
       "files": [
         {
           "path": "registry/styles/abnormal-fonts.css",

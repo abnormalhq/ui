@@ -1,7 +1,7 @@
 export const defaultCopy = {
   headings: "Newsreader and Noto Serif SC for public titles",
-  interface: "Inter for everything you read in the interface.",
-  codeAndAddresses: "JetBrains Mono for code and addresses",
+  interface: "Manrope for everything you read in the interface.",
+  codeAndAddresses: "IBM Plex Mono for code and addresses",
 };
 
 export default function FontsDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
