@@ -498,6 +498,40 @@ test("a HoverTooltip stays open while the pointer moves from its words onto the 
   assert.equal(content(), null);
 });
 
+// Stacked cut-off lines, such as a code's redemptions: moving up from the lower line to its hint crosses the upper line,
+// which must not take the hint over on the way, though resting on it opens its own.
+test("a HoverTooltip the pointer crosses on the way to another's hint does not take it over, but opens once it rests", async () => {
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { container } = await mount(
+    <div>
+      {["upper@example.com", "lower@example.com"].map((address) => (
+        <HoverTooltip key={address} label={`${address} · Dec 4`}>
+          <span>{address}</span>
+        </HoverTooltip>
+      ))}
+    </div>,
+  );
+  const [upper, lower] = container.querySelectorAll("span");
+  const content = () => document.querySelector<HTMLElement>('[data-slot="tooltip-content"][data-open]');
+  await pointerOver(lower!);
+  await wait(350);
+  const hint = content()!;
+  assert.equal(hint.textContent, "lower@example.com · Dec 4");
+  // Up across the upper line and onto the lower line's hint.
+  await unhover(lower!);
+  await pointerOver(upper!);
+  await wait(30);
+  await unhover(upper!);
+  await pointerOver(hint);
+  await wait(300);
+  assert.equal(content()?.textContent, "lower@example.com · Dec 4");
+  // Off the hint and onto the upper line, resting there: its own hint opens.
+  await unhover(hint);
+  await pointerOver(upper!);
+  await wait(300);
+  assert.equal(content()?.textContent, "upper@example.com · Dec 4");
+});
+
 test("a scroll around a HoverTooltip's words hides it at once, and a hover while it scrolls opens none", async () => {
   const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   const { container } = await mount(
