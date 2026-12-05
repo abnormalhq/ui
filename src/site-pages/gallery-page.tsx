@@ -26,8 +26,8 @@ const demos: Record<string, ComponentType<DemoProps>> = {
 const families = [
   { name: "Newsreader · Noto Serif SC", utility: "font-serif", sample: "Aa" },
   { name: "Bricolage Grotesque", utility: "font-heading", sample: "Aa" },
-  { name: "Inter", utility: "font-sans", sample: "Ag" },
-  { name: "JetBrains Mono", utility: "font-mono", sample: "01" },
+  { name: "Manrope", utility: "font-sans", sample: "Ag" },
+  { name: "IBM Plex Mono", utility: "font-mono", sample: "01" },
 ];
 
 async function CopyToken({ value }: { value: string }) {

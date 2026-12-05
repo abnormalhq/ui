@@ -17,7 +17,7 @@ export default function GlobalNotFound() {
       <head>
         <title>Page not found · 页面未找到 · Abnormal UI</title>
         <ThemeScript />
-        <link rel="preload" href="/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link
           rel="preload"
           href="/fonts/BricolageGrotesque-Variable.woff2"

@@ -6,7 +6,7 @@ export const principles = [
   },
   {
     title: "Few sizes, far apart",
-    text: "Text is 14px (13px compact) and meta text 12px; a lead or card title is 16px and titles are 20, 24 and 32px. Tell secondary text apart by color and place, not by a size one pixel smaller. Headings in a product are Inter; the titles of the public pages (website, developer site, status page) are the editorial serif, Newsreader with Noto Serif SC; Bricolage Grotesque is kept for the wordmark; monospace is for code, identifiers and time codes only.",
+    text: "Text is 14px (13px compact) and meta text 12px; a lead or card title is 16px and titles are 20, 24 and 32px. Tell secondary text apart by color and place, not by a size one pixel smaller. Headings in a product are Manrope; the titles of the public pages (website, developer site, status page) are the editorial serif, Newsreader with Noto Serif SC; Bricolage Grotesque is kept for the wordmark; monospace is for code, identifiers and time codes only.",
   },
   {
     title: "One surface per task",
@@ -25,37 +25,37 @@ export const principles = [
 export const palette = [
   {
     token: "background",
-    value: "#f7f7f4",
+    value: "#f9f8f5",
     className: "bg-background",
     role: "Paper: the page and work surfaces; follows the page theme.",
   },
   {
     token: "foreground",
-    value: "#141412",
+    value: "#111111",
     className: "bg-foreground",
     role: "Ink: text and primary actions; follows the page theme.",
   },
   {
     token: "ink",
-    value: "#141412",
+    value: "#111111",
     className: "bg-ink",
     role: "The frame, permanently ink; one step darker than the dark page.",
   },
   {
     token: "highlight",
-    value: "#ffe14d",
+    value: "#f4d939",
     className: "bg-highlight",
     role: "The one new or actionable thing on a screen, and the 2px mark on a selected row; always use highlight-foreground text.",
   },
   {
     token: "selected",
-    value: "#e8e8e3",
+    value: "#eae8e5",
     className: "bg-selected",
     role: "Selected rows, pressed toggles and the current page of a pager; an ink tint a step deeper than hover. The current navigation item takes the paper (sidebar-accent).",
   },
   {
     token: "highlight-muted",
-    value: "#fff4bf",
+    value: "#fbf0c0",
     className: "bg-highlight-muted",
     role: "Something turned on or matched, such as a search hit; uses foreground text.",
   },
@@ -79,7 +79,7 @@ export const palette = [
   },
   {
     token: "border",
-    value: "#e3e3dc",
+    value: "#dddddd",
     className: "bg-border",
     role: "Quiet hairlines instead of repeated cards and shadows.",
   },
@@ -88,14 +88,14 @@ export const palette = [
 export const typography = [
   [
     "Body",
-    "Inter · text-base / text-sm · 14px",
+    "Manrope · text-base / text-sm · 14px",
     "Everyday copy and secondary text alike; text-md with leading-prose for long reading.",
   ],
   ["Meta", "text-xs / text-2xs · 12px", "Counts, timestamps, chips and captions; the floor for legible text."],
   [
     "Product title",
-    "Inter · text-3xl · 32px",
-    "Inter at weight 600 with the existing system CJK fallbacks; 28px in compact density.",
+    "Manrope · text-3xl · 32px",
+    "Manrope at weight 600 with the existing system CJK fallbacks; 28px in compact density.",
   ],
   [
     "Marketing display",
@@ -105,7 +105,7 @@ export const typography = [
   [
     "Data",
     "font-mono · tabular-nums",
-    "JetBrains Mono for code, identifiers and time codes, never names or addresses; align comparable numbers.",
+    "IBM Plex Mono for code, identifiers and time codes, never names or addresses; align comparable numbers.",
   ],
 ] as const;
 
