@@ -235,6 +235,36 @@ test("a SelectItem's mark describes the option and stays out of its name and the
   assert.equal(document.querySelector('[data-slot="select-trigger"]')?.textContent, "30 days");
 });
 
+test("a SelectItem shows content that is more than words as it is, and its label on the trigger", async () => {
+  const days = 90;
+  await mount(
+    <Select defaultValue="a" defaultOpen>
+      <SelectTrigger aria-label="Folder">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="a" label="Inbox">
+          <span>
+            Inbox <b>3</b>
+          </span>
+        </SelectItem>
+        <SelectItem value="b">
+          <span>Sent</span>
+        </SelectItem>
+        <SelectItem value="c">{days} days</SelectItem>
+      </SelectContent>
+    </Select>,
+  );
+  // UI SDK's ItemText put the value in place of anything but words: these read "a" and "b".
+  const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+  assert.deepEqual(
+    options.map((option) => option.textContent),
+    ["Inbox 3", "Sent", "90 days"],
+  );
+  assert.equal(options[0]!.querySelector("b")?.textContent, "3");
+  assert.equal(document.querySelector('[data-slot="select-trigger"]')?.textContent, "Inbox");
+});
+
 test("a FieldHint shows its default alone when there is no description, and gives way to the error", async () => {
   const { container } = await mount(
     <>

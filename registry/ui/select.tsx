@@ -83,6 +83,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
 function SelectItem({
   className,
   children,
+  label,
   mark,
   "aria-describedby": describedBy,
   ...props
@@ -91,16 +92,16 @@ function SelectItem({
   /** Shown after the name in the list only, such as a DefaultMark. */
   mark?: React.ReactNode;
 }) {
-  // The option's name is its ItemText alone, so the mark is announced as its description instead.
+  // The option's name is its text alone, so the mark is announced as its description instead.
   const markId = React.useId();
   const textId = React.useId();
   const hasMark = mark !== undefined && mark !== null && mark !== false;
-  // The trigger and typeahead read the item's whole text, mark included, unless a label says otherwise.
-  const label =
-    hasMark && (typeof children === "string" || typeof children === "number") ? String(children) : undefined;
+  const text = plainText(children);
+  const textClass = "flex min-w-0 items-center gap-2";
   return (
     <SelectPrimitive.SelectItem
-      label={label}
+      // The trigger and typeahead read the item's whole text, mark included, unless a label says otherwise.
+      label={label ?? (hasMark && text !== null ? text : undefined)}
       aria-labelledby={hasMark ? textId : undefined}
       aria-describedby={hasMark ? [describedBy, markId].filter(Boolean).join(" ") : describedBy}
       className={cn(
@@ -112,12 +113,35 @@ function SelectItem({
       <SelectPrimitive.SelectItemIndicator className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
         <CheckIcon className="pointer-events-none" />
       </SelectPrimitive.SelectItemIndicator>
-      <SelectPrimitive.SelectItemText id={textId} className="flex min-w-0 items-center gap-2">
-        {children}
-      </SelectPrimitive.SelectItemText>
+      {text !== null || children === undefined || children === null ? (
+        // With no children, ItemText shows the label, or else the value.
+        <SelectPrimitive.SelectItemText id={textId} className={textClass}>
+          {text ?? undefined}
+        </SelectPrimitive.SelectItemText>
+      ) : (
+        // UI SDK's ItemText draws its item's words alone (the label, or else the value) in place of any other content, so
+        // an option with a badge or an icon in it showed its value, such as a folder's id.
+        <span id={textId} data-slot="select-item-text" className={textClass}>
+          {children}
+        </span>
+      )}
       {hasMark ? <span id={markId}>{mark}</span> : null}
     </SelectPrimitive.SelectItem>
   );
+}
+
+/** Children that are only words, such as `{count} days`, joined; null for anything else. */
+function plainText(children: React.ReactNode): string | null {
+  if (typeof children === "string" || typeof children === "number") return String(children);
+  if (!Array.isArray(children)) return null;
+  let text = "";
+  for (const child of children as React.ReactNode[]) {
+    if (child === null || child === undefined || typeof child === "boolean") continue;
+    const part = plainText(child);
+    if (part === null) return null;
+    text += part;
+  }
+  return text;
 }
 
 function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.SelectSeparator>) {
