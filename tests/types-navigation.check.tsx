@@ -21,6 +21,14 @@ const picker = {
   previousLabel: "Previous",
   nextLabel: "Next",
 };
+const range = {
+  locale: picker.locale,
+  calendarLabel: picker.calendarLabel,
+  previousLabel: picker.previousLabel,
+  nextLabel: picker.nextLabel,
+  fromLabel: "From",
+  toLabel: "To",
+};
 
 export const shellNames = [
   // @ts-expect-error The landmark needs a name.
@@ -60,7 +68,7 @@ export const shellNames = [
 
 declare const closedRange: (range: { from: string; to: string }) => void;
 
-/** A field that may be left empty names its clear button, and a range open at one end names its two choices. */
+/** A field that may be left empty names its clear button, and a range open at one end may hand back a missing end. */
 export const optionalDates = [
   // @ts-expect-error The clear button needs its words.
   <DatePicker key="clear" {...picker} clearable />,
@@ -68,29 +76,25 @@ export const optionalDates = [
   // @ts-expect-error The time field's clear button too.
   <DateTimePicker key="moment-clear" {...picker} timeLabel="Time" clearable />,
   <DateTimePicker key="moment-clear-named" {...picker} timeLabel="Time" clearable clearLabel="Clear" />,
-  // A closed range hands back both ends, as before.
-  <DateRangePicker key="range" {...picker} onValueChange={closedRange} />,
-  // @ts-expect-error A clearable range can hand back null, which a handler for both ends does not take.
-  <DateRangePicker key="range-clear" {...picker} clearable clearLabel="Clear" onValueChange={closedRange} />,
+  // A closed range hands back both ends, or null once it is emptied.
+  // @ts-expect-error A handler for both ends does not take the null of an emptied range.
+  <DateRangePicker key="range" {...range} onValueChange={closedRange} />,
+  <DateRangePicker key="range-null" {...range} onValueChange={(value) => void value?.to.length} />,
+  // @ts-expect-error The two fields need their names.
+  <DateRangePicker key="range-unnamed" {...picker} />,
+  // @ts-expect-error Each end's calendar button needs its name.
+  <DateRangePicker key="partial-unnamed" {...range} allowPartial />,
   <DateRangePicker
-    key="range-clear-null"
-    {...picker}
-    clearable
-    clearLabel="Clear"
-    onValueChange={(range) => void range?.to.length}
-  />,
-  // @ts-expect-error The two buttons that keep one end need their words.
-  <DateRangePicker key="partial" {...picker} allowPartial />,
-  <DateRangePicker
-    key="partial-named"
-    {...picker}
+    key="partial"
+    {...range}
     allowPartial
-    fromOnlyLabel="From this day"
-    toOnlyLabel="Until this day"
+    fromCalendarLabel="Choose the start"
+    toCalendarLabel="Choose the end"
     defaultValue={{ from: null, to: "2026-11-20" }}
+    onValueChange={({ from, to }) => void [from?.length, to?.length]}
   />,
   // @ts-expect-error Only a range that allows it may miss an end.
-  <DateRangePicker key="partial-value" {...picker} defaultValue={{ from: null, to: "2026-11-20" }} />,
+  <DateRangePicker key="partial-value" {...range} defaultValue={{ from: null, to: "2026-11-20" }} />,
 ];
 
 /** A bar with its own select-all names the checkbox; a bar without one needs neither the name nor the row count. */

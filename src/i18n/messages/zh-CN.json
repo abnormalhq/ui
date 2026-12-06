@@ -137,7 +137,8 @@
     },
     "date-range-picker": {
       "label": "日期范围",
-      "placeholder": "选择日期范围",
+      "from": "开始日期",
+      "to": "结束日期",
       "calendarLabel": "选择日期范围",
       "previous": "上个月",
       "next": "下个月",
@@ -155,7 +156,6 @@
     },
     "time-picker": {
       "label": "免打扰开始时间",
-      "listLabel": "选择时间",
       "hint": "从这个时间到 08:00 暂停通知。"
     },
     "table": {

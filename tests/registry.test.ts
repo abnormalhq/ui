@@ -629,13 +629,13 @@ test("the selectors the list, code and page components lean on compile to what t
     loadStylesheet: async () => ({ path: "", base: "", content: "" }),
   });
   const css = compiler.build([
-    "not-has-[[role=option]]:hidden",
+    "not-has-[[role=option]:not([hidden])]:hidden",
     "data-current:bg-selected",
     "group-has-[[aria-invalid=true]]/otp:border-destructive",
   ]);
-  // Command hides a listbox, and a group, that holds no option.
-  assert.match(read("registry/ui/command.tsx"), /not-has-\[\[role=option\]\]:hidden/);
-  assert.match(css, /:not\(:has\(:is\(\[role=option\]\)\)\) \{\s*display: none;/);
+  // Command hides a listbox, and a group, that holds no option the search left showing.
+  assert.match(read("registry/ui/command.tsx"), /not-has-\[\[role=option\]:not\(\[hidden\]\)\]:hidden/);
+  assert.match(css, /:not\(:has\(:is\(\[role=option\]:not\(\[hidden\]\)\)\)\) \{\s*display: none;/);
   // The current page of a Pagination, by the presence of the attribute.
   assert.match(css, /\[data-current\] \{\s*background-color: var\(--selected\);/);
   // An invalid InputOTP reddens its boxes, which are siblings of the field, through the group.

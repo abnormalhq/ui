@@ -3,10 +3,11 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useFormReset } from "@/components/ui/use-form-reset";
+import * as OTPInputPrimitive from "@ui-sdk/react/otp-input";
 
 const ACCEPT = {
-  numeric: { pattern: "[0-9]*", inputMode: "numeric", reject: /[^0-9]/g },
-  alphanumeric: { pattern: "[A-Za-z0-9]*", inputMode: "text", reject: /[^A-Za-z0-9]/g },
+  numeric: { pattern: "digits", inputMode: "numeric" },
+  alphanumeric: { pattern: "alphanumeric", inputMode: "text" },
 } as const;
 
 /**
@@ -15,133 +16,90 @@ const ACCEPT = {
  * reads the code back as a whole, the browser and the phone offer the code from a message (autocomplete is
  * one-time-code), a password manager fills it, and a paste lands in one place. The boxes are a picture of that
  * field's value and are hidden from assistive technology.
- * A paste replaces the code, and spaces, dashes and anything else that is not part of a code are dropped, so
- * "123 456" and "123-456" both fit. Typing appends and Backspace removes the last character; the caret stays at the
- * end, which is where the lit box shows it.
+ * UI SDK's OTPInput owns the field: a paste fills the code, and spaces, dashes and anything else that is not part of
+ * a code are dropped, so "123 456" and "123-456" both fit. Typing appends, Backspace removes, and a press on a box
+ * or the arrow keys move to another character, as in any text field; undo and redo work.
  * Name it as any input: a Label with htmlFor, aria-label or aria-labelledby. It takes aria-invalid and
  * aria-describedby, submits under its `name`, and `onComplete` fires when the last box is filled.
- * A form reset treats it as a text field: an uncontrolled one goes back to its defaultValue, without calling
- * onValueChange, unless the page cancels the reset; a controlled one keeps its value prop. React writes the typed code
- * into the input's value attribute, which is what a browser resets to, so the field follows the reset itself.
- * No package is behind it: the field is small enough to own, and the alternatives either draw one input per box or
- * speak English labels of their own.
+ * A form reset puts an uncontrolled field back on its defaultValue, without calling onValueChange, unless the page
+ * cancels the reset; a controlled one keeps its value prop, in the boxes and in what the form submits.
  */
 function InputOTP({
   length = 6,
   accept = "numeric",
   groupSize,
-  value: valueProp,
-  defaultValue = "",
   onValueChange,
   onComplete,
   className,
-  disabled,
-  onFocus,
-  onBlur,
-  onPaste,
-  onSelect,
   ref,
   ...props
 }: Omit<
-  React.ComponentProps<"input">,
-  "value" | "defaultValue" | "onChange" | "type" | "maxLength" | "pattern" | "inputMode" | "size" | "accept"
+  React.ComponentProps<typeof OTPInputPrimitive.OTPInput>,
+  "onValueChange" | "onValueCommit" | "maxLength" | "pattern" | "inputMode" | "children" | "ref"
 > & {
+  /** The code's input, as with a plain text field. */
+  ref?: React.Ref<HTMLInputElement>;
   /** How many characters the code has. */
   length?: number;
   /** Digits only, or digits and letters. */
   accept?: keyof typeof ACCEPT;
   /** Boxes per group, with a gap between groups: 3 draws a six-digit code as 3 + 3. */
   groupSize?: number;
-  value?: string;
-  defaultValue?: string;
   onValueChange?: (value: string) => void;
   /** Called once the code has all its characters, with the code. */
   onComplete?: (value: string) => void;
 }) {
-  const { pattern, inputMode, reject } = ACCEPT[accept];
-  const clean = (text: string) => text.replace(reject, "").slice(0, length);
-  const [inner, setInner] = React.useState(() => clean(defaultValue));
-  const value = valueProp === undefined ? inner : clean(valueProp);
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, []);
-  useFormReset(inputRef, () => setInner(clean(defaultValue)));
-  const [focused, setFocused] = React.useState(false);
-
-  const change = (next: string) => {
-    if (next === value) return;
-    if (valueProp === undefined) setInner(next);
-    onValueChange?.(next);
-    if (next.length === length) onComplete?.(next);
-  };
-  const caretToEnd = (input: HTMLInputElement) => {
-    const end = input.value.length;
-    if (input.selectionStart !== end || input.selectionEnd !== end) input.setSelectionRange(end, end);
-  };
-
-  // The box that takes the next character; the last one once the code is full.
-  const active = Math.min(value.length, length - 1);
+  const { pattern, inputMode } = ACCEPT[accept];
+  const root = React.useRef<HTMLDivElement>(null);
+  // UI SDK's ref is the box around the slots; a page that focuses or reads the field wants the input inside it.
+  React.useImperativeHandle(ref, () => root.current?.querySelector("input") as HTMLInputElement, []);
+  // The browser puts the input back on the value it mounted with at a form reset, and UI SDK leaves a controlled field
+  // alone then, so the boxes would show the value prop while the form submitted the old code. Once a reset went
+  // through, the input gets the value prop back.
+  const input = React.useMemo(
+    () => ({
+      get current() {
+        return root.current?.querySelector("input") ?? null;
+      },
+    }),
+    [],
+  );
+  useFormReset(input, () => {
+    const element = root.current?.querySelector("input");
+    if (props.value !== undefined && element) element.value = String(props.value ?? "");
+  });
   return (
-    <div
-      data-slot="input-otp"
-      data-disabled={disabled || undefined}
+    <OTPInputPrimitive.OTPInput
+      ref={root}
+      maxLength={length}
+      pattern={pattern}
+      inputMode={inputMode}
+      // A form reset is not a change the person made, so the page hears only typing, a paste and the like.
+      onValueChange={onValueChange && ((value, { reason }) => reason !== "reset" && onValueChange(value))}
+      onValueCommit={onComplete && ((value) => onComplete(value))}
       className={cn("group/otp relative inline-flex w-fit items-center gap-2 data-disabled:opacity-50", className)}
+      {...props}
     >
-      <div aria-hidden="true" className="flex items-center gap-2">
+      <OTPInputPrimitive.OTPInputGroup aria-hidden="true" className="flex items-center gap-2">
         {Array.from({ length }, (_, index) => (
-          <div
+          <OTPInputPrimitive.OTPInputSlot
             key={index}
-            data-slot="input-otp-slot"
-            data-active={(focused && index === active) || undefined}
-            data-filled={index < value.length || undefined}
+            index={index}
             className={cn(
               "relative grid h-10 w-9 place-items-center rounded-control border border-input bg-popover font-mono text-lg font-medium text-foreground transition-[border-color] duration-100 group-has-[[aria-invalid=true]]/otp:border-destructive data-active:border-input-hover data-active:outline-2 data-active:-outline-offset-1 data-active:outline-ring",
               groupSize && index > 0 && index % groupSize === 0 && "ml-2",
             )}
           >
-            {value[index]}
-            {focused && index === value.length && <span className="absolute h-4 w-px animate-pulse bg-foreground" />}
-          </div>
+            {({ char, hasFakeCaret }) => (
+              <>
+                {char}
+                {hasFakeCaret && <span className="absolute h-4 w-px animate-pulse bg-foreground" />}
+              </>
+            )}
+          </OTPInputPrimitive.OTPInputSlot>
         ))}
-      </div>
-      <input
-        data-slot="input-otp-input"
-        type="text"
-        inputMode={inputMode}
-        pattern={pattern}
-        autoComplete="one-time-code"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        disabled={disabled}
-        value={value}
-        // 16px, so iOS does not zoom the page on focus. The text and the caret are drawn by the boxes instead.
-        className="absolute inset-0 size-full cursor-text rounded-control bg-transparent font-mono text-lg text-transparent caret-transparent outline-none selection:bg-transparent selection:text-transparent disabled:cursor-not-allowed"
-        onChange={(event) => change(clean(event.target.value))}
-        onPaste={(event) => {
-          onPaste?.(event);
-          if (event.defaultPrevented || event.currentTarget.readOnly) return;
-          // A pasted code is the whole code: it replaces what is there instead of being appended to a full field.
-          const pasted = clean(event.clipboardData.getData("text"));
-          event.preventDefault();
-          if (pasted) change(pasted);
-        }}
-        onSelect={(event) => {
-          onSelect?.(event);
-          caretToEnd(event.currentTarget);
-        }}
-        onFocus={(event) => {
-          onFocus?.(event);
-          setFocused(true);
-          caretToEnd(event.currentTarget);
-        }}
-        onBlur={(event) => {
-          onBlur?.(event);
-          setFocused(false);
-        }}
-        {...props}
-        ref={inputRef}
-      />
-    </div>
+      </OTPInputPrimitive.OTPInputGroup>
+    </OTPInputPrimitive.OTPInput>
   );
 }
 
