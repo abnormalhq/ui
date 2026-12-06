@@ -11,6 +11,19 @@ const TIME_PICKER_SIZES = {
   lg: "h-10 px-3 text-base",
 };
 
+// Seconds since midnight of a time written as "09:30" or "09:30:45", or null for anything else (an empty bound).
+function secondsOf(time: string | undefined) {
+  const match = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/.exec(time ?? "");
+  return match ? Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] ?? 0) : null;
+}
+
+// Whether `min` and `max` are both times and `min` is later: a window across midnight, which UI SDK cannot check.
+function acrossMidnight(min: string | undefined, max: string | undefined) {
+  const low = secondsOf(min);
+  const high = secondsOf(max);
+  return low !== null && high !== null && low > high;
+}
+
 /**
  * A time of day built on UI SDK's TimeInput: one box of segments, the hour, the minute and, on a 12-hour clock, AM
  * or PM, each typed or stepped with the arrow keys, on the clock and with the separators of the `locale`. The value
@@ -74,7 +87,7 @@ function TimePicker({
       // A form reset is not a change the person made: a native field says nothing of it either.
       onValueChange={(next, { reason }) => reason !== "reset" && onValueChange?.(next ?? "")}
       granularity={step !== undefined && step < 60 ? "second" : "minute"}
-      {...(min !== undefined && max !== undefined && min > max ? {} : { min, max })}
+      {...(acrossMidnight(min, max) ? {} : { min, max })}
       data-size={size}
       className={cn(
         "inline-flex w-fit min-w-0 items-center rounded-control border border-input bg-popover text-foreground tabular-nums transition-[border-color] duration-100 hover:border-input-hover has-focus-visible:border-input-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive aria-invalid:border-destructive [&_[data-slot=time-input-segment]]:rounded-chip [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:outline-none [&_input[data-slot=time-input-segment]]:w-[2.4ch] [&_input[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment][data-empty]]:text-muted-foreground [&_[data-slot=time-input-segment]:focus]:bg-highlight [&_[data-slot=time-input-segment]:focus]:text-highlight-foreground",

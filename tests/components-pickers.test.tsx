@@ -1338,6 +1338,15 @@ test("a TimePicker given a window across midnight refuses no time, rather than e
   assert.equal(one('[role="group"]').hasAttribute("data-invalid"), false);
 });
 
+test("a TimePicker keeps a bound when the other is empty, or both are one time written two ways", async () => {
+  const open = await mount(<TimePicker locale="en-GB" min="18:00" max="" defaultValue="17:00" aria-label="From" />);
+  const equal = await mount(
+    <TimePicker locale="en-GB" min="09:00:00" max="09:00" defaultValue="10:00" aria-label="At" />,
+  );
+  assert.equal(one('[role="group"]', open.container).hasAttribute("data-invalid"), true, "17:00 is before the minimum");
+  assert.equal(one('[role="group"]', equal.container).hasAttribute("data-invalid"), true, "only 09:00 is allowed");
+});
+
 test("a required DateTimePicker asks for the time as well as the day", async () => {
   const { container } = await mount(
     <form>
