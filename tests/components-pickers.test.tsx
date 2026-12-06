@@ -93,13 +93,18 @@ test("an InputOTP is one labelled field that keeps only the characters of a code
   assert.equal(input.getAttribute("aria-label"), "Verification code");
   assert.equal(input.getAttribute("autocomplete"), "one-time-code");
   assert.equal(input.getAttribute("inputmode"), "numeric");
-  assert.equal(input.getAttribute("pattern"), "[0-9]*");
+  // The pattern holds the length too, so the browser's own validation turns a short code away.
+  assert.equal(input.getAttribute("pattern"), "[0-9]{6}");
   // The boxes are a picture of the value.
-  const slots = () => [...container.querySelectorAll('[data-slot="input-otp-slot"]')];
+  const slots = () => [...container.querySelectorAll('[data-slot="otp-input-slot"]')];
   assert.equal(slots().length, 6);
   assert.equal(slots()[0]!.parentElement!.getAttribute("aria-hidden"), "true");
 
-  await type(input, "12a3");
+  // A letter typed into a code of digits is turned away, and the digits around it stay.
+  await type(input, "12");
+  await type(input, "12a");
+  assert.equal(input.value, "12");
+  await type(input, "123");
   assert.equal(input.value, "123");
   assert.deepEqual(
     slots().map(({ textContent }) => textContent),
@@ -108,7 +113,8 @@ test("an InputOTP is one labelled field that keeps only the characters of a code
   assert.equal(new FormData(container.querySelector("form")!).get("code"), "123");
   assert.equal(onComplete.mock.callCount(), 0);
 
-  // More than fits is cut at the length, and the last character completes the code once.
+  // The last character completes the code once, and more than fits is turned away.
+  await type(input, "123456");
   await type(input, "1234567");
   assert.equal(input.value, "123456");
   assert.deepEqual(
@@ -118,10 +124,12 @@ test("an InputOTP is one labelled field that keeps only the characters of a code
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["123456"]);
 });
 
-test("a paste into an InputOTP replaces the code and drops the separators", async () => {
+test("a paste into an InputOTP fills the code and drops the separators", async () => {
   const onComplete = mock.fn();
-  const { container } = await mount(<InputOTP defaultValue="111111" aria-label="Code" onComplete={onComplete} />);
-  const input = one<HTMLInputElement>("input", container);
+  const { container, rerender } = await mount(
+    <InputOTP defaultValue="111111" aria-label="Code" onComplete={onComplete} />,
+  );
+  let input = one<HTMLInputElement>("input", container);
   const paste = async (text: string) => {
     const event = new Event("paste", { bubbles: true, cancelable: true });
     Object.defineProperty(event, "clipboardData", { value: { getData: () => text } });
@@ -131,6 +139,9 @@ test("a paste into an InputOTP replaces the code and drops the separators", asyn
   assert.equal(await paste("987-654"), true);
   assert.equal(input.value, "987654");
   assert.equal(onComplete.mock.callCount(), 1);
+  // A shorter paste lands where the caret is, as in any text field: here an empty one.
+  await rerender(<InputOTP key="empty" aria-label="Code" />);
+  input = one<HTMLInputElement>("input", container);
   await paste(" 12 34 ");
   assert.equal(input.value, "1234");
   // Nothing usable in the clipboard leaves the code alone.
@@ -142,7 +153,7 @@ test("an InputOTP lights the box that takes the next character, and can take let
   const { container, rerender } = await mount(<InputOTP defaultValue="12" aria-label="Code" />);
   const input = one<HTMLInputElement>("input", container);
   const active = () =>
-    [...container.querySelectorAll('[data-slot="input-otp-slot"]')].findIndex((slot) =>
+    [...container.querySelectorAll('[data-slot="otp-input-slot"]')].findIndex((slot) =>
       slot.hasAttribute("data-active"),
     );
   assert.equal(active(), -1);
@@ -359,9 +370,11 @@ test("a Command moves the highlight with the arrows, past disabled options and a
 
 test("typing in a Command filters by value and keywords, and says so when nothing matches", async () => {
   const onSearchChange = mock.fn();
-  await mount(palette({ onSearchChange }));
+  const onSelect = mock.fn();
+  await mount(palette({ onSearchChange }, onSelect));
   const input = one<HTMLInputElement>('[role="combobox"]');
-  const options = () => texts('[role="option"]');
+  // An option the search leaves out stays in the list, hidden.
+  const options = () => texts('[role="option"]:not([hidden])');
   const active = () => document.getElementById(input.getAttribute("aria-activedescendant") ?? "")?.textContent;
   const status = one('[role="status"]');
   assert.equal(status.textContent, "");
@@ -384,7 +397,8 @@ test("typing in a Command filters by value and keywords, and says so when nothin
   // The message arrives in a status region that was already there, outside the listbox.
   assert.equal(status.textContent, "No command matches");
   assert.equal(status.closest('[role="listbox"]') === null, true);
-  assert.equal(await press(input, "Enter"), false);
+  await press(input, "Enter");
+  assert.equal(onSelect.mock.callCount(), 0, "Enter with nothing to choose chooses nothing");
 
   await type(input, "");
   assert.equal(options().length, 4);
@@ -448,11 +462,11 @@ test("a Command that does not filter shows what the page renders, and takes anot
   await rerender(
     palette({ search: "arch", onSearchChange: () => {}, filter: ({ value }, search) => value.startsWith(search) }),
   );
-  assert.deepEqual(texts('[role="option"]'), []);
+  assert.deepEqual(texts('[role="option"]:not([hidden])'), []);
   await rerender(
     palette({ search: "Arch", onSearchChange: () => {}, filter: ({ value }, search) => value.startsWith(search) }),
   );
-  assert.deepEqual(texts('[role="option"]'), ["Archive"]);
+  assert.deepEqual(texts('[role="option"]:not([hidden])'), ["Archive"]);
 });
 
 const regions = [
@@ -499,7 +513,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
   assert.equal(document.getElementById(input.getAttribute("aria-activedescendant")!)?.textContent, "Oregon");
 
   await type(input, "america");
-  assert.deepEqual(texts('[role="option"]'), ["Oregon", "Virginia"]);
+  assert.deepEqual(texts('[role="option"]:not([hidden])'), ["Oregon", "Virginia"]);
   await press(input, "ArrowDown");
   await press(input, "Enter");
   assert.deepEqual(
@@ -1695,13 +1709,14 @@ test("a form reset puts an uncontrolled InputOTP back on its default, unless the
     HTMLInputElement,
     HTMLInputElement,
   ];
-  const boxes = () => texts('[data-slot="input-otp"]:first-child [data-slot="input-otp-slot"]').join("");
+  const boxes = () => texts('[data-slot="otp-input"]:first-child [data-slot="otp-input-slot"]').join("");
   assert.equal(ref.current, input);
 
   // Without a name, as a code a script reads from the field.
   await type(input, "123456");
   assert.deepEqual([input.value, boxes()], ["123456", "123456"]);
   await click(one('button[type="reset"]', container));
+  await settle();
   assert.deepEqual([input.value, boxes()], ["12", "12"]);
   // The reset is not a change the person made, and a controlled field stays with its owner.
   assert.equal(onValueChange.mock.callCount(), 1);
@@ -1711,13 +1726,16 @@ test("a form reset puts an uncontrolled InputOTP back on its default, unless the
   await type(input, "777");
   await rerender(fields(false, true));
   await act(async () => form.reset());
+  await settle();
   assert.deepEqual([input.value, boxes()], ["12", "12"]);
 
+  // A reset the page cancels leaves the code alone. The field is UI SDK's native input, and happy-dom resets a
+  // native field even when the reset is cancelled, so only the boxes, which follow the reset event, can be checked.
   await rerender(fields(true));
   await type(input, "999999");
   await click(one('button[type="reset"]', container));
   await settle();
-  assert.deepEqual([input.value, boxes()], ["999999", "999999"]);
+  assert.equal(boxes(), "999999");
 });
 
 /** A button of the open popover, by its text. */

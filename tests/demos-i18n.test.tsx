@@ -286,7 +286,9 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     );
     assert.ok(commandInput);
     await typeInput(commandInput, "撰写");
-    const commandMatches = () => [...view.container.querySelectorAll('[data-demo="command"] [role="option"]')];
+    const commandMatches = () => [
+      ...view.container.querySelectorAll('[data-demo="command"] [role="option"]:not([hidden])'),
+    ];
     assert.equal(commandMatches().length, 1);
     assert.ok(commandMatches()[0]?.textContent?.includes("撰写"));
     await typeInput(commandInput, "write");
@@ -304,7 +306,7 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     const regionSearch = regionPopup.querySelector<HTMLInputElement>('input[role="combobox"]');
     assert.ok(regionSearch);
     await typeInput(regionSearch, "德国");
-    const regionMatches = () => [...regionPopup.querySelectorAll('[role="option"]')];
+    const regionMatches = () => [...regionPopup.querySelectorAll('[role="option"]:not([hidden])')];
     assert.equal(regionMatches().length, 1);
     assert.ok(regionMatches()[0]?.textContent?.includes("法兰克福"));
     assert.equal(

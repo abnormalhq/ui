@@ -392,9 +392,11 @@ test("a range Calendar and its month and year lists render on the server", () =>
 
 test("the fields render their value, and the input a form submits, before any script runs", () => {
   const otp = renderToStaticMarkup(<InputOTP name="code" defaultValue="12 3" groupSize={3} aria-label="Code" />);
-  assert.match(otp, /<input[^>]*autoComplete="one-time-code"[^>]*aria-label="Code" name="code" value="123"\/>/);
-  assert.equal((otp.match(/data-slot="input-otp-slot"/g) ?? []).length, 6);
-  assert.equal((otp.match(/data-filled="true"/g) ?? []).length, 3);
+  const otpInput = otp.match(/<input[^>]*>/)?.[0] ?? "";
+  for (const attribute of ['autoComplete="one-time-code"', 'aria-label="Code"', 'name="code"', 'value="123"'])
+    assert.ok(otpInput.includes(attribute), attribute);
+  assert.equal((otp.match(/data-slot="otp-input-slot"/g) ?? []).length, 6);
+  assert.equal((otp.match(/data-slot="otp-input-slot"[^>]*data-filled=""/g) ?? []).length, 3);
   assert.doesNotMatch(otp, /data-active=/);
 
   const combobox = renderToStaticMarkup(
@@ -475,10 +477,13 @@ test("Tabs, an Accordion and a Command render their open content on the server",
       <CommandEmpty>Nothing</CommandEmpty>
     </Command>,
   );
-  assert.match(command, /<input[^>]*role="combobox"[^>]*aria-label="Search"[^>]*value="arch"/);
-  assert.equal((command.match(/role="option"/g) ?? []).length, 1);
-  assert.match(command, /role="option"[^>]*>Archive</);
-  assert.match(command, /<div role="status"[^>]*><\/div>/);
+  const commandInput = command.match(/<input[^>]*>/)?.[0] ?? "";
+  for (const attribute of ['role="combobox"', 'aria-label="Search"', 'value="arch"'])
+    assert.ok(commandInput.includes(attribute), attribute);
+  // An option the search leaves out is in the markup, hidden, so it shows again without a new render.
+  assert.equal((command.match(/role="option"(?![^>]*hidden)/g) ?? []).length, 1);
+  assert.match(command, /role="option"[^>]*hidden=""[^>]*>Compose</);
+  assert.match(command, /<div[^>]*role="status"[^>]*><\/div>/);
 });
 
 test("an Avatar's picture is in the server markup, over initials that hold its place", () => {
