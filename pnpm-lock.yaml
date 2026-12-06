@@ -9,10 +9,10 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/newsreader':
-        specifier: ^5.3.0
+        specifier: 5.3.0
         version: 5.3.0
       '@fontsource-variable/noto-serif-sc':
-        specifier: ^5.3.1
+        specifier: 5.3.1
         version: 5.3.1
       next-intl:
         specifier: ^4.16.2
@@ -40,7 +40,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       '@tanstack/charts':
-        specifier: ^1.5.0
+        specifier: 1.5.0
         version: 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys':
         specifier: ^0.29.1
