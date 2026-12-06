@@ -26,6 +26,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { TimePicker } from "@/components/ui/time-picker";
 import { InputOTP } from "@/components/ui/input-otp";
 import {
   Pagination,
@@ -337,9 +338,9 @@ test("a Calendar given today renders the same month on the server as in the brow
     <Calendar locale="en-GB" today="2026-11-10" defaultValue="2026-11-18" previousLabel="Previous" nextLabel="Next" />,
   );
   assert.match(html, /aria-live="polite"[^>]*>November 2026</);
-  assert.match(html, /<table role="grid"/);
-  assert.match(html, /data-date="2026-11-10"[^>]*aria-current="date"/);
-  assert.match(html, /<td role="gridcell" aria-selected="true"[^>]*><button[^>]*data-date="2026-11-18"/);
+  assert.match(html, /<table[^>]*role="grid"/);
+  assert.match(html, /aria-current="date"[^>]*data-value="2026-11-10"/);
+  assert.match(html, /aria-selected="true"[^>]*data-value="2026-11-18"/);
   assert.equal((html.match(/tabindex="0"/g) ?? []).length, 1);
   // Without one, the server marks no day: it cannot know the reader's today, and must not guess.
   const unknown = renderToStaticMarkup(
@@ -361,33 +362,35 @@ test("a range Calendar and its month and year lists render on the server", () =>
       yearLabel="Year"
     />,
   );
-  assert.match(html, /<table role="grid"[^>]*aria-multiselectable="true"/);
-  assert.equal((html.match(/<td role="gridcell" aria-selected="true"/g) ?? []).length, 3);
-  assert.match(html, /data-date="2026-11-12"[^>]*data-selected="true"[^>]*data-range="start"/);
-  assert.match(html, /data-date="2026-11-13"[^>]*data-range="middle"/);
+  assert.match(html, /<table[^>]*role="grid"[^>]*aria-multiselectable="true"/);
+  assert.equal((html.match(/aria-selected="true"/g) ?? []).length, 3);
+  assert.match(html, /data-value="2026-11-12"[^>]*data-selected=""[^>]*data-range-start=""/);
+  assert.match(html, /data-value="2026-11-13"[^>]*data-range-middle=""/);
   assert.equal((html.match(/tabindex="0"/g) ?? []).length, 1);
   // The lists are the browser's own, so they work before any script runs; the month's name stays for the grid.
   assert.match(html, /<select[^>]*aria-label="Month"[^>]*>.*<option value="11" selected="">November<\/option>/);
   assert.match(html, /<select[^>]*aria-label="Year"[^>]*>.*<option value="2026" selected="">2026<\/option>/);
   assert.match(html, /class="sr-only"[^>]*>November 2026</);
 
+  // The range picker is two typed fields: each shows its end in the locale's words and submits it as ISO text.
   const picker = renderToStaticMarkup(
     <DateRangePicker
       fromName="from"
       toName="to"
       locale="en-GB"
       defaultValue={{ from: "2026-11-02", to: "2026-11-10" }}
-      placeholder="Choose a period"
+      fromLabel="From"
+      toLabel="To"
       calendarLabel="Choose a period"
       previousLabel="Previous"
       nextLabel="Next"
     />,
   );
-  assert.match(picker, /^<button type="button" role="combobox"[^>]*aria-haspopup="dialog"[^>]*aria-expanded="false"/);
-  assert.match(
-    picker,
-    />2\s*–\s*10 Nov 2026<\/span><input type="hidden" name="from" value="2026-11-02"\/><input type="hidden" name="to" value="2026-11-10"\/><\/button>$/,
-  );
+  assert.match(picker, /<input[^>]*aria-label="From"[^>]*value="02\/11\/2026"/);
+  assert.match(picker, /<input[^>]*aria-label="To"[^>]*value="10\/11\/2026"/);
+  assert.match(picker, /<input[^>]*type="hidden" name="from" value="2026-11-02"\/>/);
+  assert.match(picker, /<input[^>]*type="hidden" name="to" value="2026-11-10"\/>/);
+  assert.match(picker, /<button[^>]*aria-label="Choose a period"[^>]*aria-expanded="false"/);
 });
 
 test("the fields render their value, and the input a form submits, before any script runs", () => {
@@ -418,13 +421,18 @@ test("the fields render their value, and the input a form submits, before any sc
       name="renewal"
       locale="en-GB"
       defaultValue="2026-11-18"
-      placeholder="Choose a date"
+      aria-label="Renewal"
       calendarLabel="Choose a date"
       previousLabel="Previous"
       nextLabel="Next"
     />,
   );
-  assert.match(picker, />18 Nov 2026<\/span><input type="hidden" name="renewal" value="2026-11-18"\/><\/button>$/);
+  assert.match(picker, /<input[^>]*aria-label="Renewal"[^>]*value="18\/11\/2026"/);
+  assert.match(picker, /<input[^>]*type="hidden" name="renewal" value="2026-11-18"\/>/);
+
+  const time = renderToStaticMarkup(<TimePicker locale="en-GB" name="at" defaultValue="22:00" aria-label="At" />);
+  assert.match(time, /<input[^>]*data-type="hour"[^>]*value="22"/);
+  assert.match(time, /<input[^>]*type="hidden" name="at" value="22:00"\/>/);
 
   const slider = renderToStaticMarkup(<Slider name="quota" defaultValue={[20]} aria-label="Quota" />);
   assert.match(slider, /role="slider"[^>]*aria-label="Quota"|aria-label="Quota"[^>]*role="slider"/);

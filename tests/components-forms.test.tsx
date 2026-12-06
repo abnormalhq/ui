@@ -2,7 +2,7 @@
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
-import { act, useState } from "react";
+import { act } from "react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
@@ -44,177 +44,50 @@ const type = async (input: HTMLInputElement, value: string) => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 };
-const press = async (element: Element, key: string) => {
-  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
-  await act(async () => void element.dispatchEvent(event));
-  return event.defaultPrevented;
-};
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
 
 const dateTimeProps = {
   locale: "en-GB",
   today: "2026-11-10",
-  placeholder: "Choose a date",
   calendarLabel: "Choose the start",
   previousLabel: "Previous month",
   nextLabel: "Next month",
   timeLabel: "Start time",
 };
-const dayButton = () => one<HTMLButtonElement>('[data-slot="date-picker-trigger"]');
-const timeInput = () => one<HTMLInputElement>('input[type="time"]');
+const dateInput = () => one<HTMLInputElement>('input[data-slot="date-picker-input"]');
+const hour = () => one<HTMLInputElement>('input[data-type="hour"]');
 
-test("a DateTimePicker submits a day and a time as datetime-local text, and only once both are set", async () => {
-  const onValueChange = mock.fn();
-  const { container } = await mount(
-    <form>
-      <DateTimePicker {...dateTimeProps} name="start" onValueChange={onValueChange} />
-    </form>,
-  );
-  const form = one<HTMLFormElement>("form", container);
-  assert.equal(timeInput().getAttribute("aria-label"), "Start time");
-  assert.equal(new FormData(form).get("start"), "");
-
-  await type(timeInput(), "09:30");
-  assert.equal(new FormData(form).get("start"), "", "a time without a day is not a value yet");
-  assert.equal(onValueChange.mock.callCount(), 0);
-
-  await click(dayButton());
-  await press(document.activeElement!, "ArrowRight");
-  await click(document.activeElement!);
-  assert.equal(new FormData(form).get("start"), "2026-11-11T09:30");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-11-11T09:30"]);
-  assert.equal(dayButton().textContent, "11 Nov 2026");
-
-  await type(timeInput(), "");
-  assert.equal(new FormData(form).get("start"), "");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [""]);
-});
-
-test("a DateTimePicker takes its time from the theme's list as well as from the keyboard", async () => {
-  const { container } = await mount(
-    <form>
-      <DateTimePicker {...dateTimeProps} name="start" defaultValue="2026-11-12T09:00" timeListLabel="Choose a time" />
-    </form>,
-  );
-  const form = one<HTMLFormElement>("form", container);
-  const clock = one<HTMLButtonElement>('[data-slot="time-picker-trigger"]');
-  assert.equal(clock.getAttribute("aria-label"), "Choose a time");
-  await click(clock);
-  assert.equal(one('[role="listbox"]').getAttribute("aria-label"), "Choose a time");
-  await click(one('[role="option"][data-value="10:30"]'));
-  assert.equal(new FormData(form).get("start"), "2026-11-12T10:30");
-  assert.equal(timeInput().value, "10:30");
-});
-
-test("a DateTimePicker fills its default time, keeps the time to min and max on their days, and follows a reset", async () => {
-  const { container } = await mount(
-    <form>
-      <DateTimePicker
-        {...dateTimeProps}
-        name="start"
-        defaultValue="2026-11-12T22:00"
-        defaultTime="08:00"
-        min="2026-11-12T18:00"
-        max="2026-11-20T06:00"
-      />
-    </form>,
-  );
-  const form = one<HTMLFormElement>("form", container);
-  assert.equal(new FormData(form).get("start"), "2026-11-12T22:00");
-  assert.equal(timeInput().min, "18:00", "the first day starts at min");
-  assert.equal(timeInput().max, "");
-
-  await type(timeInput(), "");
-  await settle();
-  await click(dayButton());
-  await press(document.activeElement!, "ArrowRight");
-  await click(document.activeElement!);
-  // A day chosen while the time is empty starts at the default time.
-  assert.equal(new FormData(form).get("start"), "2026-11-13T08:00");
-  assert.equal(timeInput().min, "");
-
-  await act(async () => form.reset());
-  await settle();
-  assert.equal(new FormData(form).get("start"), "2026-11-12T22:00");
-  assert.equal(timeInput().value, "22:00");
-  assert.equal(dayButton().textContent, "12 Nov 2026");
-});
-
-test("a DateTimePicker keeps the seconds of its value, min and max when its step is under a minute", async () => {
+test("a DateTimePicker joins the typed day and time into one datetime-local value, and follows a form reset", async () => {
   const onValueChange = mock.fn();
   const { container } = await mount(
     <form>
       <DateTimePicker
         {...dateTimeProps}
         name="start"
-        step={15}
-        defaultValue="2026-11-12T09:30:45"
-        min="2026-11-12T09:30:15"
-        max="2026-11-20T18:00:30.5"
+        defaultValue="2026-11-18T22:00"
+        aria-label="Start date"
         onValueChange={onValueChange}
       />
     </form>,
   );
   const form = one<HTMLFormElement>("form", container);
-  assert.equal(timeInput().value, "09:30:45");
-  assert.equal(timeInput().min, "09:30:15");
-  assert.equal(new FormData(form).get("start"), "2026-11-12T09:30:45");
-  await type(timeInput(), "10:00:15");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-11-12T10:00:15"]);
-  assert.equal(new FormData(form).get("start"), "2026-11-12T10:00:15");
-});
+  assert.equal(new FormData(form).get("start"), "2026-11-18T22:00");
+  assert.deepEqual([dateInput().value, hour().value], ["18/11/2026", "22"]);
+  assert.equal(one('[role="group"]').getAttribute("aria-label"), "Start time");
 
-test("a clearable DateTimePicker empties the day and the time together", async () => {
-  const onValueChange = mock.fn();
-  const { container } = await mount(
-    <form>
-      <DateTimePicker
-        {...dateTimeProps}
-        name="start"
-        defaultValue="2026-11-12T22:00"
-        clearable
-        clearLabel="No start"
-        onValueChange={onValueChange}
-      />
-    </form>,
-  );
-  const form = one<HTMLFormElement>("form", container);
-  await click(dayButton());
-  const clear = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
-    (button) => button.textContent === "No start",
-  )!;
-  await click(clear);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [""]);
-  assert.equal(new FormData(form).get("start"), "");
-  assert.equal(timeInput().value, "");
-  assert.equal(dayButton().textContent, "Choose a date");
+  await act(async () => dateInput().focus());
+  await type(dateInput(), "20/11/2026");
+  await act(async () => dateInput().blur());
+  assert.equal(new FormData(form).get("start"), "2026-11-20T22:00");
+  await act(async () => void hour().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })));
+  assert.equal(new FormData(form).get("start"), "2026-11-20T23:00");
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-20T23:00"]);
 
-  await settle();
   await act(async () => form.reset());
   await settle();
-  assert.equal(new FormData(form).get("start"), "2026-11-12T22:00");
-});
-
-test("a controlled DateTimePicker shows what its owner holds", async () => {
-  function Owner() {
-    const [value, setValue] = useState("2026-11-12T10:15");
-    return (
-      <>
-        <DateTimePicker {...dateTimeProps} value={value} onValueChange={setValue} />
-        <button type="button" onClick={() => setValue("2026-12-01T07:45")}>
-          Move
-        </button>
-        <output>{value}</output>
-      </>
-    );
-  }
-  await mount(<Owner />);
-  assert.equal(timeInput().value, "10:15");
-  await type(timeInput(), "11:00");
-  assert.equal(one("output").textContent, "2026-11-12T11:00");
-  await click(named("Move"));
-  assert.equal(timeInput().value, "07:45");
-  assert.equal(dayButton().textContent, "1 Dec 2026");
+  await settle();
+  assert.equal(new FormData(form).get("start"), "2026-11-18T22:00");
+  assert.deepEqual([dateInput().value, hour().value], ["18/11/2026", "22"]);
 });
 
 /** Choosing files, the way the browser reports it: the input's files, then a change event. */
@@ -553,10 +426,4 @@ test("the copy button tells the page how the copy went, with the text or the err
   await click(named("Copy"));
   assert.deepEqual(onCopyFailed.mock.calls[0]?.arguments, [failure]);
   assert.equal(onCopied.mock.callCount(), 1);
-});
-
-test("a DateTimePicker given formatValue writes its day the page's way beside the time", async () => {
-  await mount(<DateTimePicker {...dateTimeProps} defaultValue="2026-11-12T09:05" formatValue={(day) => day} />);
-  assert.equal(dayButton().textContent, "2026-11-12");
-  assert.equal(timeInput().value, "09:05");
 });

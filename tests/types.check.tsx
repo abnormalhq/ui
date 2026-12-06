@@ -106,12 +106,20 @@ export const ranges = [
   // @ts-expect-error The month list and the year list are named together.
   <Calendar key="jump-half" locale="en-GB" previousLabel="Previous" nextLabel="Next" monthLabel="Month" />,
   <Calendar key="jump" locale="en-GB" previousLabel="Previous" nextLabel="Next" monthLabel="Month" yearLabel="Year" />,
-  // @ts-expect-error The popover needs a name.
-  <DateRangePicker key="period" locale="en-GB" placeholder="Choose" previousLabel="Previous" nextLabel="Next" />,
+  // @ts-expect-error The calendar button needs a name.
+  <DateRangePicker
+    key="period"
+    locale="en-GB"
+    fromLabel="From"
+    toLabel="To"
+    previousLabel="Previous"
+    nextLabel="Next"
+  />,
   // @ts-expect-error The locale is the page's, never a default.
   <DateRangePicker
     key="period-locale"
-    placeholder="Choose"
+    fromLabel="From"
+    toLabel="To"
     calendarLabel="Period"
     previousLabel="Previous"
     nextLabel="Next"
@@ -119,11 +127,12 @@ export const ranges = [
   <DateRangePicker
     key="period-named"
     locale="en-GB"
-    placeholder="Choose"
+    fromLabel="From"
+    toLabel="To"
     calendarLabel="Choose a period"
     previousLabel="Previous"
     nextLabel="Next"
-    onValueChange={({ from, to }) => void [from.length, to.length]}
+    onValueChange={(range) => void [range?.from.length, range?.to.length]}
   />,
 ];
 

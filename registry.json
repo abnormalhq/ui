@@ -267,8 +267,8 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "A month grid for choosing a day or a range of days, with full keyboard navigation, lists that jump to a month and a year, and the caller's locale.",
-      "dependencies": ["lucide-react"],
+      "description": "A month grid on UI SDK's Calendar for choosing a day or a range of days, with full keyboard navigation, lists that jump to a month and a year, and the caller's locale.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": ["@abnormal/icon-button", "@abnormal/native-select", "@abnormal/utils"],
       "files": [
         {
@@ -416,18 +416,22 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "description": "A date field: a button that opens a Calendar in a popover, and goes back to its default on a form reset.",
-      "dependencies": ["lucide-react"],
+      "description": "A typed date field on UI SDK's DatePicker: the date written the locale's way, a button that opens a Calendar in a popup, and its default back on a form reset.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24", "lucide-react"],
       "registryDependencies": [
         "@abnormal/button",
         "@abnormal/calendar",
         "@abnormal/form-reset",
-        "@abnormal/popover",
+        "@abnormal/input-group",
         "@abnormal/utils"
       ],
       "files": [
         {
           "path": "registry/ui/date-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/date-picker-shared.ts",
           "type": "registry:ui"
         }
       ]
@@ -436,13 +440,13 @@
       "name": "date-range-picker",
       "type": "registry:ui",
       "title": "Date Range Picker",
-      "description": "A field for a span of days: a button that opens a Calendar in range mode in a popover, and submits the two days as a pair of form fields.",
-      "dependencies": ["lucide-react"],
+      "description": "A field for a span of days on UI SDK's DatePicker: two typed dates and a Calendar in range mode in a popup, submitted as a pair of form fields.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
       "registryDependencies": [
-        "@abnormal/button",
         "@abnormal/calendar",
+        "@abnormal/date-picker",
         "@abnormal/form-reset",
-        "@abnormal/popover",
+        "@abnormal/input-group",
         "@abnormal/utils"
       ],
       "files": [
@@ -1360,15 +1364,9 @@
       "name": "time-picker",
       "type": "registry:ui",
       "title": "Time Picker",
-      "description": "A time of day: the browser's time input to type into, with a list of times in the theme's popover in place of the browser's picker, valued as \"09:30\" and following a form reset.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": [
-        "@abnormal/form-reset",
-        "@abnormal/input-group",
-        "@abnormal/popover",
-        "@abnormal/tooltip",
-        "@abnormal/utils"
-      ],
+      "description": "A time of day on UI SDK's TimeInput: hour and minute segments to type or step, valued as \"09:30\" and following a form reset.",
+      "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"],
+      "registryDependencies": ["@abnormal/form-reset", "@abnormal/utils"],
       "files": [
         {
           "path": "registry/ui/time-picker.tsx",

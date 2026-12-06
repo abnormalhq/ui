@@ -3,7 +3,8 @@ import { Label } from "@/components/ui/label";
 
 export const defaultCopy = {
   label: "Period",
-  placeholder: "Choose a period",
+  from: "Start date",
+  to: "End date",
   calendarLabel: "Choose a period",
   previous: "Previous month",
   next: "Next month",
@@ -28,7 +29,8 @@ export default function DateRangePickerDemo({
         today="2026-11-10"
         max="2026-11-10"
         defaultValue={{ from: "2026-11-02", to: "2026-11-10" }}
-        placeholder={copy.placeholder}
+        fromLabel={copy.from}
+        toLabel={copy.to}
         calendarLabel={copy.calendarLabel}
         previousLabel={copy.previous}
         nextLabel={copy.next}

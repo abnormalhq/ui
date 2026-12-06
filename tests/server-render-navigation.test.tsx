@@ -119,8 +119,10 @@ test("the form fields render the inputs a form submits before any script runs", 
     />,
   );
   assert.match(moment, /<input type="hidden" name="start" value="2026-11-18T22:00"\/>/);
-  assert.match(moment, /<input[^>]*type="time"[^>]*aria-label="Start time"[^>]*value="22:00"/);
-  assert.match(moment, />18 Nov 2026</);
+  // Both halves are typed fields: the time a group of segments named by timeLabel, the date as the locale writes it.
+  assert.match(moment, /aria-label="Start time"[^>]*role="group"/);
+  assert.match(moment, /<input[^>]*data-type="hour"[^>]*value="22"/);
+  assert.match(moment, /<input[^>]*data-slot="date-picker-input"[^>]*value="18\/11\/2026"/);
 
   const password = renderToStaticMarkup(
     <PasswordInput name="password" showLabel="Show password" hideLabel="Hide password" />,

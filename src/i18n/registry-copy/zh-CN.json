@@ -77,7 +77,7 @@
   },
   "calendar": {
     "title": "日历",
-    "description": "用于选择单日或日期范围的月历网格；支持完整键盘导航、跳转到月份和年份的列表，以及调用方提供的 locale。"
+    "description": "基于 UI SDK Calendar 的月历网格，用于选择单日或日期范围；支持完整键盘导航、跳转到月份和年份的列表，以及调用方提供的 locale。"
   },
   "card": {
     "title": "卡片",
@@ -117,11 +117,11 @@
   },
   "date-picker": {
     "title": "日期选择器",
-    "description": "日期字段：点击按钮即可在弹出层中打开 Calendar；表单重置时恢复默认值。"
+    "description": "基于 UI SDK DatePicker 的可输入日期字段：按 locale 的写法直接输入日期，或点按钮在弹出层中打开 Calendar；表单重置时恢复默认值。"
   },
   "date-range-picker": {
     "title": "日期范围选择器",
-    "description": "用于选择日期跨度的字段：点击按钮即可在弹出层中以范围模式打开 Calendar，并将起止日期作为一对表单字段提交。"
+    "description": "基于 UI SDK DatePicker 的日期跨度字段：两个可输入的日期，加一个在弹出层中以范围模式打开的 Calendar，起止日期作为一对表单字段提交。"
   },
   "date-time-picker": {
     "title": "日期时间选择器",
@@ -349,7 +349,7 @@
   },
   "time-picker": {
     "title": "时间选择器",
-    "description": "当日时间：可直接输入的浏览器时间框，配合主题弹出层中的时间列表替代浏览器自带的选择器；值为 09:30 格式，支持表单重置。"
+    "description": "基于 UI SDK TimeInput 的当日时间：小时和分钟分段，可直接输入或用方向键调整；值为 09:30 格式，支持表单重置。"
   },
   "timeline": {
     "title": "时间线",
