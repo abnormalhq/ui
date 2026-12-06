@@ -110,11 +110,11 @@ function ClosedDateRangePicker(props: DateRangePickerProps & { allowPartial?: fa
       endName={toName}
     >
       <InputGroup size={props.size} className={cn("w-72", props.className)}>
-        <DatePickerField id={id} aria-label={fromLabel} placeholder={fromPlaceholder} />
+        <DatePickerField id={id} aria-label={fromLabel} placeholder={fromPlaceholder} form={props.form} />
         <span aria-hidden="true" className="text-muted-foreground">
           –
         </span>
-        <DatePickerField end aria-label={toLabel} placeholder={toPlaceholder} />
+        <DatePickerField end aria-label={toLabel} placeholder={toPlaceholder} form={props.form} />
         <DatePickerOpen label={props.calendarLabel} />
       </InputGroup>
       <DatePickerPopup {...props} />
@@ -156,6 +156,7 @@ function PartialDateRangePicker(props: DateRangePickerProps & { allowPartial: tr
           id={side === "from" ? id : undefined}
           aria-label={side === "from" ? fromLabel : toLabel}
           placeholder={side === "from" ? props.fromPlaceholder : props.toPlaceholder}
+          form={props.form}
         />
         <DatePickerOpen label={side === "from" ? props.fromCalendarLabel : props.toCalendarLabel} />
         <DatePickerPopup {...props} />

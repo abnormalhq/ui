@@ -17,6 +17,10 @@ const TIME_PICKER_SIZES = {
  * is text ("09:30", or "09:30:45" with a `step` under a minute), as an <input type="time"> holds it, so with a `name`
  * it submits as a native time field does; a time outside `min` and `max` is marked invalid. Emptying a segment
  * empties the value, and onValueChange gets "".
+ * Two checks of <input type="time"> are not made, since UI SDK's TimeInput has neither: `step` only says whether
+ * seconds show, so a time off the step is not marked invalid, and `min` and `max` are one span within a day, so a
+ * `min` later than `max` (a window across midnight) is not checked at all rather than refusing every time. A page
+ * that needs either checks the value itself.
  * A form reset puts an uncontrolled field back on its default; a controlled one follows its value prop.
  * Name it with a Label (`id` and htmlFor), aria-label or aria-labelledby. `className` goes to the box.
  */
@@ -25,6 +29,8 @@ function TimePicker({
   defaultValue,
   onValueChange,
   step,
+  min,
+  max,
   size = "default",
   className,
   ...props
@@ -68,6 +74,7 @@ function TimePicker({
       // A form reset is not a change the person made: a native field says nothing of it either.
       onValueChange={(next, { reason }) => reason !== "reset" && onValueChange?.(next ?? "")}
       granularity={step !== undefined && step < 60 ? "second" : "minute"}
+      {...(min !== undefined && max !== undefined && min > max ? {} : { min, max })}
       data-size={size}
       className={cn(
         "inline-flex w-fit min-w-0 items-center rounded-control border border-input bg-popover text-foreground tabular-nums transition-[border-color] duration-100 hover:border-input-hover has-focus-visible:border-input-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive aria-invalid:border-destructive [&_[data-slot=time-input-segment]]:rounded-chip [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:outline-none [&_input[data-slot=time-input-segment]]:w-[2.4ch] [&_input[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment][data-empty]]:text-muted-foreground [&_[data-slot=time-input-segment]:focus]:bg-highlight [&_[data-slot=time-input-segment]:focus]:text-highlight-foreground",

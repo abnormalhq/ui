@@ -30,7 +30,7 @@ const join = ({ date, time }: Parts) => (date && time ? `${date}T${time}` : "");
  * "2026-11-10T09:30:45", as the native field writes it, and the value, `min` and `max` may carry them.
  * `min` and `max` are moments in the same form: the calendar stops at their days, and the time at their times on
  * those days, and a time outside them is marked invalid.
- * With a `name` the value submits as one hidden form field. A reset of the form puts an uncontrolled field back on its
+ * With a `name` the value submits as one hidden form field. `required` asks for both the day and the time. A reset of the form puts an uncontrolled field back on its
  * default, unless the page cancels the reset; a controlled one follows its value prop.
  * `clearable` with `clearLabel` adds the date picker's clear button, which empties the day and the time together.
  * The words are the page's: the date picker's (`placeholder`, `calendarLabel`, the month buttons) and `timeLabel`, the
@@ -49,6 +49,7 @@ function DateTimePicker({
   name,
   form,
   disabled,
+  required,
   size = "default",
   className,
   timeClassName,
@@ -113,6 +114,7 @@ function DateTimePicker({
         min={low.date || undefined}
         max={high.date || undefined}
         disabled={disabled}
+        required={required}
         form={form}
         size={size}
         className="w-auto min-w-0 flex-1"
@@ -127,6 +129,8 @@ function DateTimePicker({
         max={parts.date && parts.date === high.date ? high.time : undefined}
         step={step}
         disabled={disabled}
+        // The hidden field holds a value only once both halves have one, so each half says when it is missing.
+        required={required}
         form={form}
         size={size}
         className={cn("shrink-0", timeClassName)}

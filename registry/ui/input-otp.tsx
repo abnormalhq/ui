@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useFormReset } from "@/components/ui/use-form-reset";
 import * as OTPInputPrimitive from "@ui-sdk/react/otp-input";
 
 const ACCEPT = {
@@ -21,7 +22,7 @@ const ACCEPT = {
  * Name it as any input: a Label with htmlFor, aria-label or aria-labelledby. It takes aria-invalid and
  * aria-describedby, submits under its `name`, and `onComplete` fires when the last box is filled.
  * A form reset puts an uncontrolled field back on its defaultValue, without calling onValueChange, unless the page
- * cancels the reset; a controlled one keeps its value prop.
+ * cancels the reset; a controlled one keeps its value prop, in the boxes and in what the form submits.
  */
 function InputOTP({
   length = 6,
@@ -52,6 +53,21 @@ function InputOTP({
   const root = React.useRef<HTMLDivElement>(null);
   // UI SDK's ref is the box around the slots; a page that focuses or reads the field wants the input inside it.
   React.useImperativeHandle(ref, () => root.current?.querySelector("input") as HTMLInputElement, []);
+  // The browser puts the input back on the value it mounted with at a form reset, and UI SDK leaves a controlled field
+  // alone then, so the boxes would show the value prop while the form submitted the old code. Once a reset went
+  // through, the input gets the value prop back.
+  const input = React.useMemo(
+    () => ({
+      get current() {
+        return root.current?.querySelector("input") ?? null;
+      },
+    }),
+    [],
+  );
+  useFormReset(input, () => {
+    const element = root.current?.querySelector("input");
+    if (props.value !== undefined && element) element.value = String(props.value ?? "");
+  });
   return (
     <OTPInputPrimitive.OTPInput
       ref={root}

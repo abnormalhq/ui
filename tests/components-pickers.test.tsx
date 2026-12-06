@@ -2,6 +2,7 @@
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
+import * as React from "react";
 import { act } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays, addMonths, clampDate, monthGrid, orderRange, parseISODate } from "@/components/ui/calendar-date";
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/command";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { InputOTP } from "@/components/ui/input-otp";
 import { Slider } from "@/components/ui/slider";
 import { TimePicker } from "@/components/ui/time-picker";
@@ -284,6 +286,24 @@ test("a range Slider names each thumb with the labels it is given", async () => 
   );
 });
 
+test("a form reset leaves a controlled InputOTP's input on the code its owner holds", async () => {
+  function Owned() {
+    const [code, setCode] = React.useState("");
+    return (
+      <form>
+        <InputOTP name="code" value={code} onValueChange={setCode} aria-label="Code" />
+      </form>
+    );
+  }
+  const { container } = await mount(<Owned />);
+  const form = one<HTMLFormElement>("form", container);
+  await type(one<HTMLInputElement>("input", container), "123456");
+  assert.equal(new FormData(form).get("code"), "123456");
+  await reset(form);
+  assert.equal(new FormData(form).get("code"), "123456");
+  assert.equal(one<HTMLInputElement>("input", container).value, "123456");
+});
+
 const palette = (props: Partial<React.ComponentProps<typeof Command>> = {}, onSelect = mock.fn()) => (
   <Command {...props}>
     <CommandInput label="Search commands" placeholder="Type a command" />
@@ -474,6 +494,33 @@ test("a Command that does not filter shows what the page renders, and takes anot
     palette({ search: "Arch", onSearchChange: () => {}, filter: ({ value }, search) => value.startsWith(search) }),
   );
   assert.deepEqual(texts('[role="option"]:not([hidden])'), ["Archive"]);
+});
+
+test("two Command options of one value each run their own onSelect", async () => {
+  const first = mock.fn();
+  const second = mock.fn();
+  await mount(
+    <Command>
+      <CommandInput label="Search people" />
+      <CommandList>
+        <CommandItem value="Alex Chen" onSelect={first}>
+          Alex Chen · alex@one.example
+        </CommandItem>
+        <CommandItem value="Alex Chen" onSelect={second}>
+          Alex Chen · alex@two.example
+        </CommandItem>
+      </CommandList>
+    </Command>,
+  );
+  const [firstOption, two] = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+  assert.ok(firstOption && two);
+  assert.notEqual(firstOption.id, two.id);
+  await click(two);
+  assert.equal(second.mock.callCount(), 1);
+  assert.equal(first.mock.callCount(), 0);
+  await click(firstOption);
+  assert.equal(first.mock.callCount(), 1);
+  assert.equal(second.mock.callCount(), 1);
 });
 
 const regions = [
@@ -1284,6 +1331,42 @@ test("a TimePicker with a step under a minute adds a seconds segment", async () 
     ),
     ["09", "30", "45"],
   );
+});
+
+test("a TimePicker given a window across midnight refuses no time, rather than every time", async () => {
+  await mount(<TimePicker locale="en-GB" min="22:00" max="06:00" defaultValue="23:00" aria-label="Quiet from" />);
+  assert.equal(one('[role="group"]').hasAttribute("data-invalid"), false);
+});
+
+test("a required DateTimePicker asks for the time as well as the day", async () => {
+  const { container } = await mount(
+    <form>
+      <DateTimePicker {...datePickerProps} name="start" required timeLabel="Time" aria-label="Start" />
+    </form>,
+  );
+  const form = one<HTMLFormElement>("form", container);
+  await enter(dateInput(), "18/11/2026");
+  await settle();
+  assert.equal(new FormData(form).get("start"), "");
+  assert.equal(form.checkValidity(), false, "a day without a time is not a value");
+});
+
+test("a DatePicker that names its form by id is checked with that form", async () => {
+  const { container } = await mount(
+    <>
+      <form id="renewal" />
+      <DatePicker {...datePickerProps} form="renewal" name="renews" required aria-label="Renewal" />
+    </>,
+  );
+  const form = one<HTMLFormElement>("#renewal", container);
+  assert.equal(dateInput().getAttribute("form"), "renewal");
+  assert.equal(form.checkValidity(), false, "a required field left empty holds back its form");
+  await enter(dateInput(), "18/11/2026");
+  await settle();
+  assert.equal(form.checkValidity(), true);
+  await enter(dateInput(), "not a date");
+  await settle();
+  assert.equal(form.checkValidity(), false, "text that is no date holds back its form");
 });
 
 test("a form reset reaches a Combobox and a DatePicker that have no name, or are disabled", async () => {

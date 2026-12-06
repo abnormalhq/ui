@@ -39,6 +39,8 @@ const containsEveryWord: CommandFilter = ({ value, keywords }, search) => {
  * another rule, or shouldFilter={false} when the page filters (a search on the server) and renders only the results.
  * `search` and `onSearchChange` hand the page what was typed. CommandEmpty shows whatever it is given while there is
  * no option, so the same place can say that a search is still running.
+ * UI SDK's own announcement of the number of results is English, so it is off; a page that wants one passes
+ * `announcement` with its own words.
  */
 function Command({
   className,
@@ -77,10 +79,12 @@ function Command({
           shouldFilter
             ? (item, query) => {
                 const trimmed = query.trim();
-                return trimmed === "" || filter({ value: String(item.value), keywords: item.keywords ?? [] }, trimmed);
+                // UI SDK's value is the option's own id (see CommandItem); the text it matches is its label.
+                return trimmed === "" || filter({ value: item.label, keywords: item.keywords ?? [] }, trimmed);
               }
             : false
         }
+        announcement={() => null}
         autoHighlight
         loop
         className={cn("flex min-h-0 w-full flex-col overflow-hidden text-foreground", className)}
@@ -171,6 +175,8 @@ function CommandGroup({
  * should find it. `selected` marks the option that is the current choice of a select-like list; the highlight starts
  * on it.
  * An option that does not match stays in the list, hidden, so it comes back without a new render.
+ * Two options may have the same `value`, such as two people of one name: each keeps its own identity in UI SDK, so a
+ * press runs the `onSelect` of the option pressed.
  */
 function CommandItem({
   className,
@@ -188,16 +194,19 @@ function CommandItem({
   onSelect?: (value: string) => void;
 }) {
   const { controller } = useCommand("CommandItem");
+  // UI SDK knows an option by its value, and two with one value would be one option to it, so it gets an id of the
+  // option's own; the value is what the search matches.
+  const id = React.useId();
   // A list that opens on a choice starts with the highlight there, and with that option in view. After the commit,
   // once UI SDK has registered the option.
   React.useEffect(() => {
-    if (selected && !disabled) controller.setValue(value);
+    if (selected && !disabled) controller.setValue(id);
     // Only when the option mounts: afterwards the highlight is the user's.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <CommandPrimitive.CommandItem
-      value={value}
+      value={id}
       label={value}
       keywords={keywords}
       disabled={disabled}

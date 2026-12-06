@@ -131,6 +131,9 @@ function DatePicker({
         <DatePickerField
           id={id}
           ref={ref}
+          // UI SDK gives the form id to its hidden inputs only; the visible one carries the checks (required, a typed
+          // text that is no date), and the browser checks only the fields of the form being submitted.
+          form={props.form}
           placeholder={placeholder}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
