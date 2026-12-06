@@ -83,19 +83,142 @@ function SidebarProvider({
   return <SidebarContext.Provider value={state}>{children}</SidebarContext.Provider>;
 }
 
-function SidebarColumn({ className, ...props }: React.ComponentProps<"aside">) {
+// How long the column's width takes to move between the rail and the full column.
+const MOTION_DURATION = 200;
+
+// The column as it is drawn, and the width of each element beside it: where a motion starts.
+type ColumnDrawn = {
+  width: number;
+  paddingLeft: string;
+  paddingRight: string;
+  beside: Map<HTMLElement, number>;
+};
+
+// The element that takes the column's place in its row: the column, or the wrapper holding it alone (a
+// WorkspaceNavigation around a Sidebar), whose siblings are the page.
+function columnSlot(column: HTMLElement): HTMLElement {
+  let slot = column;
+  while (slot.parentElement && slot.parentElement !== document.body && slot.parentElement.childElementCount === 1) {
+    slot = slot.parentElement;
+  }
+  return slot;
+}
+
+function drawnColumn(column: HTMLElement): ColumnDrawn {
+  const slot = columnSlot(column);
+  const beside = [...(slot.parentElement?.children ?? [])].filter(
+    (child): child is HTMLElement => child !== slot && child instanceof HTMLElement,
+  );
+  const style = getComputedStyle(column);
+  return {
+    width: column.getBoundingClientRect().width,
+    paddingLeft: style.paddingLeft,
+    paddingRight: style.paddingRight,
+    beside: new Map(beside.map((element) => [element, element.getBoundingClientRect().width])),
+  };
+}
+
+// Moves the column's width when it folds to the rail or opens, without making the page beside it lay itself out on
+// every frame. A CSS transition of the width would give the page a new width each frame: a long table there is then
+// laid out and painted again on every frame, and columns that fold away under container queries come and go part way
+// through, which stutters. Instead the page keeps the width it had while the column's width moves, sliding on a layer
+// of its own, and takes its new width once, when the motion ends. Its far edge, past the window while the column
+// opens, is clipped rather than scrolled to. The first render and a person who asks for reduced motion get no motion.
+//
+// A class, for getSnapshotBeforeUpdate: it reads the column as it is drawn before React gives it its new classes,
+// which no effect of the column's own can do. It renders nothing.
+class ColumnMotion extends React.Component<{ column: React.RefObject<HTMLElement | null>; collapsed: boolean }> {
+  private release: (() => void) | null = null;
+  private motion: Animation | null = null;
+
+  override getSnapshotBeforeUpdate(previous: Readonly<{ collapsed: boolean }>): ColumnDrawn | null {
+    const element = this.props.column.current;
+    if (previous.collapsed === this.props.collapsed || !element || typeof element.animate !== "function") return null;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return null;
+    // Toggled again before the motion ended: the next one starts from where this one has got to.
+    return drawnColumn(element);
+  }
+
+  override componentDidUpdate(_previous: unknown, _state: unknown, from: ColumnDrawn | null) {
+    const element = this.props.column.current;
+    if (!from || !element) return;
+    this.stop();
+    // The page keeps the width it had, so the column's new width is read without laying the page out again.
+    const row = columnSlot(element).parentElement;
+    const beside = [...from.beside].filter(([sibling]) => sibling.parentElement === row);
+    for (const [sibling, width] of beside) {
+      sibling.style.setProperty("flex", `0 0 ${width}px`);
+      sibling.style.setProperty("will-change", "transform");
+    }
+    const style = getComputedStyle(element);
+    const to = {
+      width: element.getBoundingClientRect().width,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+    };
+    const release = () => {
+      for (const [sibling] of beside) {
+        sibling.style.removeProperty("flex");
+        sibling.style.removeProperty("will-change");
+      }
+      row?.style.removeProperty("overflow-x");
+      if (this.release === release) this.release = null;
+    };
+    // Not drawn (a narrow screen that hides the column): nothing to move.
+    if (from.width === to.width) return release();
+    row?.style.setProperty("overflow-x", "clip");
+    this.release = release;
+    this.motion = element.animate(
+      [
+        { width: `${from.width}px`, paddingLeft: from.paddingLeft, paddingRight: from.paddingRight },
+        { width: `${to.width}px`, paddingLeft: to.paddingLeft, paddingRight: to.paddingRight },
+      ],
+      { duration: MOTION_DURATION, easing: "ease-out" },
+    );
+    this.motion.addEventListener("finish", release);
+  }
+
+  override componentWillUnmount() {
+    this.stop();
+  }
+
+  private stop() {
+    this.motion?.cancel();
+    this.motion = null;
+    this.release?.();
+  }
+
+  override render() {
+    return null;
+  }
+}
+
+function SidebarColumn({ className, ref, children, ...props }: React.ComponentProps<"aside">) {
   const { collapsed } = useSidebar();
+  const column = React.useRef<HTMLElement | null>(null);
+  const setRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      column.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   return (
     <aside
+      ref={setRef}
       data-slot="sidebar"
       data-collapsed={collapsed ? "" : undefined}
       className={cn(
-        "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar py-4 whitespace-nowrap text-sidebar-foreground transition-[width,padding] duration-200 ease-out motion-reduce:transition-none",
+        "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar py-4 whitespace-nowrap text-sidebar-foreground",
         collapsed ? "w-16 px-3" : "w-62 px-4",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <ColumnMotion column={column} collapsed={collapsed} />
+    </aside>
   );
 }
 
@@ -108,6 +231,9 @@ function SidebarColumn({ className, ...props }: React.ComponentProps<"aside">) {
  * after each change; or store it any other way from `onCollapsedChange`. `shortcut` adds ⌘ or Ctrl and a letter.
  * Rows and menus inside read the state with useSidebar (use-sidebar.ts), so a project's own row can shrink with it.
  * Under a SidebarProvider the sidebar uses that provider's state, and its own state props are ignored.
+ * Its width moves as it folds and opens, while the page beside it in the same flex row (or beside the wrapper that holds
+ * it alone) keeps its width and slides, taking its new width once the motion ends: a long table there is laid out
+ * once, not on every frame.
  */
 function Sidebar({
   collapsed,

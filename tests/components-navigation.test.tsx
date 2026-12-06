@@ -150,6 +150,76 @@ test("the Sidebar toggle collapses it to a rail, keeps every row's name, and wri
   assert.match(document.cookie, /sidebar=expanded/);
 });
 
+test("the Sidebar moves its own width as it folds, while the page beside it keeps its width until the motion ends", async () => {
+  // A 1440px row: the column is 248px open and 64px on the rail, and the page beside it takes the rest.
+  const open = () => !document.querySelector('[data-slot="sidebar"]')!.hasAttribute("data-collapsed");
+  const width = (element: Element) =>
+    element.matches('[data-slot="sidebar"]')
+      ? open()
+        ? 248
+        : 64
+      : element.id === "page"
+        ? 1440 - (open() ? 248 : 64)
+        : 0;
+  mock.method(Element.prototype, "getBoundingClientRect", function (this: Element) {
+    return DOMRect.fromRect({ width: width(this), height: 600 });
+  });
+  type Motion = EventTarget & { keyframes: Keyframe[]; playState: string; cancel: () => void };
+  const motions: Motion[] = [];
+  const animate = function (this: Element, keyframes: Keyframe[]) {
+    const motion: Motion = Object.assign(new EventTarget(), {
+      keyframes,
+      playState: "running",
+      cancel: () => void (motion.playState = "idle"),
+    });
+    if (this.matches('[data-slot="sidebar"]')) motions.push(motion);
+    return motion as unknown as Animation;
+  };
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, "animate");
+  Object.defineProperty(Element.prototype, "animate", { value: animate, configurable: true, writable: true });
+  try {
+    await mount(
+      <div>
+        <Sidebar>
+          <SidebarFooter>
+            <SidebarToggle expandLabel="Expand sidebar" collapseLabel="Collapse sidebar" />
+          </SidebarFooter>
+        </Sidebar>
+        <main id="page" />
+      </div>,
+    );
+    const page = document.getElementById("page")!;
+    // The first render does not move.
+    assert.equal(motions.length, 0);
+
+    await click(named("Collapse sidebar"));
+    assert.deepEqual(
+      motions.map((motion) => motion.keyframes.map((frame) => frame.width)),
+      [["248px", "64px"]],
+    );
+    // While it moves the page keeps the width it had, and its far edge is clipped.
+    assert.equal(page.style.getPropertyValue("flex"), "0 0 1192px");
+    assert.equal(page.parentElement!.style.getPropertyValue("overflow-x"), "clip");
+    motions[0]!.dispatchEvent(new Event("finish"));
+    assert.equal(page.style.getPropertyValue("flex"), "");
+    assert.equal(page.parentElement!.style.getPropertyValue("overflow-x"), "");
+
+    // Opened again before a motion ends: the running one stops and the page is let go before the next one holds it.
+    await click(named("Expand sidebar"));
+    assert.deepEqual(
+      motions[1]!.keyframes.map((frame) => frame.width),
+      ["64px", "248px"],
+    );
+    assert.equal(page.style.getPropertyValue("flex"), "0 0 1376px");
+    await click(named("Collapse sidebar"));
+    assert.equal(motions[1]!.playState, "idle");
+    assert.equal(motions.length, 3);
+  } finally {
+    if (original) Object.defineProperty(Element.prototype, "animate", original);
+    else delete (Element.prototype as { animate?: unknown }).animate;
+  }
+});
+
 test("rows hovered while the Sidebar is expanded do not open their tooltips on the rail", async () => {
   const pointer = async (element: Element, type: "pointermove" | "pointerout") => {
     await (type === "pointermove" ? hover(element) : unhover(element));
