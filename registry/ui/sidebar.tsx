@@ -118,6 +118,20 @@ function drawnColumn(column: HTMLElement): ColumnDrawn {
   };
 }
 
+// Takes note of an element's inline declarations of these properties, and returns what puts them back as they were.
+function holdStyle(element: HTMLElement, properties: string[]): () => void {
+  const held = properties.map(
+    (property) =>
+      [property, element.style.getPropertyValue(property), element.style.getPropertyPriority(property)] as const,
+  );
+  return () => {
+    for (const [property, value, priority] of held) {
+      if (value) element.style.setProperty(property, value, priority);
+      else element.style.removeProperty(property);
+    }
+  };
+}
+
 // Moves the column's width when it folds to the rail or opens, without making the page beside it lay itself out on
 // every frame. A CSS transition of the width would give the page a new width each frame: a long table there is then
 // laid out and painted again on every frame, and columns that fold away under container queries come and go part way
@@ -146,6 +160,11 @@ class ColumnMotion extends React.Component<{ column: React.RefObject<HTMLElement
     // The page keeps the width it had, so the column's new width is read without laying the page out again.
     const row = columnSlot(element).parentElement;
     const beside = [...from.beside].filter(([sibling]) => sibling.parentElement === row);
+    // What the page set inline is put back afterwards, rather than removed.
+    const restore = [
+      ...beside.map(([sibling]) => holdStyle(sibling, ["flex-grow", "flex-shrink", "flex-basis", "will-change"])),
+      ...(row ? [holdStyle(row, ["overflow-x"])] : []),
+    ];
     for (const [sibling, width] of beside) {
       sibling.style.setProperty("flex", `0 0 ${width}px`);
       sibling.style.setProperty("will-change", "transform");
@@ -157,11 +176,7 @@ class ColumnMotion extends React.Component<{ column: React.RefObject<HTMLElement
       paddingRight: style.paddingRight,
     };
     const release = () => {
-      for (const [sibling] of beside) {
-        sibling.style.removeProperty("flex");
-        sibling.style.removeProperty("will-change");
-      }
-      row?.style.removeProperty("overflow-x");
+      for (const put of restore) put();
       if (this.release === release) this.release = null;
     };
     // Not drawn (a narrow screen that hides the column): nothing to move.

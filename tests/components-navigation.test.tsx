@@ -179,13 +179,13 @@ test("the Sidebar moves its own width as it folds, while the page beside it keep
   Object.defineProperty(Element.prototype, "animate", { value: animate, configurable: true, writable: true });
   try {
     await mount(
-      <div>
+      <div style={{ overflowX: "auto" }}>
         <Sidebar>
           <SidebarFooter>
             <SidebarToggle expandLabel="Expand sidebar" collapseLabel="Collapse sidebar" />
           </SidebarFooter>
         </Sidebar>
-        <main id="page" />
+        <main id="page" style={{ flex: "1 1 auto" }} />
       </div>,
     );
     const page = document.getElementById("page")!;
@@ -201,8 +201,10 @@ test("the Sidebar moves its own width as it folds, while the page beside it keep
     assert.equal(page.style.getPropertyValue("flex"), "0 0 1192px");
     assert.equal(page.parentElement!.style.getPropertyValue("overflow-x"), "clip");
     motions[0]!.dispatchEvent(new Event("finish"));
-    assert.equal(page.style.getPropertyValue("flex"), "");
-    assert.equal(page.parentElement!.style.getPropertyValue("overflow-x"), "");
+    // What the page set inline itself comes back as it was.
+    assert.equal(page.style.getPropertyValue("flex"), "1 1 auto");
+    assert.equal(page.style.getPropertyValue("will-change"), "");
+    assert.equal(page.parentElement!.style.getPropertyValue("overflow-x"), "auto");
 
     // Opened again before a motion ends: the running one stops and the page is let go before the next one holds it.
     await click(named("Expand sidebar"));
