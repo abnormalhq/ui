@@ -41,7 +41,7 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7.1.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
       - name: Compare the installed copies with the registry
         env:
           REGISTRY: ${{ inputs.registry }}
