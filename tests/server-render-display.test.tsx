@@ -158,6 +158,11 @@ test("an UptimeBar is one named image of titled bars, colored by status, with no
     />,
   );
   assert.match(html, /^<div role="img" aria-label="Last 4 days"/);
+  // While the pointer rests on a bar with words, every other bar's hint hides, so a keyboard-focused bar's cannot cover it.
+  assert.match(
+    html,
+    /^<div[^>]*class="[^"]*\[&amp;:has\(&gt;:hover&gt;\[data-slot=uptime-bar-hint\]\)&gt;:not\(:hover\)&gt;\[data-slot=uptime-bar-hint\]\]:invisible/,
+  );
   // Four bars, and a hint inside each of the three that have words, drawn with CSS: no title, no script.
   assert.equal([...html.matchAll(/<span data-status=/g)].length, 4);
   assert.doesNotMatch(html, /title=/);
@@ -343,6 +348,35 @@ test("a CodeBlock without a title is a region only when it is named, and puts it
   assert.doesNotMatch(plain, /role="region"|<button/);
   const named = renderToStaticMarkup(<CodeBlock aria-label="Request">ls</CodeBlock>);
   assert.match(named, /<pre[^>]*role="region" aria-label="Request"/);
+});
+
+test("a CodeBlock's action takes a column beside untitled code, so a long line never scrolls under it", () => {
+  const action = <button type="button">Copy</button>;
+  const untitled = renderToStaticMarkup(
+    <CodeBlock aria-label="Request" action={action}>
+      ls
+    </CodeBlock>,
+  );
+  const classes = (html: string) =>
+    (html.match(/^<div data-slot="code-block" class="([^"]*)"/)?.[1] ?? "")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&")
+      .split(" ");
+  const root = classes(untitled);
+  assert.ok(root.includes("grid") && root.includes("grid-cols-[minmax(0,1fr)_auto]"));
+  assert.ok(!root.includes("[&>button]:absolute"));
+  assert.match(untitled, /<\/pre><button/);
+  assert.doesNotMatch(untitled, /<pre[^>]*class="[^"]*pr-11/);
+  // With a title the action sits in the title line's corner, over no code.
+  const titled = renderToStaticMarkup(
+    <CodeBlock title="Terminal" action={action}>
+      ls
+    </CodeBlock>,
+  );
+  const titledRoot = classes(titled);
+  assert.ok(titledRoot.includes("[&>button]:absolute") && !titledRoot.includes("grid"));
+  // Without an action nothing changes: the code fills the block.
+  assert.doesNotMatch(renderToStaticMarkup(<CodeBlock>ls</CodeBlock>), /grid-cols/);
 });
 
 test("the page and list pieces render the elements their outline needs", () => {

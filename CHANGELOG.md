@@ -6,6 +6,13 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-07
+
+### Fixed
+
+- `uptime-bar`: a keyboard-focused bar's label no longer covers the label of the bar the pointer is on. A focused bar keeps its label up, and both open at the same height, so with the pointer on another bar the later one hid the one being read. While the pointer rests on a bar that has words, every other bar's label is hidden; it comes back when the pointer leaves that bar. A bar without words hides nothing. Reinstall `uptime-bar`.
+- `code-block`: the action no longer covers code. Without a title the button floated over the code's top-right corner, and a line wider than the block scrolled under it, since padding only clears it once scrolled to the end. It now takes a column of its own beside the code, which scrolls in the space left. With a title it stays in the title line, as before. Reinstall `code-block`.
+
 ### Added
 
 - `eslint-plugin`: the rules run under Oxlint as a JS plugin (`jsPlugins: ["./eslint/eslint-plugin-abnormal.mjs"]`), and the item ships `eslint/lint-css.mjs`, which runs `no-hardcoded-css` on a project's CSS files, since Oxlint reads no CSS, and honors ESLint's disable comments there. `no-parent-imports` now also reads an import type's module (`import("../x").T`) in Oxlint's tree. ESLint keeps working as before. Reinstall `eslint-plugin` to switch a project to Oxlint.
