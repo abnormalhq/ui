@@ -34,7 +34,7 @@ function PopoverContent({
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-mark border border-border bg-popover p-3 text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave",
+        "max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-mark border border-border bg-popover p-3 text-start font-normal whitespace-normal text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave",
         className,
       )}
       {...props}

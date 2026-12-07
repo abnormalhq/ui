@@ -15,7 +15,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
     <div className="mx-auto grid max-w-4xl gap-14">
       <header>
         <Eyebrow>{t("items", { count: items.length })}</Eyebrow>
-        <SectionTitle render={<h1 />}>
+        <SectionTitle className="mt-3" render={<h1 />}>
           Abnormal UI<HeadingMark>.</HeadingMark>
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
@@ -28,7 +28,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
       </header>
 
       <section aria-labelledby="family-style" className="grid gap-3 border-y border-border py-6">
-        <h2 id="family-style" className="font-heading text-2xl font-semibold">
+        <h2 id="family-style" className="font-serif text-2xl font-medium tracking-heading">
           {t("familyHeading")}
         </h2>
         <p className="max-w-2xl text-muted-foreground">{t("familyDescription")}</p>
@@ -41,7 +41,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
       </section>
 
       <section aria-labelledby="start" className="grid gap-5">
-        <h2 id="start" className="font-heading text-2xl font-semibold">
+        <h2 id="start" className="font-serif text-2xl font-medium tracking-heading">
           {t("getStarted")}
         </h2>
         <ol className="grid gap-5">
@@ -58,7 +58,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
 
       {catalog.map((group, index) => (
         <section key={group.title} className="grid gap-4">
-          <h2 className="font-heading text-2xl font-semibold">{catalogT(`groups.${index}`)}</h2>
+          <h2 className="font-serif text-2xl font-medium tracking-heading">{catalogT(`groups.${index}`)}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {group.items.map((item) => (
               <Card

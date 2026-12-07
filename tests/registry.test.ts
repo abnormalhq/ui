@@ -787,3 +787,56 @@ test("a pressed segment falls back to the popover color in a theme installed bef
   // The theme itself declares the token, so a current install takes the segment color.
   assert.match(theme, /--segment: #ffffff;/);
 });
+
+test("on a touch screen the small controls take taps in 44px around them, and a mouse sees no change", async () => {
+  const compiler = await compile(`${theme}\n@tailwind utilities;`, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  const css = compiler.build(["tap-target"]);
+  assert.match(
+    css,
+    /@media \(pointer: coarse\) \{[^@]*\n  \.tap-target::after \{[^}]*min-width: calc\(var\(--spacing\) \* 11\);\s*min-height: calc\(var\(--spacing\) \* 11\);/,
+  );
+  // In a row of joined or tight controls the area grows only in height, so it never covers the face of the one beside it;
+  // the selector outranks the utility's, whatever order or layer the two land in.
+  for (const slot of ["button-group"])
+    assert.match(css, new RegExp(`\\[data-slot="${slot}"\\] \\.tap-target::after[^{]*\\{\\s*min-width: 100%;`));
+  // Pagination keeps the full 44px: its links stand 12px apart on a touch screen instead. A copy installed before that
+  // spacing has no data-spaced mark and keeps the height-only area.
+  assert.match(
+    css,
+    /\[data-slot="pagination-list"\]:not\(\[data-spaced\]\) \.tap-target::after[^{]*\{\s*min-width: 100%;/,
+  );
+  assert.match(read("registry/ui/pagination.tsx"), /data-spaced=""[\s\S]*gap-1 pointer-coarse:gap-3/);
+  // Nothing outside the coarse-pointer query: the drawn control and its desktop hit area stay as they are.
+  assert.doesNotMatch(css, /\.tap-target \{/);
+  for (const [file, part] of [
+    ["registry/ui/button.tsx", 'const buttonVariants = cva(\n  "'],
+    ["registry/ui/toggle.tsx", 'const toggleVariants = cva(\n  "'],
+    ["registry/ui/tag.tsx", 'data-slot="tag-remove"'],
+  ] as const) {
+    const text = read(file);
+    assert.match(text.slice(text.indexOf(part)), /tap-target relative /, file);
+  }
+  // A control placed absolutely keeps its own position: the className replaces relative.
+  assert.equal(cn("tap-target relative inline-flex", "absolute top-3"), "tap-target inline-flex absolute top-3");
+});
+
+test("an overlay sets its own text alignment, so it reads the same wherever it is opened", () => {
+  // They render in place in the DOM (the top layer, no portal): without it a dialog opened from a right-aligned table
+  // cell came out right-aligned.
+  for (const file of [
+    "dialog",
+    "alert-dialog",
+    "sheet",
+    "popover",
+    "dropdown-menu",
+    "context-menu",
+    "select",
+    "date-picker",
+    "tooltip",
+  ]) {
+    assert.match(read(`registry/ui/${file}.tsx`), /(bg-popover|ink rounded-control)[^"]*\btext-start\b/, file);
+  }
+});

@@ -37,7 +37,7 @@ export default function UptimeBarDemo({ copy: overrides = {} }: { copy?: Partial
           96.6%
         </UptimeValue>
       </div>
-      <UptimeBar buckets={buckets} label={copy.uptime} />
+      <UptimeBar focusable buckets={buckets} label={copy.uptime} />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>{copy.thirtyDaysAgo}</span>
         <span>{copy.today}</span>

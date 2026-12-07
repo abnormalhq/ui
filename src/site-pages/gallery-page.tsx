@@ -14,6 +14,14 @@ import { CodeBlock } from "~/components/code-block";
 import BadgeDemo from "~/demos/badge";
 import ButtonDemo from "~/demos/button";
 import SwitchDemo from "~/demos/switch";
+import InputDemo from "~/demos/input";
+import SelectDemo from "~/demos/select";
+import CheckboxDemo from "~/demos/checkbox";
+import TagDemo from "~/demos/tag";
+import AlertDemo from "~/demos/alert";
+import StatusLabelDemo from "~/demos/status-label";
+import UptimeBarDemo from "~/demos/uptime-bar";
+import EmptyStateDemo from "~/demos/empty-state";
 import { featured, galleryTokens } from "~/gallery";
 import { registryCopy } from "~/registry-copy";
 
@@ -22,6 +30,14 @@ const demos: Record<string, ComponentType<DemoProps>> = {
   button: ButtonDemo,
   badge: BadgeDemo,
   switch: SwitchDemo,
+  input: InputDemo,
+  select: SelectDemo,
+  checkbox: CheckboxDemo,
+  tag: TagDemo,
+  alert: AlertDemo,
+  "status-label": StatusLabelDemo,
+  "uptime-bar": UptimeBarDemo,
+  "empty-state": EmptyStateDemo,
 };
 const families = [
   { name: "Newsreader · Noto Serif SC", utility: "font-serif", sample: "Aa" },
@@ -45,7 +61,7 @@ async function CopyToken({ value }: { value: string }) {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-3xl font-semibold tracking-tight">
+      <h2 id={`${id}-title`} className="font-serif text-3xl font-medium tracking-heading">
         {title}
       </h2>
       {children}
@@ -59,6 +75,22 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
   const messages = locale === "zh-CN" ? await getMessages({ locale }) : undefined;
   const demoCopies = messages?.Demos as Record<string, Record<string, string>> | undefined;
   const { colors, sizes } = await galleryTokens();
+  // One ordered scale: names that are the same step (text-xs and text-2xs) share a row, and the fixed sizes run from
+  // small to large, so text-4xl shows where it sits among the display sizes. The fluid landing-page sizes follow.
+  const rem = (size: string) => (/^[\d.]+rem$/.test(size) ? Number.parseFloat(size) : Number.POSITIVE_INFINITY);
+  const scale = [...sizes]
+    .map((entry, index) => ({ ...entry, index }))
+    .sort((a, b) => rem(a.size) - rem(b.size) || a.index - b.index)
+    .reduce<{ name: string; names: string[]; size: string; leading: string }[]>((rows, entry) => {
+      // Same size and same leading: text-md and text-lg share 1rem but not their line height, so they keep their own rows.
+      const same = rows.find(
+        (row) =>
+          row.size === entry.size && row.leading === entry.leading && rem(entry.size) !== Number.POSITIVE_INFINITY,
+      );
+      if (same) same.names.push(entry.name);
+      else rows.push({ name: entry.name, names: [entry.name], size: entry.size, leading: entry.leading });
+      return rows;
+    }, []);
   const examples = await Promise.all(
     featured.map(async (name) => ({
       name,
@@ -98,7 +130,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
 
       <Section id="variants" title={t("variants")}>
         <Tabs defaultValue="button" className="gap-0 overflow-hidden rounded-panel border border-border">
-          <TabsList aria-label={t("featuredLabel")} variant="pill" className="bg-surface p-2">
+          <TabsList aria-label={t("featuredLabel")} variant="pill" className="h-auto flex-wrap bg-surface p-2">
             {examples.map(({ name, title }) => (
               <TabsTrigger key={name} value={name}>
                 {title}
@@ -194,13 +226,13 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
           ))}
         </div>
         <div className="divide-y divide-border border-y border-border">
-          {sizes.map(({ name, size, leading }) => (
+          {scale.map(({ name, names, size, leading }) => (
             <div
               key={name}
               className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
             >
               <div className="font-mono text-xs">
-                <code>{name}</code>
+                <code>{names.join(" · ")}</code>
                 <p className="text-muted-foreground">
                   {size} / {leading}
                 </p>

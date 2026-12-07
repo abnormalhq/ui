@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Confirmation dialog: the same surface tile as Dialog, with title and description left-aligned and buttons on the
- * right. It is always modal and a click outside never closes it; Escape does unless `dismissible={false}`.
+ * right. It is always modal and a click outside never closes it; Escape does unless `dismissible={false}`. It renders
+ * in place, so it sets its own alignment, weight and wrapping: opened from a right-aligned table cell it still reads
+ * from the start.
  */
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
   return <AlertDialogPrimitive.AlertDialog {...props} />;
@@ -39,7 +41,7 @@ function AlertDialogContent({
       <AlertDialogOverlay />
       <AlertDialogPrimitive.AlertDialogContent
         className={cn(
-          "fixed top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-dialog border border-border bg-popover p-5 text-base shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-sm",
+          "fixed top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-dialog border border-border bg-popover p-5 text-start text-base font-normal whitespace-normal shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-sm",
           className,
         )}
         {...props}

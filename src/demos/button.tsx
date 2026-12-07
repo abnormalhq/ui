@@ -17,7 +17,31 @@ export const defaultCopy = {
   disabled: "Disabled",
   saving: "Saving",
   adding: "Adding",
+  rest: "Rest",
+  hover: "Hover",
+  focus: "Keyboard focus",
+  pressed: "Pressed",
+  loading: "Loading",
 };
+
+/*
+ * Each state of the primary and the outline button side by side, so the reader sees hover, focus and press without
+ * having to produce them. The row draws each look with the classes the state would apply, so it is inert: these are
+ * pictures of buttons, and a keyboard or a screen reader skips them. Loading keeps the full color, since the button is
+ * at work rather than unavailable; disabled is the only dimmed one.
+ */
+const states = [
+  { key: "rest", primary: "", outline: "" },
+  { key: "hover", primary: "bg-brand/88", outline: "bg-accent" },
+  {
+    key: "focus",
+    primary: "outline-2 outline-offset-2 outline-ring",
+    outline: "outline-2 outline-offset-2 outline-ring",
+  },
+  { key: "pressed", primary: "bg-brand/78", outline: "bg-accent shadow-none" },
+  { key: "disabled", primary: "", outline: "" },
+  { key: "loading", primary: "", outline: "" },
+] as const;
 
 export default function ButtonDemo({ copy: overrides = {} }: { copy?: Partial<typeof defaultCopy> } = {}) {
   const copy = { ...defaultCopy, ...overrides };
@@ -47,6 +71,33 @@ export default function ButtonDemo({ copy: overrides = {} }: { copy?: Partial<ty
         <IconButton size="icon" variant="outline" loading label={copy.adding}>
           <PlusIcon />
         </IconButton>
+      </div>
+      <div
+        inert
+        className="grid w-full max-w-2xl grid-cols-3 gap-x-3 gap-y-4 border-t border-border pt-5 sm:grid-cols-6"
+      >
+        {states.map((state) => (
+          <div key={state.key} className="grid justify-items-center gap-2">
+            <Button
+              tabIndex={-1}
+              className={state.primary}
+              disabled={state.key === "disabled"}
+              loading={state.key === "loading"}
+            >
+              {copy.save}
+            </Button>
+            <Button
+              tabIndex={-1}
+              variant="outline"
+              className={state.outline}
+              disabled={state.key === "disabled"}
+              loading={state.key === "loading"}
+            >
+              {copy.cancel}
+            </Button>
+            <span className="text-xs text-muted-foreground">{copy[state.key]}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

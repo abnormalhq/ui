@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { groups } from "~/groups.ts";
 import { type CodeLang, highlight, tokenClasses } from "~/highlight.ts";
+import { closestItems } from "~/search.ts";
 
 const registry: { items: { name: string }[] } = JSON.parse(readFileSync("registry.json", "utf8"));
 const names = registry.items.map(({ name }) => name);
@@ -142,4 +143,14 @@ test("variantsOf reads only static property assignments from each bare cva call"
     variantsOf('cva("dynamic options", { variants: { computed: { [key]: "value" }, spread: { ...options } } })'),
     [],
   );
+});
+
+test("typo suggestions weigh every word of the query against the real catalog", () => {
+  const items: { name: string; title: string }[] = JSON.parse(readFileSync("registry.json", "utf8")).items.map(
+    (item: { name: string; title: string }) => ({ name: item.name, title: item.title.replace(/^Abnormal /, "") }),
+  );
+  const first = (query: string) => closestItems(query, items)[0]?.name;
+  assert.equal(first("dropdown manu"), "dropdown-menu");
+  assert.equal(first("dailog"), "dialog");
+  assert.equal(first("spiner"), "spinner");
 });

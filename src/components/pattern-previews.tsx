@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { Banner, BannerDot, BannerText } from "@/components/ui/banner";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { StatusLabel } from "@/components/ui/status-label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,7 +18,7 @@ export function DataPreview() {
       </WorkspaceNavigation>
       <WorkspacePane padding="compact" className="gap-4">
         <header>
-          <h3 className="font-heading text-2xl font-semibold">{t("jobs")}</h3>
+          <h3 className="text-2xl font-semibold">{t("jobs")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{t("jobsDescription")}</p>
         </header>
         <Table variant="plain" aria-label={t("jobsLabel")}>
@@ -65,39 +64,76 @@ export function DataPreview() {
   );
 }
 
-/** A status page needs no workspace shell, table client code or decorative brand yellow. */
+/*
+ * A status page needs no workspace shell, table client code or decorative brand yellow. It follows the status page's rule:
+ * a healthy service says nothing and its days are the quiet ink tint, so the one day that went wrong is the only color;
+ * a day with no data is a hollow frame. The legend sits under the first strip, where the reader meets the colors.
+ */
+const STATUS_SAMPLE = {
+  mail: { degraded: [17], none: [], value: "99.97%" },
+  console: { degraded: [], none: [], value: "100%" },
+  website: { degraded: [], none: [0, 1], value: "100%" },
+} as const;
+
+const LEGEND = [
+  ["up", "legendUp"],
+  ["degraded", "legendDegraded"],
+  ["down", "legendDown"],
+  ["none", "legendNone"],
+] as const;
+
 export function StatusPreview() {
   const t = useTranslations("Previews");
   return (
     <div className="grid gap-5 rounded-panel border border-border p-4 md:p-6">
       <header className="flex items-center gap-2">
         <BrandMark className="size-6" />
-        <h3 className="font-heading text-xl font-semibold">{t("serviceStatus")}</h3>
+        <h3 className="font-serif text-xl font-medium tracking-heading">{t("serviceStatus")}</h3>
       </header>
-      <Banner variant="panel" tone="success">
-        <BannerText>
-          <BannerDot />
-          {t("allOperational")}
-        </BannerText>
-      </Banner>
+      <p className="border-t border-border pt-4 font-serif text-2xl tracking-heading">{t("allOperational")}.</p>
       <div className="divide-y divide-border">
-        {(["mail", "console", "website"] as const).map((service) => (
-          <div key={service} className="grid gap-2 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium">{t("services." + service)}</span>
-              <StatusLabel variant="dot" tone="success">
-                {t("operational")}
-              </StatusLabel>
+        {(["mail", "console", "website"] as const).map((service, index) => {
+          const sample = STATUS_SAMPLE[service];
+          return (
+            <div key={service} className="grid gap-2 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-medium">{t("services." + service)}</span>
+                <span className="font-serif text-lg tabular-nums">
+                  <span className="sr-only">{t("uptimeValue", { value: sample.value })}</span>
+                  <span aria-hidden="true">{sample.value}</span>
+                </span>
+              </div>
+              <UptimeBar
+                focusable
+                label={t("serviceUptime", { service: t("services." + service) })}
+                className="gap-0.5"
+                buckets={Array.from({ length: 30 }, (_, day) => {
+                  const degraded = (sample.degraded as readonly number[]).includes(day);
+                  const none = (sample.none as readonly number[]).includes(day);
+                  return {
+                    status: none ? "none" : degraded ? "degraded" : "up",
+                    title: t(none ? "exampleNoData" : degraded ? "exampleDegraded" : "exampleDay", { day: day + 1 }),
+                  };
+                })}
+              />
+              {index === 0 ? (
+                <ul
+                  aria-label={t("legendLabel")}
+                  className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+                >
+                  {LEGEND.map(([status, label]) => (
+                    <li key={status} className="flex items-center gap-1.5">
+                      <span aria-hidden="true" className="inline-flex h-3 w-2">
+                        <UptimeBar label="" className="h-3 w-2" buckets={[{ status }]} />
+                      </span>
+                      {t(label)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
-            <UptimeBar
-              label={t("serviceUptime", { service: t("services." + service) })}
-              buckets={Array.from({ length: 30 }, (_, day) => ({
-                status: "up",
-                title: t("exampleDay", { day: day + 1 }),
-              }))}
-            />
-          </div>
-        ))}
+          );
+        })}
       </div>
       <p className="text-xs text-muted-foreground">{t("illustrativeHistory")}</p>
     </div>

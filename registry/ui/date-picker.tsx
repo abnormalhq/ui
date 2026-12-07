@@ -55,7 +55,7 @@ function DatePickerPopup({
     <DatePickerPrimitive.DatePickerContent
       aria-label={calendarLabel}
       align={align}
-      className="grid w-auto origin-(--transform-origin) gap-2 rounded-mark border border-border bg-popover p-3 text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave"
+      className="grid w-auto origin-(--transform-origin) gap-2 rounded-mark border border-border bg-popover p-3 text-start font-normal text-popover-foreground shadow-popover outline-none data-open:animate-arrive data-closed:animate-leave"
     >
       <CalendarMonth previousLabel={previousLabel} nextLabel={nextLabel} {...jump} />
       {clearable && (

@@ -51,7 +51,9 @@
     "results": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
     "overview": "Overview",
     "gallery": "Gallery",
-    "familyStyle": "Family style"
+    "familyStyle": "Family style",
+    "closest": "Closest names",
+    "browseAll": "Or browse everything on the <overview>overview</overview> or in the <gallery>gallery</gallery>."
   },
   "SiteHeader": {
     "languageLabel": "Language",
@@ -62,7 +64,8 @@
     "themeDefault": "Default",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeLabel": "Theme: {theme}"
+    "themeLabel": "Theme: {theme}",
+    "skipToContent": "Skip to content"
   },
   "NotFound": {
     "title": "Nothing here",
@@ -121,7 +124,7 @@
     "listHeading": "02 / Operational list",
     "listDescription": "A continuous paper surface, aligned columns and explicit state. Use an inspector only when the workflow needs it, not to imitate Mail.",
     "statusHeading": "03 / Service health",
-    "healthComposition": "No compulsory ink shell. Health and history carry the hierarchy; semantic green, amber and red stay independent of brand yellow.",
+    "healthComposition": "No compulsory ink shell. Health and history carry the hierarchy: a healthy day is a quiet ink tint, a day with no data a hollow frame, and only trouble takes amber or red, never brand yellow.",
     "productsTitle": "Same family, different character",
     "implementationTitle": "Make it hold up in use",
     "adoptTitle": "Adopt without a forced redesign",
@@ -144,8 +147,8 @@
     "group": "Group",
     "serviceStatus": "Service status",
     "allOperational": "All systems operational",
-    "serviceUptime": "{service}: 30 example days, all operational",
-    "exampleDay": "Example day {day}: operational",
+    "serviceUptime": "{service}: uptime over 30 example days",
+    "exampleDay": "Example day {day}: all checks passed",
     "illustrativeHistory": "Illustrative history, not live service health.",
     "inbox": "Inbox",
     "messagesCount": "{count, plural, one {# message} other {# messages}}",
@@ -188,6 +191,14 @@
         "time": "Yesterday",
         "body": "Here are the notes from our last reading group. We will discuss the next chapter together. Thanks for making time to read, think and share."
       }
-    }
+    },
+    "exampleDegraded": "Example day {day}: 285 of 288 checks passed",
+    "exampleNoData": "Example day {day}: no data",
+    "uptimeValue": "{value} uptime",
+    "legendUp": "All passed",
+    "legendDegraded": "Some failed",
+    "legendDown": "None passed",
+    "legendNone": "No data",
+    "legendLabel": "What the colors mean"
   }
 }

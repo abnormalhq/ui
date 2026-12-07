@@ -15,7 +15,7 @@ import { implementationRules, palette, principles, productGuidance, typography }
 function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-2xl font-semibold">
+      <h2 id={`${id}-title`} className="font-serif text-2xl font-medium tracking-heading">
         {title}
       </h2>
       {children}
@@ -83,7 +83,7 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
     <article className="mx-auto grid max-w-4xl gap-12">
       <header>
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <SectionTitle render={<h1 />}>
+        <SectionTitle className="mt-3" render={<h1 />}>
           {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>

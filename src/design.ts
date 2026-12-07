@@ -18,7 +18,7 @@ export const principles = [
   },
   {
     title: "Status is not branding",
-    text: "Success stays green, warning stays amber and failure stays red, always with a word or icon. Brand yellow is never a substitute for service health, unread content, keyboard focus or destructive intent.",
+    text: "Success stays green, warning stays amber (orange in the dark theme) and failure stays red, always with a word or icon. Where many spans of time are shown at once, as in an uptime strip, only trouble takes a color: a healthy span is a quiet ink tint and a span with no data a hollow frame, so the one bad day stands out. Brand yellow is never a substitute for service health, unread content, keyboard focus or destructive intent.",
   },
 ] as const;
 
@@ -128,7 +128,17 @@ export const productGuidance = [
   [
     "Status",
     "Trust before decoration",
-    "A paper page without a compulsory ink sidebar. Health, history and incidents take priority; green / amber / red keep their meaning.",
+    "A paper page without a compulsory ink sidebar. Health, history and incidents take priority. Only problems get color: healthy days are a quiet ink tint, a day with no data is a hollow frame, and amber and red keep their meaning.",
+  ],
+  [
+    "Developer site",
+    "Reference, read closely",
+    "Guides and the API reference for developers outside the team. Serif page titles like the other public pages, Manrope text at a reading measure, monospace only for code and identifiers; navigation and search must work on a phone too.",
+  ],
+  [
+    "Component library",
+    "The rules, shown working",
+    "ui.abnormalhq.com shows every item live beside its source. It follows the family rules it publishes (serif titles, one highlighter, quiet hairlines), so a rule on this page is demonstrated by the components rather than only written down.",
   ],
 ] as const;
 

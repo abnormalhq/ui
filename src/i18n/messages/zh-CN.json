@@ -51,7 +51,9 @@
     "results": "{count, plural, =0 {没有匹配项} other {找到 # 个匹配项}}",
     "overview": "概览",
     "gallery": "画廊",
-    "familyStyle": "家族风格"
+    "familyStyle": "家族风格",
+    "closest": "相近的名称",
+    "browseAll": "也可以在<overview>概览</overview>或<gallery>画廊</gallery>中浏览全部条目。"
   },
   "SiteHeader": {
     "languageLabel": "语言",
@@ -62,7 +64,8 @@
     "themeDefault": "默认",
     "themeLight": "浅色",
     "themeDark": "深色",
-    "themeLabel": "主题：{theme}"
+    "themeLabel": "主题：{theme}",
+    "skipToContent": "跳到正文"
   },
   "NotFound": {
     "title": "这里什么也没有",
@@ -95,7 +98,12 @@
       "add": "添加",
       "disabled": "已禁用",
       "saving": "正在保存",
-      "adding": "正在添加"
+      "adding": "正在添加",
+      "rest": "静止",
+      "hover": "悬停",
+      "focus": "键盘焦点",
+      "pressed": "按下",
+      "loading": "加载中"
     },
     "icon-button": {
       "archive": "归档",
@@ -1202,7 +1210,7 @@
     "listHeading": "02 / 操作列表",
     "listDescription": "连续的纸色表面、对齐的列与明确状态。只有在工作流程需要时才使用检查器，不要为了模仿 Mail 而添加。",
     "statusHeading": "03 / 服务健康状态",
-    "healthComposition": "不强制使用墨色外壳。健康状态与历史记录决定信息层级；语义绿色、琥珀色与红色各自表达含义，不受品牌黄色影响。",
+    "healthComposition": "不强制使用墨色外壳。健康状态与历史记录决定信息层级：正常的日子用安静的墨色浅底，没有数据的日子画成空心框，只有出问题时才用琥珀色或红色，绝不用品牌黄色。",
     "productsTitle": "同一家族，不同个性",
     "implementationTitle": "确保实际使用时依然可靠",
     "adoptTitle": "按需采用，无需强制重新设计",
@@ -1234,7 +1242,7 @@
       },
       {
         "title": "状态不是品牌装饰",
-        "text": "成功始终使用绿色，警告使用琥珀色，失败使用红色，并始终配有文字或图标。品牌黄色不能代替服务健康状态、未读内容、键盘焦点或危险操作的提示。"
+        "text": "成功始终使用绿色，警告使用琥珀色（暗色主题下偏橙），失败使用红色，并始终配有文字或图标。同时展示许多时间段时（例如可用性色条），只有出问题的时段才上色：正常时段用安静的墨色浅底，没有数据的时段画成空心框，让那一天的问题一眼可见。品牌黄色不能代替服务健康状态、未读内容、键盘焦点或危险操作的提示。"
       }
     ],
     "paletteRoles": {
@@ -1290,7 +1298,17 @@
       {
         "title": "Status",
         "tone": "先建立信任，再做装饰",
-        "description": "纸色页面不必强制配墨色侧栏。健康状态、历史记录与事件优先；绿色 / 琥珀色 / 红色保留各自含义。"
+        "description": "纸色页面不必强制配墨色侧栏。健康状态、历史记录与事件优先。只有问题才上色：正常的日子是安静的墨色浅底，没有数据的日子是空心框，琥珀色与红色保留各自含义。"
+      },
+      {
+        "title": "开发者站",
+        "tone": "供人细读的参考资料",
+        "description": "面向团队之外开发者的指南与 API 参考。页面标题与其他公开页面一样用衬线体，正文用 Manrope 并保持适合阅读的行宽，等宽字体只用于代码和标识符；导航和搜索在手机上也必须可用。"
+      },
+      {
+        "title": "组件库",
+        "tone": "把规则做出来给人看",
+        "description": "ui.abnormalhq.com 把每个条目和它的源码并排实时展示。它遵守自己发布的家族规则（衬线标题、一支荧光笔、安静的细线），所以这一页上的每条规则都由组件演示出来，而不只是写在文字里。"
       }
     ],
     "implementationRules": [
@@ -1327,8 +1345,8 @@
     "group": "分组",
     "serviceStatus": "服务状态",
     "allOperational": "所有系统运行正常",
-    "serviceUptime": "{service}：示例 30 天，均正常运行",
-    "exampleDay": "示例第 {day} 天：运行正常",
+    "serviceUptime": "{service}：示例 30 天的可用性",
+    "exampleDay": "示例第 {day} 天：全部检查通过",
     "illustrativeHistory": "此处为示意历史记录，并非实时服务状态。",
     "inbox": "收件箱",
     "messagesCount": "{count} 条消息",
@@ -1371,6 +1389,14 @@
         "time": "昨天",
         "body": "这是上次读书会的笔记。我们会一起讨论下一章。感谢你抽出时间阅读、思考并分享。"
       }
-    }
+    },
+    "exampleDegraded": "示例第 {day} 天：288 次检查通过 285 次",
+    "exampleNoData": "示例第 {day} 天：没有数据",
+    "uptimeValue": "可用性 {value}",
+    "legendUp": "全部通过",
+    "legendDegraded": "部分失败",
+    "legendDown": "全部失败",
+    "legendNone": "没有数据",
+    "legendLabel": "颜色含义"
   }
 }

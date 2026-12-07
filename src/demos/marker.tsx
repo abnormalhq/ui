@@ -11,10 +11,10 @@ export default function MarkerDemo({ copy: overrides = {} }: { copy?: Partial<ty
   const copy = { ...defaultCopy, ...overrides };
   return (
     <div className="flex flex-wrap items-center justify-center gap-10">
-      <span className="font-heading text-display-lg leading-none font-light tracking-[-0.04em]">
+      <span className="font-serif text-display-lg leading-none font-normal tracking-heading">
         <Marker>01</Marker>
       </span>
-      <p className="font-heading text-3xl font-semibold tracking-heading">
+      <p className="font-serif text-3xl font-medium tracking-heading">
         {copy.mailboxIs} <Marker>{copy.live}</Marker>
       </p>
       <p className="text-muted-foreground">

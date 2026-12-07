@@ -69,7 +69,7 @@ export function ReadingPreview() {
       </WorkspacePane>
       <WorkspacePane render={<article id={readerId} aria-labelledby={headingId} className="min-h-72 gap-4" />}>
         <header className="border-b border-border pb-4">
-          <h3 id={headingId} className="font-heading text-xl font-semibold text-pretty wrap-anywhere">
+          <h3 id={headingId} className="text-xl font-semibold text-pretty wrap-anywhere">
             {t("messages." + message.id + ".subject")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
