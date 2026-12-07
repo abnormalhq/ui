@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 import css from "@eslint/css";
 import { Linter } from "eslint";
@@ -384,4 +388,116 @@ test("no-deprecated-colors reports whole classes and changes nothing", () => {
     ),
     [],
   );
+});
+
+test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-css.mjs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "abnormal-oxlint-"));
+  try {
+    mkdirSync(join(dir, "src/lib"), { recursive: true });
+    mkdirSync(join(dir, "src/app"), { recursive: true });
+    writeFileSync(
+      join(dir, ".oxlintrc.json"),
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [resolve("registry/lib/eslint-plugin-abnormal.mjs")],
+        rules: {
+          "abnormal/no-hardcoded-classes": "error",
+          "abnormal/no-deprecated-colors": "error",
+          "abnormal/no-native-title": "error",
+          "abnormal/icon-button-label": "error",
+          "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }],
+        },
+      }),
+    );
+    // Oxlint's tree names an import type's module `source`, where typescript-eslint's says `argument`.
+    writeFileSync(
+      join(dir, "src/app/page.tsx"),
+      [
+        'import { cn } from "../lib/utils";',
+        'type T = import("../lib/utils").Cn;',
+        'export const a = <div className={cn("text-zinc-500 bg-brand")} title="x" />;',
+        "export const b = <button><svg /></button>;",
+        "",
+      ].join("\n"),
+    );
+    const oxlint = spawnSync(resolve("node_modules/.bin/oxlint"), ["-f", "json", "src"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    const found = (
+      JSON.parse(oxlint.stdout) as { diagnostics: { code: string; labels: { span: { line: number } }[] }[] }
+    ).diagnostics
+      .map(({ code, labels }) => `${labels[0]?.span.line} ${code}`)
+      .sort();
+    assert.deepEqual(found, [
+      "1 abnormal(no-parent-imports)",
+      "2 abnormal(no-parent-imports)",
+      "3 abnormal(no-deprecated-colors)",
+      "3 abnormal(no-hardcoded-classes)",
+      "3 abnormal(no-native-title)",
+      "4 abnormal(icon-button-label)",
+    ]);
+
+    writeFileSync(
+      join(dir, "src/app/page.css"),
+      [
+        ".a { color: #fff; }",
+        "/* abnormal-allow: why */",
+        ".b { z-index: 50; }",
+        "/* eslint-disable-next-line abnormal/no-hardcoded-css -- why */",
+        ".c { color: #000; }",
+        ".d { color: #111; } /* eslint-disable-line abnormal/no-hardcoded-css */",
+        "/* eslint-disable abnormal/no-hardcoded-css */",
+        ".e { color: #222; }",
+        "/* eslint-enable abnormal/no-hardcoded-css */",
+        ".f { color: #333; }",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(dir, "src/app/abnormal.css"), ".a { color: #fff; }\n");
+    const css = spawnSync(
+      process.execPath,
+      [
+        resolve("registry/lib/lint-css.mjs"),
+        "--ignore",
+        "src/app/abnormal.css",
+        "src/app/page.css",
+        "src/app/abnormal.css",
+      ],
+      { cwd: dir, encoding: "utf8" },
+    );
+    assert.equal(css.status, 1);
+    assert.match(css.stdout, /^src\/app\/page\.css:1:6: color: #fff: use var\(--token\)/m);
+    assert.doesNotMatch(css.stdout, /z-index|abnormal\.css|#000|#111|#222/);
+    assert.match(css.stdout, /^src\/app\/page\.css:10:6: color: #333/m);
+
+    // A glob narrows the files git knows of; outside it nothing is read.
+    spawnSync("git", ["init", "-q"], { cwd: dir });
+    writeFileSync(join(dir, "other.css"), ".a { color: #000; }\n");
+    const narrowed = spawnSync(process.execPath, [resolve("registry/lib/lint-css.mjs"), "src/**/*.css"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.match(narrowed.stdout, /src\/app\/page\.css:1:6/);
+    assert.match(narrowed.stdout, /src\/app\/abnormal\.css:1:6/);
+    assert.doesNotMatch(narrowed.stdout, /other\.css/);
+
+    // A staged name with glob characters is a file, not a pattern; a tracked file deleted before staging is skipped.
+    mkdirSync(join(dir, "src/app/[slug]"));
+    writeFileSync(join(dir, "src/app/[slug]/page.css"), ".a { color: #444; }\n");
+    const literal = spawnSync(
+      process.execPath,
+      [resolve("registry/lib/lint-css.mjs"), "src/app/[slug]/page.css", "other.css"],
+      { cwd: dir, encoding: "utf8" },
+    );
+    assert.match(literal.stdout, /src\/app\/\[slug\]\/page\.css:1:6/);
+    assert.match(literal.stdout, /other\.css:1:6/);
+    spawnSync("git", ["add", "."], { cwd: dir });
+    rmSync(join(dir, "other.css"));
+    const deleted = spawnSync(process.execPath, [resolve("registry/lib/lint-css.mjs")], { cwd: dir, encoding: "utf8" });
+    assert.equal(deleted.stderr, "");
+    assert.match(deleted.stdout, /src\/app\/page\.css:1:6/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -6,6 +6,10 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+### Added
+
+- `eslint-plugin`: the rules run under Oxlint as a JS plugin (`jsPlugins: ["./eslint/eslint-plugin-abnormal.mjs"]`), and the item ships `eslint/lint-css.mjs`, which runs `no-hardcoded-css` on a project's CSS files, since Oxlint reads no CSS, and honors ESLint's disable comments there. `no-parent-imports` now also reads an import type's module (`import("../x").T`) in Oxlint's tree. ESLint keeps working as before. Reinstall `eslint-plugin` to switch a project to Oxlint.
+
 ## [0.7.1] - 2026-12-07
 
 ### Changed
