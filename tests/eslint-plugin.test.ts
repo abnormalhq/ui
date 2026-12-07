@@ -424,10 +424,25 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const x1 = require(flag ? "bg-brand" : "other");',
     'const y = import.meta.resolve("bg-brand");',
     'const z = <a id={labels.cn("bg-brand")} />;',
+    'import { "bg-brand" as tone } from "./tokens";',
+    'export { "bg-brand" as hue } from "./tokens";',
+    'import data from "./data.json" with { type: "bg-brand" };',
   ].join("\n");
   assert.deepEqual(
     linter.verify(modules, { ...config, languageOptions: { ...config.languageOptions, sourceType: "module" } }),
     [],
+  );
+  // A known class value splits at whitespace only, as JSX attribute text does; other strings may hold markup, where a
+  // quote ends a class.
+  const wholeClasses = [
+    'const q1 = <div className={"bg-brand\'custom"} />;',
+    "const q2 = cn(`bg-brand'custom`);",
+    'const q3 = { className: "bg-brand\'custom" };',
+    "const q4 = '<p class=\"bg-brand\">';",
+  ].join("\n");
+  assert.deepEqual(
+    linter.verify(wholeClasses, config).map(({ line, message }) => [line, message.split(":")[0]]),
+    [[4, '"bg-brand"']],
   );
   // A selector an interpolation cuts stays one class; text beside a join must be ASCII whitespace outside brackets;
   // sequences, += and JSX character references are read for what they produce, and a JSX class splits at whitespace
