@@ -430,7 +430,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     [],
   );
   // A selector an interpolation cuts stays one class; text beside a join must be ASCII whitespace outside brackets;
-  // sequences, += and JSX character references are read for what they produce.
+  // sequences, += and JSX character references are read for what they produce, and a JSX class splits at whitespace
+  // only.
   const edges = [
     "const a1 = `[&[data-x='${a} bg-brand']]:flex`;",
     'const a2 = "bg-secondary" + (flag ? "\\u00a0wide" : " wide");',
@@ -438,10 +439,20 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'name += "bg-brand";',
     'name += " bg-brand";',
     'const a4 = <p className="p-2&#32;bg-brand" />;',
+    'const a5 = <p className="p-2&#X20;bg-brand bg-brand&apos;s bg-brand&quot;x" />;',
+    "const a6 = `before:content-['('] ${\"bg-surface\"} [&[data-x=')']]:bg-info`;",
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
-    edges.replace('name += " bg-brand"', 'name += " bg-primary"').replace("&#32;bg-brand", "&#32;bg-primary"),
+    edges
+      .replace('name += " bg-brand"', 'name += " bg-primary"')
+      .replace('${"bg-surface"}', '${"bg-muted"}')
+      .replace("]]:bg-info", "]]:bg-indigo"),
+  );
+  // A class beside a character reference is reported but not rewritten: parsers differ on some references (&#X20;).
+  assert.deepEqual(
+    linter.verify(edges, config).map(({ line }) => line),
+    [5, 6, 8, 8],
   );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
