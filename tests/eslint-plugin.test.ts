@@ -433,6 +433,17 @@ test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-c
     assert.equal(css.status, 1);
     assert.match(css.stdout, /^src\/app\/page\.css:1:6: color: #fff: use var\(--token\)/m);
     assert.doesNotMatch(css.stdout, /z-index|abnormal\.css/);
+
+    // A glob narrows the files git knows of; outside it nothing is read.
+    spawnSync("git", ["init", "-q"], { cwd: dir });
+    writeFileSync(join(dir, "other.css"), ".a { color: #000; }\n");
+    const narrowed = spawnSync(process.execPath, [resolve("registry/lib/lint-css.mjs"), "src/**/*.css"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.match(narrowed.stdout, /src\/app\/page\.css:1:6/);
+    assert.match(narrowed.stdout, /src\/app\/abnormal\.css:1:6/);
+    assert.doesNotMatch(narrowed.stdout, /other\.css/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
