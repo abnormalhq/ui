@@ -6,6 +6,10 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+### Changed
+
+- `sidebar`, `list-navigation`, `kbd`: they depend on `@tanstack/react-hotkeys@^0.30.1` (was `^0.29.1`). 0.30 only narrows the hotkey string types: Shift with a symbol (`Shift+/`) is no longer a valid type, write the symbol Shift types (`?`) or a physical code (`Shift+[Slash]`), and `PunctuationKey` / `NonPunctuationKey` are gone in favor of `SymbolKey` / `NonSymbolKey`. None of the three items uses either, so reinstalling them changes nothing at runtime. A project's own hotkey strings may need those edits: its `useHotkey` calls, and the `keys` it passes to `useListNavigation` (a `search: ["Shift+/"]` no longer type-checks; write `"?"` or `"Shift+[Slash]"`).
+
 ## [0.7.0] - 2026-12-07
 
 ### Changed
