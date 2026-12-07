@@ -582,6 +582,7 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b46 = <svg className="fill-surface fill-none stroke-brand stroke-none" />;',
     'const b47 = <p className="bg-brand bg-highlight/50.5" />;',
     'const b48 = <p className="bg-brand bg-cover border-brand border-2 shadow-brand shadow-lg" />;',
+    'const b49 = <p className="text-brand text-lg/6 text-label/body text-xs/[1.6]" />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -638,6 +639,7 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [48, true],
       [48, true],
       [48, true],
+      [49, true],
     ],
   );
 });
