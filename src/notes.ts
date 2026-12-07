@@ -1,4 +1,4 @@
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 
 /**
  * The design notes of an item: the block comments at the top level of its source. They hold the reasoning behind

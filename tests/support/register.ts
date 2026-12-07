@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 
 const root = new URL("../../", import.meta.url);
 const tsconfig = JSON.parse(readFileSync(new URL("tsconfig.json", root), "utf8")) as {
