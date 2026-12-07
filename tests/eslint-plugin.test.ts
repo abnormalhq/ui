@@ -465,6 +465,9 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     "const a13 = `${\"[data-x='\"} bg-brand ']:block`;",
     "const a14 = `${open} bg-brand ']:block`;",
     'const a15 = cn(`bg-brand${" [&[data-state="}${state}${"]]:block"}`);',
+    'const a16 = `<span class="bg-brand">1) First item</span>`;',
+    'const a17 = `[data-label=${quote}${"]"} bg-brand ${quote}]`;',
+    'const a18 = cn(`bg-brand${" data-[state="}${state}${"]:block"}`);',
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
@@ -475,13 +478,15 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       .replace(":block bg-brand", ":block bg-primary")
       .replace("']]:bg-brand", "']]:bg-primary")
       .replace('\nname = "bg-brand"', '\nname = "bg-primary"')
-      .replace("cn(`bg-brand${", "cn(`bg-primary${"),
+      .replace("cn(`bg-brand${", "cn(`bg-primary${")
+      .replace("cn(`bg-brand${", "cn(`bg-primary${")
+      .replace('class="bg-brand">1)', 'class="bg-primary">1)'),
   );
   // A class beside a character reference is reported but not rewritten: parsers differ on some references (&#X20;).
   // So is one in text that closes a bracket an interpolation opened at run time.
   assert.deepEqual(
     linter.verify(edges, config).map(({ line }) => line),
-    [5, 6, 8, 8, 9, 9, 10, 14, 16, 17],
+    [5, 6, 8, 8, 9, 9, 10, 14, 16, 17, 18, 19, 20],
   );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
