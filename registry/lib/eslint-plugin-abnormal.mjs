@@ -563,9 +563,11 @@ const noDeprecatedColors = {
       },
       TemplateElement(node) {
         const literal = node.parent;
-        // A tag may read the raw text or the cooked one, and the cooked one may not exist (String.raw`\u{41`), so a
-        // tagged template's text is not read as classes at all.
-        if (literal.parent?.type === "TaggedTemplateExpression" || node.value.cooked == null) return;
+        // A template literal type (type Key = `bg-${Tone}`) names types, not classes. A tag may read the raw text or
+        // the cooked one, and the cooked one may not exist (String.raw`\u{41`), so a tagged template's text is not
+        // read as classes at all.
+        if (literal.type !== "TemplateLiteral" || literal.parent?.type === "TaggedTemplateExpression") return;
+        if (node.value.cooked == null) return;
         if (isModuleSource(literal) || inOtherAttribute(literal)) return;
         const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
