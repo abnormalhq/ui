@@ -82,7 +82,11 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
     .map((entry, index) => ({ ...entry, index }))
     .sort((a, b) => rem(a.size) - rem(b.size) || a.index - b.index)
     .reduce<{ name: string; names: string[]; size: string; leading: string }[]>((rows, entry) => {
-      const same = rows.find((row) => row.size === entry.size && rem(entry.size) !== Number.POSITIVE_INFINITY);
+      // Same size and same leading: text-md and text-lg share 1rem but not their line height, so they keep their own rows.
+      const same = rows.find(
+        (row) =>
+          row.size === entry.size && row.leading === entry.leading && rem(entry.size) !== Number.POSITIVE_INFINITY,
+      );
       if (same) same.names.push(entry.name);
       else rows.push({ name: entry.name, names: [entry.name], size: entry.size, leading: entry.leading });
       return rows;

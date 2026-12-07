@@ -227,7 +227,7 @@ test("a focusable UptimeBar lets the keyboard reach only the spans that went wro
   // The healthy day and the day without words stay out of the tab order and out of the accessibility tree.
   assert.equal([...html.matchAll(/<span data-status="\w+" aria-hidden="true"/g)].length, 2);
   // Its hint shows on keyboard focus as on hover.
-  assert.match(html, /group-focus-visible\/bucket:visible/);
+  assert.match(html, /group-focus\/bucket:visible/);
 });
 
 test("an UptimeValue takes the color of the uptime, and shows its empty text without one", () => {

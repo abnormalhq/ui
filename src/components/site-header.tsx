@@ -45,6 +45,9 @@ function MobileNav({ groups, locale }: { groups: NavGroup[]; locale: Locale }) {
     const openForSearch = () => {
       setFromShortcut(true);
       setOpen(true);
+      // Already open, the sheet applies no initial focus again: focus its search box directly. Closed, there is no box
+      // yet, and initialFocus below does it once the sheet opens.
+      document.querySelector<HTMLElement>("#site-navigation input[type='search']")?.focus();
     };
     window.addEventListener(OPEN_NAVIGATION_EVENT, openForSearch);
     return () => window.removeEventListener(OPEN_NAVIGATION_EVENT, openForSearch);
@@ -77,7 +80,15 @@ function MobileNav({ groups, locale }: { groups: NavGroup[]; locale: Locale }) {
           <SheetTitle>Abnormal UI</SheetTitle>
         </SheetHeader>
         <SheetBody>
-          <SiteNav groups={groups} locale={locale} onNavigate={() => setOpen(false)} />
+          <SiteNav
+            groups={groups}
+            locale={locale}
+            onNavigate={() => {
+              // A close from here does not go through onOpenChange, so the shortcut's flag is cleared here too.
+              setOpen(false);
+              setFromShortcut(false);
+            }}
+          />
         </SheetBody>
       </SheetContent>
     </Sheet>

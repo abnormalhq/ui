@@ -28,7 +28,7 @@ function uptimeStatus(up: number, total: number): UptimeStatus {
  * runs past the strip's own edges. The strip sits in a page's flow, where nothing clips it.
  */
 const BUCKET_HINT =
-  "pointer-events-none invisible absolute bottom-full z-overlay mb-1.5 w-max max-w-64 ink rounded-control px-2 py-1 text-start text-xs font-medium whitespace-pre-line opacity-0 shadow-popover transition-opacity duration-100 group-hover/bucket:visible group-hover/bucket:opacity-100 group-focus-visible/bucket:visible group-focus-visible/bucket:opacity-100";
+  "pointer-events-none invisible absolute bottom-full z-overlay mb-1.5 w-max max-w-64 ink rounded-control px-2 py-1 text-start text-xs font-medium whitespace-pre-line opacity-0 shadow-popover transition-opacity duration-100 group-hover/bucket:visible group-hover/bucket:opacity-100 group-focus/bucket:visible group-focus/bucket:opacity-100";
 
 function hintPlacement(index: number, count: number) {
   // The ends first: in a strip of one or two bars, neither third alone reaches the last one.
@@ -58,7 +58,7 @@ const healthyClassName = { quiet: "bg-foreground/20", success: "bg-success" } as
  * screen reader would otherwise read every bar. Give the uptime in words beside it, with UptimeValue, so the number is
  * not only in the colors.
  * `focusable` puts the spans that did not go well (degraded, down, no data) with a `title` in the tab order, each
- * showing its words on keyboard focus as on hover and read as an image named by them; the strip becomes a group named
+ * showing its words on focus (a keyboard stop, or a tap) as on hover and read as an image named by them; the strip becomes a group named
  * by `label`. Healthy spans stay out of it: a month of normal days would be thirty stops with nothing to say, and the
  * uptime beside the strip already covers them.
  */

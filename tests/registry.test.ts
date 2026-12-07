@@ -796,8 +796,12 @@ test("on a touch screen the small controls take taps in 44px around them, and a 
   const css = compiler.build(["tap-target"]);
   assert.match(
     css,
-    /@media \(pointer: coarse\) \{\s*\.tap-target::after \{[^}]*min-width: calc\(var\(--spacing\) \* 11\);\s*min-height: calc\(var\(--spacing\) \* 11\);/,
+    /@media \(pointer: coarse\) \{[^@]*\n  \.tap-target::after \{[^}]*min-width: calc\(var\(--spacing\) \* 11\);\s*min-height: calc\(var\(--spacing\) \* 11\);/,
   );
+  // In a row of joined or tight controls the area grows only in height, so it never covers the face of the one beside it;
+  // the selector outranks the utility's, whatever order or layer the two land in.
+  for (const slot of ["button-group", "pagination-list"])
+    assert.match(css, new RegExp(`\\[data-slot="${slot}"\\] \\.tap-target::after[^{]*\\{\\s*min-width: 100%;`));
   // Nothing outside the coarse-pointer query: the drawn control and its desktop hit area stay as they are.
   assert.doesNotMatch(css, /\.tap-target \{/);
   for (const [file, part] of [

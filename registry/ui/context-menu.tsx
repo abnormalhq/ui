@@ -19,7 +19,7 @@ function ContextMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimit
 }
 
 const contentClassName =
-  "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
+  "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
 
 function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
   return <MenuPrimitive.MenuContent className={cn(contentClassName, className)} {...props} />;

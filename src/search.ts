@@ -87,22 +87,30 @@ function distance(a: string, b: string) {
 }
 
 /**
- * The items whose name, title or aliases come closest to a query that matched nothing (a typo such as "dailog" or
- * "spiner"), best first: a word that starts the same way counts as close whatever its length.
+ * The items whose name, title or aliases come closest to a query that matched nothing (a typo such as "dailog",
+ * "spiner" or "dropdown manu"), best first. Every word of the query counts: each is scored against the item's closest
+ * word (a word it starts is a match, otherwise the edit distance to that word's first letters), and the item's score is
+ * their sum, or the distance between the whole query and the whole title or name when that is smaller.
  */
 export function closestItems<T extends { name: string; title: string }>(query: string, items: readonly T[], limit = 3) {
-  const typed = query.trim().toLowerCase();
+  const typed = query.trim().toLowerCase().replace(/\s+/g, " ");
   if (!typed) return [];
+  const typedWords = typed.split(" ");
   const scored = items.flatMap((item) => {
-    const words = `${item.title} ${item.name.replace(/-/g, " ")} ${searchAliases[item.name] ?? ""}`
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
-    const score = Math.min(
-      ...words.map((word) =>
-        word.startsWith(typed.slice(0, 3)) && typed.length >= 3 ? 1 : distance(typed, word.slice(0, typed.length + 2)),
-      ),
+    const name = item.name.replace(/-/g, " ");
+    const words = `${item.title} ${name} ${searchAliases[item.name] ?? ""}`.toLowerCase().split(/\s+/).filter(Boolean);
+    const perWord = typedWords.reduce(
+      (sum, typedWord) =>
+        sum +
+        Math.min(
+          ...words.map((word) =>
+            word.startsWith(typedWord) ? 0 : distance(typedWord, word.slice(0, typedWord.length + 2)),
+          ),
+        ),
+      0,
     );
+    const whole = Math.min(distance(typed, item.title.toLowerCase()), distance(typed, name));
+    const score = Math.min(perWord, whole);
     return score <= Math.max(2, Math.floor(typed.length / 3)) ? [{ item, score }] : [];
   });
   return scored

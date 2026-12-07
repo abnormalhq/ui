@@ -1312,7 +1312,8 @@
  * Apple's and Material's minimum) without changing what is drawn: an invisible ::after centered on the control takes the
  * taps around it. With a mouse or trackpad nothing changes, so a 32px button stays 32px on the desktop. The control must
  * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces), and
- * it must not use its own ::after. Two small controls side by side share the overlap, and the later one takes it.
+ * it must not use its own ::after. Two small controls side by side share the overlap, and the later one takes it; in a
+ * row of joined or tight controls (below) the area grows only across the row, so it never covers a neighbour's face.
  */
 @utility tap-target {
   @media (pointer: coarse) {
@@ -1327,5 +1328,20 @@
       min-height: calc(var(--spacing) * 11);
       translate: -50% -50%;
     }
+  }
+}
+
+/*
+ * ButtonGroup, ToggleGroup and Pagination put controls edge to edge or 2–4px apart: a hit area grown sideways would reach
+ * over the visible edge of the control beside it, and a tap on one would land on the next. There it grows in height only.
+ */
+@media (pointer: coarse) {
+  [data-slot="button-group"] .tap-target::after,
+  [data-slot="toggle-group"]:not([data-orientation="vertical"]) .tap-target::after,
+  [data-slot="pagination-list"] .tap-target::after {
+    min-width: 100%;
+  }
+  [data-slot="toggle-group"][data-orientation="vertical"] .tap-target::after {
+    min-height: 100%;
   }
 }
