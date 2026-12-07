@@ -616,6 +616,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b80 = clsx("bg-brand", ["p-2"].filter(Boolean).join(" "));',
     'const b81 = cn(clsx("bg-brand", "p-2").trim(), "bg-destructive");',
     'const b82 = `<div title=\'a class="x\' class="bg-brand"></div><p class="bg-destructive"></p>`;',
+    'const b83 = <div className={["bg-brand", "bg-destructive"].join(" ")} />;',
+    'const b84 = twJoin("bg-brand", "bg-destructive");',
+    'const b85 = <div className={custom ? mode === "bg-brand" && "block" : "bg-destructive"} />;',
+    'const b86 = <div className={["bg-brand", "p-2"].join(" ")} />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -702,6 +706,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [80, true],
       [81, false],
       [82, true],
+      [83, false],
+      [84, false],
+      [85, false],
+      [86, true],
     ],
   );
 });
