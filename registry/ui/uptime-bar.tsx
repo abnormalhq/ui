@@ -87,9 +87,10 @@ function UptimeBar({
       data-slot="uptime-bar"
       className={cn(
         "flex h-6 min-w-0 items-stretch gap-px",
-        // A keyboard-focused bar keeps its label up, so while the pointer rests on another bar only that bar's label
-        // shows: two labels open at the same height, and the later one would cover the one being read.
-        "[&:has(>:hover)>:not(:hover)>[data-slot=uptime-bar-hint]]:invisible [&:has(>:hover)>:not(:hover)>[data-slot=uptime-bar-hint]]:opacity-0",
+        // A keyboard-focused bar keeps its label up, so while the pointer rests on another bar that has a label, only
+        // that label shows: two labels open at the same height, and the later one would cover the one being read. A bar
+        // without words hides nothing.
+        "[&:has(>:hover>[data-slot=uptime-bar-hint])>:not(:hover)>[data-slot=uptime-bar-hint]]:invisible [&:has(>:hover>[data-slot=uptime-bar-hint])>:not(:hover)>[data-slot=uptime-bar-hint]]:opacity-0",
         className,
       )}
       {...props}

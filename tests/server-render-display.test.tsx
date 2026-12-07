@@ -158,10 +158,10 @@ test("an UptimeBar is one named image of titled bars, colored by status, with no
     />,
   );
   assert.match(html, /^<div role="img" aria-label="Last 4 days"/);
-  // While the pointer rests on one bar, every other bar's hint hides, so a keyboard-focused bar's cannot cover it.
+  // While the pointer rests on a bar with words, every other bar's hint hides, so a keyboard-focused bar's cannot cover it.
   assert.match(
     html,
-    /^<div[^>]*class="[^"]*\[&amp;:has\(&gt;:hover\)&gt;:not\(:hover\)&gt;\[data-slot=uptime-bar-hint\]\]:invisible/,
+    /^<div[^>]*class="[^"]*\[&amp;:has\(&gt;:hover&gt;\[data-slot=uptime-bar-hint\]\)&gt;:not\(:hover\)&gt;\[data-slot=uptime-bar-hint\]\]:invisible/,
   );
   // Four bars, and a hint inside each of the three that have words, drawn with CSS: no title, no script.
   assert.equal([...html.matchAll(/<span data-status=/g)].length, 4);
@@ -359,8 +359,8 @@ test("a CodeBlock's action takes a column beside untitled code, so a long line n
   );
   const classes = (html: string) =>
     (html.match(/^<div data-slot="code-block" class="([^"]*)"/)?.[1] ?? "")
-      .replaceAll("&amp;", "&")
       .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&")
       .split(" ");
   const root = classes(untitled);
   assert.ok(root.includes("grid") && root.includes("grid-cols-[minmax(0,1fr)_auto]"));
