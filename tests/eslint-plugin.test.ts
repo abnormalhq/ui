@@ -554,6 +554,7 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b18 = <Icon SVGClassName="bg-brand" />;',
     'const b19 = cn({ "bg-brand": a, "p-2 bg-primary": b });',
     'const b20 = { "bg-brand": 1 };',
+    'const b21 = cn({ "p-2 bg-brand": active, [`${spacing} bg-primary`]: disabled });',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -575,6 +576,7 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [18, true],
       [19, true],
       [20, false],
+      [21, false],
     ],
   );
 });
