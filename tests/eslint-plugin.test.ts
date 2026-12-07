@@ -427,6 +427,9 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'import { "bg-brand" as tone } from "./tokens";',
     'export { "bg-brand" as hue } from "./tokens";',
     'import data from "./data.json" with { type: "bg-brand" };',
+    'const w1 = require["resolve"]("bg-brand");',
+    'const w2 = import.meta["resolve"]("bg-brand");',
+    'const w3 = import(name = "bg-brand");',
   ].join("\n");
   assert.deepEqual(
     linter.verify(modules, { ...config, languageOptions: { ...config.languageOptions, sourceType: "module" } }),
@@ -523,5 +526,27 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       'const t = `${x ? "a " : "b "}bg-primary`;',
       'const u = "p-2 " + `bg-indigo`;',
     ].join("\n"),
+  );
+  // Text interpolated into a template sits inside that template's selector; outside a known class value, run-time text
+  // on both sides may open and close one, so a class there is reported without a fix. A class map under the plural
+  // classNames attribute is read, and &amp; counts as a character reference.
+  const context = [
+    'const b1 = <p className="[&amp;>svg]:bg-brand" />;',
+    "const b2 = document.querySelector(`[data-label='${\" bg-brand \"}']`);",
+    "const b3 = `[&[data-x=${\"'bg-brand'\"}]]:block`;",
+    "const b4 = `${prefix}a bg-brand b${suffix}`;",
+    "const b5 = cn(`${base} bg-brand ${extra}`);",
+    'const b6 = <Calendar classNames={{ day: "bg-brand" }} />;',
+    'const b7 = prefix + " bg-brand " + suffix;',
+  ].join("\n");
+  assert.deepEqual(
+    linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
+    [
+      [1, false],
+      [4, false],
+      [5, true],
+      [6, true],
+      [7, false],
+    ],
   );
 });
