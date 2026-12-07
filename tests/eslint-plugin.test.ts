@@ -353,4 +353,11 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     linter.verifyAndFix(source, config).output,
     'const a = cn("p-3 bg-primary text-primary-foreground", ok && `md:bg-muted/50`);\nconst b = <p className="text-secondary" />;\nconst c = <Button variant="secondary" />;',
   );
+  // A quoted value inside an arbitrary variant's selector is not a class; a class after such a variant still is.
+  const variants =
+    "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-brand\", `${x} [&_[title='a b']]:bg-surface`);";
+  assert.equal(
+    linter.verifyAndFix(variants, config).output,
+    "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-primary\", `${x} [&_[title='a b']]:bg-muted`);",
+  );
 });

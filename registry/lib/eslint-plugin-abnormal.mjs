@@ -336,6 +336,30 @@ export function deprecatedColorClass(token) {
   return { name, replacement: token.slice(0, at) + next + token.slice(at + utility.length) };
 }
 
+/**
+ * Each whole class in a string, with its index. Whitespace and quotes split classes only outside brackets and
+ * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
+ * its selector is never read as a class of its own.
+ */
+export function* classCandidates(text) {
+  let depth = 0;
+  let start = -1;
+  for (let index = 0; index <= text.length; index++) {
+    const char = text[index];
+    const separates = char === undefined || (depth === 0 && /[\s"'`]/.test(char));
+    if (separates) {
+      if (start >= 0) yield [start, text.slice(start, index)];
+      start = -1;
+      continue;
+    }
+    if (start < 0) start = index;
+    // An escaped character never opens, closes or splits anything.
+    if (char === "\\") index++;
+    else if (char === "[" || char === "(") depth++;
+    else if ((char === "]" || char === ")") && depth > 0) depth--;
+  }
+}
+
 /** @type {import("eslint").Rule.RuleModule} */
 const noDeprecatedColors = {
   meta: {
@@ -348,15 +372,14 @@ const noDeprecatedColors = {
     const sourceCode = context.sourceCode;
     function check(node, text, offset) {
       if (text.length > 4000 || !text.includes("-")) return;
-      const tokens = /[^\s"'`]+/g;
-      for (let found = tokens.exec(text); found; found = tokens.exec(text)) {
-        const problem = deprecatedColorClass(found[0]);
+      for (const [index, token] of classCandidates(text)) {
+        const problem = deprecatedColorClass(token);
         if (!problem) continue;
-        const start = offset + found.index;
-        const range = [start, start + found[0].length];
+        const start = offset + index;
+        const range = [start, start + token.length];
         context.report({
           node,
-          message: `"${found[0]}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
+          message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
           fix: (fixer) => fixer.replaceTextRange(range, problem.replacement),
         });
       }
@@ -365,10 +388,13 @@ const noDeprecatedColors = {
       Literal(node) {
         if (typeof node.value !== "string") return;
         if (node.parent?.type === "ImportDeclaration" || node.parent?.type === "ExportNamedDeclaration") return;
-        check(node, sourceCode.getText(node), node.range[0]);
+        // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
+        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1);
       },
       TemplateElement(node) {
-        check(node, sourceCode.getText(node), node.range[0]);
+        // A quasi's source text starts with ` or } and ends with ` or ${.
+        const text = sourceCode.getText(node);
+        check(node, text.slice(1, text.endsWith("${") ? -2 : -1), node.range[0] + 1);
       },
     };
   },
