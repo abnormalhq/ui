@@ -460,6 +460,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     "const a8 = <p className=\"before:content-[']:bg-brand'] [&[data-label='draft]']]:bg-brand\" />;",
     "const a9 = `[&[data-label='${x}]] bg-brand']]:flex`;",
     "const a10 = `[&[title='${\" bg-brand\"} [draft']]:flex [&[title='x']]:block`;",
+    'const a11 = "custom-" + (name = "bg-brand");',
+    'name = "bg-brand";',
+    "const a13 = `${\"[data-x='\"} bg-brand ']:block`;",
+    "const a14 = `${open} bg-brand ']:block`;",
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
@@ -468,12 +472,14 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       .replace('${"bg-surface"}', '${"bg-muted"}')
       .replace("]]:bg-info", "]]:bg-indigo")
       .replace(":block bg-brand", ":block bg-primary")
-      .replace("']]:bg-brand", "']]:bg-primary"),
+      .replace("']]:bg-brand", "']]:bg-primary")
+      .replace('\nname = "bg-brand"', '\nname = "bg-primary"'),
   );
   // A class beside a character reference is reported but not rewritten: parsers differ on some references (&#X20;).
+  // So is one in text that closes a bracket an interpolation opened at run time.
   assert.deepEqual(
     linter.verify(edges, config).map(({ line }) => line),
-    [5, 6, 8, 8, 9, 9, 10],
+    [5, 6, 8, 8, 9, 9, 10, 14, 16],
   );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
