@@ -1,7 +1,20 @@
 import { readFile } from "node:fs/promises";
 import postcss from "postcss";
 
-export const featured = ["button", "badge", "switch"] as const;
+/** The items the gallery shows live, one tab each: the controls and the status pieces every product reaches for first. */
+export const featured = [
+  "button",
+  "input",
+  "select",
+  "checkbox",
+  "switch",
+  "badge",
+  "tag",
+  "alert",
+  "status-label",
+  "uptime-bar",
+  "empty-state",
+] as const;
 
 export function galleryTokensFromCss(css: string) {
   const root = postcss.parse(css);

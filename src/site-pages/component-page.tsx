@@ -29,7 +29,7 @@ export async function componentMetadata(locale: Locale, name: string): Promise<M
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-3">
-      <h2 className="font-heading text-xl font-semibold">{title}</h2>
+      <h2 className="font-serif text-xl font-medium tracking-heading">{title}</h2>
       {children}
     </section>
   );
@@ -81,7 +81,9 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
     <article className="mx-auto grid max-w-4xl gap-10">
       <header>
         <Eyebrow>{catalogT(`groups.${groupIndex}`)}</Eyebrow>
-        <SectionTitle render={<h1 />}>{registryCopy(locale, item).title}</SectionTitle>
+        <SectionTitle className="mt-3" render={<h1 />}>
+          {registryCopy(locale, item).title}
+        </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{registryCopy(locale, item).description}</p>
       </header>
 
@@ -98,7 +100,8 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
 
       {notes.length > 0 && (
         <Section title={t("designNotes")}>
-          <div className="grid gap-3">
+          {/* A reading measure: the notes are paragraphs, and at the column's full width a line ran to 128 characters. */}
+          <div className="grid max-w-prose gap-3">
             {notes.map((text) => (
               <Note key={text} text={text} />
             ))}
@@ -156,7 +159,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
         {sources.map(({ path, code }) => (
           <Disclosure key={path}>
             <DisclosureTrigger>
-              <span className="min-w-0 flex-1 font-heading text-xl font-semibold">
+              <span className="min-w-0 flex-1 font-serif text-xl font-medium tracking-heading">
                 {sources.length > 1 ? t("sourceFile", { filename: basename(path) }) : t("source")}
               </span>
             </DisclosureTrigger>
