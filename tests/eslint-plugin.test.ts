@@ -408,10 +408,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   );
   // Classes inside functions, class helpers and class-named keys are classes even under another attribute.
   const nested =
-    '<T render={() => { const c = "bg-brand"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-info" } }} title={cn("bg-brand")} />;';
+    '<T render={() => { const c = "bg-brand"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-info" } }} title={cn("bg-brand")} options={{ classification: "bg-brand" }} />;';
   assert.equal(
     linter.verifyAndFix(nested, config).output,
-    '<T render={() => { const c = "bg-primary"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-indigo" } }} title={cn("bg-primary")} />;',
+    '<T render={() => { const c = "bg-primary"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-indigo" } }} title={cn("bg-primary")} options={{ classification: "bg-brand" }} />;',
   );
   // A template module name is not a class either.
   const templateSources = "const m = import(`bg-brand`);\nconst n = require(`bg-brand`);";
