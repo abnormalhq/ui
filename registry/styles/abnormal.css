@@ -1332,13 +1332,13 @@
 }
 
 /*
- * ButtonGroup, ToggleGroup and Pagination put controls edge to edge or 2–4px apart: a hit area grown sideways would reach
- * over the visible edge of the control beside it, and a tap on one would land on the next. There it grows in height only.
+ * ButtonGroup and ToggleGroup put controls edge to edge or 2–4px apart: a hit area grown sideways would reach over the
+ * visible edge of the control beside it, and a tap on one would land on the next. There it grows in height only.
+ * Pagination instead spaces its links 12px apart on a touch screen, so each keeps the full 44px.
  */
 @media (pointer: coarse) {
   [data-slot="button-group"] .tap-target::after,
-  [data-slot="toggle-group"]:not([data-orientation="vertical"]) .tap-target::after,
-  [data-slot="pagination-list"] .tap-target::after {
+  [data-slot="toggle-group"]:not([data-orientation="vertical"]) .tap-target::after {
     min-width: 100%;
   }
   [data-slot="toggle-group"][data-orientation="vertical"] .tap-target::after {

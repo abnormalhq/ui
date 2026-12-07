@@ -25,8 +25,15 @@ function Pagination({
   );
 }
 
+// On a touch screen the links stand 12px apart, so each 32px link's 44px hit area (tap-target) fits in its own slot.
 function PaginationList({ className, ...props }: React.ComponentProps<"ul">) {
-  return <ul data-slot="pagination-list" className={cn("flex flex-wrap items-center gap-1", className)} {...props} />;
+  return (
+    <ul
+      data-slot="pagination-list"
+      className={cn("flex flex-wrap items-center gap-1 pointer-coarse:gap-3", className)}
+      {...props}
+    />
+  );
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
