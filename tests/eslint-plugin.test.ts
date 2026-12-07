@@ -442,6 +442,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const a5 = <p className="p-2&#X20;bg-brand bg-brand&apos;s bg-brand&quot;x" />;',
     "const a6 = `before:content-['('] ${\"bg-surface\"} [&[data-x=')']]:bg-info`;",
     "const a7 = `data-[state='${state}']:block bg-brand data-[size='lg']:p-4 [&[title='it\\\\'s (x']]:bg-surface`;",
+    "const a8 = <p className=\"before:content-[']:bg-brand'] [&[data-label='draft]']]:bg-brand\" />;",
+    "const a9 = `[&[data-label='${x}]] bg-brand']]:flex`;",
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
@@ -449,12 +451,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       .replace('name += " bg-brand"', 'name += " bg-primary"')
       .replace('${"bg-surface"}', '${"bg-muted"}')
       .replace("]]:bg-info", "]]:bg-indigo")
-      .replace(":block bg-brand", ":block bg-primary"),
+      .replace(":block bg-brand", ":block bg-primary")
+      .replace("']]:bg-brand", "']]:bg-primary"),
   );
   // A class beside a character reference is reported but not rewritten: parsers differ on some references (&#X20;).
   assert.deepEqual(
     linter.verify(edges, config).map(({ line }) => line),
-    [5, 6, 8, 8, 9, 9],
+    [5, 6, 8, 8, 9, 9, 10],
   );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
