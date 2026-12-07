@@ -735,7 +735,7 @@
       "type": "registry:ui",
       "title": "Kbd",
       "description": "A key cap and a combination of keys, with useModifierKey to tell the platform's modifier and ModifierKeyProvider to tell it on the server from the request.",
-      "dependencies": ["@tanstack/react-hotkeys@^0.29.1", "class-variance-authority"],
+      "dependencies": ["@tanstack/react-hotkeys@^0.30.1", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1027,7 +1027,7 @@
       "type": "registry:ui",
       "title": "List Navigation",
       "description": "useListNavigation: J and K move a list's current row, Enter opens it, Escape lets go and / goes to its search, except while typing or in a dialog or menu.",
-      "dependencies": ["@tanstack/react-hotkeys@^0.29.1"],
+      "dependencies": ["@tanstack/react-hotkeys@^0.30.1"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1069,7 +1069,7 @@
       "title": "Sidebar",
       "description": "An app's column that collapses to an icon rail: a module switcher, nav rows that carry a count or a dot, named groups, a More row for the rest, and useSidebar for rows of a project's own.",
       "dependencies": [
-        "@tanstack/react-hotkeys@^0.29.1",
+        "@tanstack/react-hotkeys@^0.30.1",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "lucide-react"
