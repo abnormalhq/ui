@@ -416,6 +416,33 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   // A template module name is not a class either.
   const templateSources = "const m = import(`bg-brand`);\nconst n = require(`bg-brand`);";
   assert.deepEqual(linter.verify(templateSources, config), []);
+  // Module names built from pieces, require.resolve and import.meta.resolve are module names too; a method merely
+  // named cn is not a class helper.
+  const modules = [
+    'const v = import("./themes/dark " + "bg-brand preset.js");',
+    'const w = require.resolve("bg-brand");',
+    'const x1 = require(flag ? "bg-brand" : "other");',
+    'const y = import.meta.resolve("bg-brand");',
+    'const z = <a id={labels.cn("bg-brand")} />;',
+  ].join("\n");
+  assert.deepEqual(
+    linter.verify(modules, { ...config, languageOptions: { ...config.languageOptions, sourceType: "module" } }),
+    [],
+  );
+  // A selector an interpolation cuts stays one class; text beside a join must be ASCII whitespace outside brackets;
+  // sequences, += and JSX character references are read for what they produce.
+  const edges = [
+    "const a1 = `[&[data-x='${a} bg-brand']]:flex`;",
+    'const a2 = "bg-secondary" + (flag ? "\\u00a0wide" : " wide");',
+    'const a3 = (track(), "bg-secondary") + "-foreground";',
+    'name += "bg-brand";',
+    'name += " bg-brand";',
+    'const a4 = <p className="p-2&#32;bg-brand" />;',
+  ].join("\n");
+  assert.equal(
+    linter.verifyAndFix(edges, config).output,
+    edges.replace('name += " bg-brand"', 'name += " bg-primary"').replace("&#32;bg-brand", "&#32;bg-primary"),
+  );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
     'const o = `${"bg-secondary"}-foreground`;',
