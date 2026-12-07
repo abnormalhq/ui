@@ -801,7 +801,15 @@ test("on a touch screen the small controls take taps in 44px around them, and a 
   // The grown area lies under every face beside the control: at z-index -1 inside its parent, which becomes a stacking
   // context, so a field or a button next to a small button keeps its own taps up to its visible edge.
   assert.match(css, /\.tap-target::after \{[^}]*z-index: -1;/);
-  assert.match(theme, /@media \(pointer: coarse\) \{\s*:where\(:has\(> \.tap-target\)\) \{\s*isolation: isolate;/);
+  assert.match(
+    theme,
+    /:where\(\s*:has\(> \.tap-target, > \.contents > \.tap-target\):not\(\s*:has\(\[role="listbox"\]:not\(\[hidden\]\), \[role="menu"\]:not\(\[hidden\]\), \[role="dialog"\]:not\(\[hidden\]\)\)\s*\)\s*\) \{\s*isolation: isolate;/,
+  );
+  // A control that floats (absolute, fixed, a code block's action) keeps its area above the content under it.
+  assert.match(
+    theme,
+    /\.tap-target:is\(\.absolute, \.fixed\)::after,\s*\[data-slot="code-block"\] > \.tap-target::after \{\s*z-index: auto;/,
+  );
   // In a row of joined or tight controls the area grows only in height, so it never covers the face of the one beside it;
   // the selector outranks the utility's, whatever order or layer the two land in.
   for (const slot of ["button-group"])
