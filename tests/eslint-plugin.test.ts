@@ -632,6 +632,12 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b96 = cva("base", { variants: { tone: { active: ["bg-brand", "text-sm"].join(" ") } } });',
     'const b97 = <Calendar classNames={{ day: ["bg-brand", "font-bold"].join(" ") }} />;',
     'const b98 = { className: ["bg-brand", "bg-destructive"].join(" ") };',
+    'const b99 = clsx("bg-brand", "p-2 ".concat("bg-destructive") + (active ? " ring" : " block"));',
+    'const c1 = clsx("bg-brand", "p-2 bg-destructive" + (active ? " ring" : " block"));',
+    'const c2 = cn("block ".concat("bg-brand"));',
+    'const c3 = cn("bg-brand ".concat("block"));',
+    'const c4 = cn("hover:".concat("bg-brand"));',
+    'const c5 = cn("x" + "bg-brand ".concat("block"));',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -734,6 +740,12 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [96, true],
       [97, true],
       [98, false],
+      [99, false],
+      [100, false],
+      [101, true],
+      [102, true],
+      [103, false],
+      [104, false],
     ],
   );
 });
