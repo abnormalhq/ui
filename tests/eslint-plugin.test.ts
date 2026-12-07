@@ -664,6 +664,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const f5 = cn({ [active ? "bg-brand" : "bg-muted"]: enabled });',
     'const f6 = cn(["bg-brand"].concat(on ? ["block"] : []), ["p-2", "bg-brand"].slice(0, count));',
     'const f7 = cn(["bg-brand", "p-2"].concat("x") + " y");',
+    'const g1 = <div className={"hover:" + ["bg-brand", "hover:bg-destructive"].join([" ", "\\n"].join(""))} />;',
+    "const g2 = cn(['[&[title=\"', 'before bg-brand after', '\"]]:block'].join(''));",
+    'const g3 = <div className={"group/" + ["bg-brand", "relative"].join([" "].join(""))} />;',
+    'const g4 = <div className={["bg-brand hover:", "underline"].join("") + ` bg-${tone}`} />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -800,6 +804,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [129, true],
       [129, true],
       [130, false],
+      [131, false],
+      [132, false],
+      [133, false],
+      [134, false],
     ],
   );
 });
