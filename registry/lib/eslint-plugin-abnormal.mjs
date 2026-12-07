@@ -50,8 +50,9 @@
  * - z-index of 10 or more: var(--z-index-*).
  *
  * no-deprecated-colors reports theme colors that are other names for one another in every theme (bg-brand is
- * bg-primary, bg-surface and bg-secondary are bg-muted, info is indigo) and `eslint --fix` moves them to the name that
- * stays. The old names still work; turn it on as "warn" while a project moves off them, then as "error":
+ * bg-primary, bg-surface and bg-secondary are bg-muted, info is indigo) and names the class to write instead. It has no
+ * autofix: a class can be built from pieces, and only a person can tell whether renaming one piece keeps the color
+ * meant. The old names still work; turn it on as "warn" while a project moves off them, then as "error":
  *
  *   { files: ["**\/*.{ts,tsx}"], plugins: { abnormal }, rules: { "abnormal/no-deprecated-colors": "warn" } },
  *
@@ -304,7 +305,7 @@ const noHardcodedClasses = {
 
 /**
  * Theme colors that are other names for one another in every theme: each stays in abnormal.css for now, so nothing
- * breaks, and no-deprecated-colors moves classes to the name that stays. Names that only match in the light theme
+ * breaks, and no-deprecated-colors points classes to the name that stays. Names that only match in the light theme
  * (signal, ink) are not on the list: they part in dark.
  */
 export const DEPRECATED_COLORS = {
@@ -360,41 +361,77 @@ export function* classCandidates(text) {
   }
 }
 
+/** Strings that name a module, not classes: import and export sources, import(), require() and require.resolve(). */
+function namesModule(node) {
+  const parent = node.parent;
+  if (!parent) return false;
+  if (parent.source === node) return true;
+  if (parent.type !== "CallExpression" || parent.arguments[0] !== node) return false;
+  const callee = parent.callee;
+  if (callee.type === "Identifier") return callee.name === "require";
+  return (
+    callee.type === "MemberExpression" &&
+    callee.object.type === "Identifier" &&
+    callee.object.name === "require" &&
+    callee.property.type === "Identifier" &&
+    callee.property.name === "resolve"
+  );
+}
+
 /** @type {import("eslint").Rule.RuleModule} */
 const noDeprecatedColors = {
   meta: {
     type: "suggestion",
-    fixable: "code",
     docs: { description: "Use the theme color that stays rather than a deprecated other name for it." },
     schema: [],
   },
   create(context) {
     const sourceCode = context.sourceCode;
-    function check(node, text, offset) {
+    /**
+     * Reports each whole class with a deprecated color; offset is where the text starts in the source. joinedStart
+     * and joinedEnd say that run-time text (a `+` or an interpolation) touches that edge of the text: a class there may
+     * be only part of one (`bg-secondary${suffix}`), so it is left alone.
+     */
+    function check(node, text, offset, joinedStart, joinedEnd) {
       if (text.length > 4000 || !text.includes("-")) return;
       for (const [index, token] of classCandidates(text)) {
+        if ((joinedStart && index === 0) || (joinedEnd && index + token.length === text.length)) continue;
         const problem = deprecatedColorClass(token);
         if (!problem) continue;
         const start = offset + index;
-        const range = [start, start + token.length];
         context.report({
           node,
+          loc: { start: sourceCode.getLocFromIndex(start), end: sourceCode.getLocFromIndex(start + token.length) },
           message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
-          fix: (fixer) => fixer.replaceTextRange(range, problem.replacement),
         });
       }
     }
+    /** Whether a `+` joins more text to the node's start or end. */
+    function joins(node) {
+      const parent = node.parent;
+      if (parent?.type !== "BinaryExpression" || parent.operator !== "+") return [false, false];
+      return [parent.right === node, parent.left === node];
+    }
     return {
       Literal(node) {
-        if (typeof node.value !== "string") return;
-        if (node.parent?.type === "ImportDeclaration" || node.parent?.type === "ExportNamedDeclaration") return;
-        // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
-        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1);
+        if (typeof node.value !== "string" || namesModule(node)) return;
+        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1, ...joins(node));
       },
-      TemplateElement(node) {
-        // A quasi's source text starts with ` or } and ends with ` or ${.
-        const text = sourceCode.getText(node);
-        check(node, text.slice(1, text.endsWith("${") ? -2 : -1), node.range[0] + 1);
+      TemplateLiteral(node) {
+        // A tagged template (String.raw`…`, css`…`) is the tag's input, not a class list.
+        if (node.parent?.type === "TaggedTemplateExpression" || namesModule(node)) return;
+        const [joinedStart, joinedEnd] = joins(node);
+        node.quasis.forEach((quasi, index) => {
+          // A quasi's source text starts with ` or } and ends with ` or ${.
+          const text = sourceCode.getText(quasi);
+          check(
+            quasi,
+            text.slice(1, quasi.tail ? -1 : -2),
+            quasi.range[0] + 1,
+            index > 0 || joinedStart,
+            !quasi.tail || joinedEnd,
+          );
+        });
       },
     };
   },
