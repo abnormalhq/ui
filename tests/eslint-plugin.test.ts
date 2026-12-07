@@ -317,7 +317,7 @@ test("without aliases every climbing module path is reported", () => {
   );
 });
 
-test("deprecated color names point to the name that stays, and --fix moves them", () => {
+test("deprecated color names point to the name that stays", () => {
   assert.deepEqual(deprecatedColorClass("hover:bg-brand/90"), { name: "brand", replacement: "hover:bg-primary/90" });
   assert.deepEqual(deprecatedColorClass("text-brand-foreground"), {
     name: "brand-foreground",
@@ -336,33 +336,57 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     "bg-secondary-soft",
   ])
     assert.equal(deprecatedColorClass(token), undefined, token);
+});
 
+test("no-deprecated-colors reports whole classes and changes nothing", () => {
   const linter = new Linter();
   const config = {
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { abnormal },
-    rules: { "abnormal/no-deprecated-colors": "warn" as const },
+    rules: { "abnormal/no-deprecated-colors": "error" as const },
   };
+  const reported = (source: string) =>
+    linter.verify(source, config).map(({ line, column, message }) => [line, column, message.split('"')[1]]);
+
   const source =
     'const a = cn("p-3 bg-brand text-brand-foreground", ok && `md:bg-surface/50`);\nconst b = <p className="text-secondary" />;\nconst c = <Button variant="secondary" />;';
+  assert.deepEqual(reported(source), [
+    [1, 19, "bg-brand"],
+    [1, 28, "text-brand-foreground"],
+    [1, 59, "md:bg-surface/50"],
+  ]);
+  assert.match(linter.verify(source, config)[0]?.message ?? "", /use "bg-primary"/);
+  // No autofix: --fix leaves the source as written.
+  assert.equal(linter.verifyAndFix(source, config).output, source);
+
+  // A quoted value inside an arbitrary variant's selector is not a class; a class after such a variant still is.
+  assert.deepEqual(reported("const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-brand\");"), [
+    [1, 48, "[&[data-x='y']]:bg-brand"],
+  ]);
+
+  // Half a class that run-time text completes is left alone; a whole class beside it is not.
   assert.deepEqual(
-    linter.verify(source, config).map(({ line, message }) => [line, message.split(":")[0]]),
+    reported(
+      [
+        "const e = `bg-secondary${suffix}`;",
+        'const f = "bg-surface" + tone;',
+        'const g = tone + "bg-surface";',
+        "const h = `${x} bg-brand ${y}`;",
+        'const i = "bg-brand " + tone;',
+      ].join("\n"),
+    ).map(([line, , token]) => [line, token]),
     [
-      [1, '"bg-brand"'],
-      [1, '"text-brand-foreground"'],
-      [1, '"md'],
+      [4, "bg-brand"],
+      [5, "bg-brand"],
     ],
   );
-  assert.equal(
-    linter.verifyAndFix(source, config).output,
-    'const a = cn("p-3 bg-primary text-primary-foreground", ok && `md:bg-muted/50`);\nconst b = <p className="text-secondary" />;\nconst c = <Button variant="secondary" />;',
-  );
-  // A quoted value inside an arbitrary variant's selector is not a class; a class after such a variant still is.
-  const variants =
-    "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-brand\", `${x} [&_[title='a b']]:bg-surface`);";
-  assert.equal(
-    linter.verifyAndFix(variants, config).output,
-    "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-primary\", `${x} [&_[title='a b']]:bg-muted`);",
+
+  // Module names and tagged templates are not class lists.
+  assert.deepEqual(
+    reported(
+      'import a from "./bg-brand";\nexport * from "./bg-info";\nconst m = require("bg-brand");\nconst n = String.raw`bg-brand`;',
+    ),
+    [],
   );
 });
 

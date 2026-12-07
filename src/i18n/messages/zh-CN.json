@@ -887,7 +887,7 @@
       "selectedRows": "选中行、按下的开关、分页器的当前页：比悬停深一级的淡墨色。",
       "turnedOn": "已开启或已匹配的东西：开启的模式、搜索命中。",
       "supporting": "辅助色",
-      "deprecatedNames": "旧名称仍可使用，但已弃用：brand 即 primary，surface 和 secondary 即 muted，secondary-foreground 即 foreground，info 即 indigo。ESLint 规则 abnormal/no-deprecated-colors 会把它们换成新名称。",
+      "deprecatedNames": "旧名称仍可使用，但已弃用：brand 即 primary，surface 和 secondary 即 muted，secondary-foreground 即 foreground，info 即 indigo。ESLint 规则 abnormal/no-deprecated-colors 会标出它们，并给出应改用的名称。",
       "supportingDescription": "按纸色调过的颜色，用来表达含义、给讲故事的页面用，不用来装饰控件。每种都有 -soft 浅底和浅底上的 -ink 文字色。",
       "indigoRole": "信息、正文里的链接与键盘焦点。",
       "indigoSoftRole": "信息提示框或冷色色带。",
