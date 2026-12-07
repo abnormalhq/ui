@@ -6,6 +6,13 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-07
+
+### Fixed
+
+- `uptime-bar`: a keyboard-focused bar's label no longer covers the label of the bar the pointer is on. A focused bar keeps its label up, and both open at the same height, so with the pointer on another bar the later one hid the one being read. While the pointer rests on a bar, every other bar's label is hidden; it comes back when the pointer leaves the strip. Reinstall `uptime-bar`.
+- `code-block`: the action no longer covers code. Without a title the button floated over the code's top-right corner, and a line wider than the block scrolled under it, since padding only clears it once scrolled to the end. It now takes a column of its own beside the code, which scrolls in the space left. With a title it stays in the title line, as before. Reinstall `code-block`.
+
 ## [0.7.1] - 2026-12-07
 
 ### Changed
