@@ -444,6 +444,7 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     "const a7 = `data-[state='${state}']:block bg-brand data-[size='lg']:p-4 [&[title='it\\\\'s (x']]:bg-surface`;",
     "const a8 = <p className=\"before:content-[']:bg-brand'] [&[data-label='draft]']]:bg-brand\" />;",
     "const a9 = `[&[data-label='${x}]] bg-brand']]:flex`;",
+    "const a10 = `[&[title='${\" bg-brand\"} [draft']]:flex [&[title='x']]:block`;",
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
