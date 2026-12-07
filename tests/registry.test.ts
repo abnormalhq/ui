@@ -798,6 +798,17 @@ test("on a touch screen the small controls take taps in 44px around them, and a 
     css,
     /@media \(pointer: coarse\) \{[^@]*\n  \.tap-target::after \{[^}]*min-width: calc\(var\(--spacing\) \* 11\);\s*min-height: calc\(var\(--spacing\) \* 11\);/,
   );
+  // The grown area lies under every face beside the control: at z-index -1 inside its parent, which becomes a stacking
+  // context, so a field or a button next to a small button keeps its own taps up to its visible edge.
+  assert.match(css, /\.tap-target::after \{[^}]*z-index: -1;/);
+  assert.match(theme, /:where\(\s*:has\(> \.tap-target, > \.contents > \.tap-target\):not\(/);
+  // An open popup drawn in place, a non-modal <dialog> included, keeps its parent out of the stacking, so it is not held
+  // under the content after it; one in the top layer (a popover, a modal dialog), inside one, or closed does not.
+  assert.match(theme, /:is\(\[role="listbox"\], \[role="menu"\], \[role="dialog"\], dialog\):not\(/);
+  assert.match(theme, /:is\(\[hidden\], \[popover\], dialog:not\(\[open\]\), dialog:modal\) \*/);
+  assert.doesNotMatch(theme, /\[role="dialog"\]:not\(\[hidden\], \[popover\], dialog\)/);
+  // A floating control gets no exception: its area never takes a tap from the in-flow content under it.
+  assert.doesNotMatch(theme, /\.tap-target:is\(\.absolute/);
   // In a row of joined or tight controls the area grows only in height, so it never covers the face of the one beside it;
   // the selector outranks the utility's, whatever order or layer the two land in.
   for (const slot of ["button-group"])
@@ -819,6 +830,10 @@ test("on a touch screen the small controls take taps in 44px around them, and a 
     const text = read(file);
     assert.match(text.slice(text.indexOf(part)), /tap-target relative /, file);
   }
+  // The tag's × fades its drawing, not itself: opacity on the button would make it a stacking context of its own, and
+  // its area would cover the next tag again.
+  const removeClass = /data-slot="tag-remove"[\s\S]*?className="([^"]*)"/.exec(read("registry/ui/tag.tsx"))?.[1] ?? "";
+  assert.doesNotMatch(removeClass, /(^| )(hover:|disabled:)?opacity-/);
   // A control placed absolutely keeps its own position: the className replaces relative.
   assert.equal(cn("tap-target relative inline-flex", "absolute top-3"), "tap-target inline-flex absolute top-3");
 });
