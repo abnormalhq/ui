@@ -530,7 +530,9 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   // Text interpolated into a template sits inside that template's selector; outside a known class value, run-time text
   // on both sides may open and close one, so a class there is reported without a fix. A class map under the plural
   // classNames attribute is read, and &amp; counts as a character reference. An object key is a class only in a class
-  // helper's dictionary (through &&, ?:, arrays and spreads), never in a data prop or cva's variant names.
+  // helper's dictionary (through &&, ?:, arrays and spreads), never in a data prop or cva's variant names,
+  // and one its object already has under the new name is reported without a fix. A computed member's name and a data-
+  // attribute are not read.
   const context = [
     'const b1 = <p className="[&amp;>svg]:bg-brand" />;',
     "const b2 = document.querySelector(`[data-label='${\" bg-brand \"}']`);",
@@ -544,6 +546,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b10 = cn(on ? { "bg-surface": true } : null, [{ ...{ "bg-info": x } }]);',
     'const b11 = cva("p-2", { variants: { tone: { "bg-brand": "bg-surface" } }, defaultVariants: { tone: "bg-brand" }, compoundVariants: [{ tone: "bg-brand", class: "bg-info" }] });',
     'const b12 = "[x=\'a\\\\" + "\' bg-brand\']";',
+    'const b13 = clsx(on && { "bg-brand": a, "bg-primary": b });',
+    'const b14 = cn({ ...{ "bg-primary": b }, "bg-brand": a });',
+    'const b15 = <Box classNames={{ root: styles["bg-brand"] }} />;',
+    'const b16 = <p data-classnames="bg-brand" />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -558,6 +564,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [10, true],
       [11, true],
       [11, true],
+      [13, false],
+      [14, false],
     ],
   );
 });
