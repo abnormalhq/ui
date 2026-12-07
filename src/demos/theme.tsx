@@ -2,7 +2,7 @@
 
 const surfaces = [
   ["background", "pageSurface"],
-  ["surface", "codeChipsFills"],
+  ["muted", "codeChipsFills"],
   ["popover", "menusDialogsSheets"],
   ["sidebar", "navigationColumn"],
   ["hover", "hoveredRows"],
@@ -16,7 +16,7 @@ const surfaces = [
 ] as const;
 
 const accents = [
-  ["brand", "primaryAction"],
+  ["primary", "primaryAction"],
   ["highlight", "chromaticBrand"],
   ["selected", "selectedRows"],
   ["highlight-muted", "turnedOn"],
@@ -102,6 +102,8 @@ export const defaultCopy = {
   selectedRows: "Selected rows, a pressed toggle, the current page of a pager: an ink tint a step deeper than hover.",
   turnedOn: "Something turned on or matched: an enabled mode, a search hit.",
   supporting: "Supporting colors",
+  deprecatedNames:
+    "Older names still work but are deprecated: brand is primary, surface and secondary are muted, secondary-foreground is foreground, info is indigo. The ESLint rule abnormal/no-deprecated-colors moves them.",
   supportingDescription:
     "Toned to the paper, for meaning and for pages that tell a story, not for decorating controls. Each has a -soft fill and an -ink text color for that fill.",
   indigoRole: "Information, links in reading text and the keyboard focus.",
@@ -188,6 +190,7 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
         <p className="text-xs text-muted-foreground">{copy.supportingDescription}</p>
       </div>
       <Swatches title={copy.status} tokens={statuses} copy={copy} />
+      <p className="text-xs text-muted-foreground">{copy.deprecatedNames}</p>
 
       <div className="grid gap-3">
         <h3 className="text-sm font-medium">{copy.inkShell}</h3>
@@ -245,7 +248,7 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
           {radii.map(([radius, note]) => (
             <div
               key={radius}
-              className={`grid size-28 place-content-center gap-1 border border-border bg-surface p-2 text-center ${radius}`}
+              className={`grid size-28 place-content-center gap-1 border border-border bg-muted p-2 text-center ${radius}`}
             >
               <code className="font-mono text-xs">{radius.replace("rounded-", "")}</code>
               <span className="text-xs text-muted-foreground">{copy[note as keyof typeof defaultCopy]}</span>
@@ -295,7 +298,7 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
         </p>
         <div className="flex flex-wrap gap-1.5">
           {animations.map((name) => (
-            <code key={name} className="rounded-chip bg-surface px-2 py-1 font-mono text-xs">
+            <code key={name} className="rounded-chip bg-muted px-2 py-1 font-mono text-xs">
               animate-{name}
             </code>
           ))}

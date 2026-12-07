@@ -43,7 +43,7 @@ export const palette = [
   },
   {
     token: "highlight",
-    value: "#f4d939",
+    value: "#ffe14d",
     className: "bg-highlight",
     role: "The one new or actionable thing on a screen, and the 2px mark on a selected row; always use highlight-foreground text.",
   },

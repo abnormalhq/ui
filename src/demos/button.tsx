@@ -32,13 +32,13 @@ export const defaultCopy = {
  */
 const states = [
   { key: "rest", primary: "", outline: "" },
-  { key: "hover", primary: "bg-brand/88", outline: "bg-accent" },
+  { key: "hover", primary: "bg-primary/88", outline: "bg-accent" },
   {
     key: "focus",
     primary: "outline-2 outline-offset-2 outline-ring",
     outline: "outline-2 outline-offset-2 outline-ring",
   },
-  { key: "pressed", primary: "bg-brand/78", outline: "bg-accent shadow-none" },
+  { key: "pressed", primary: "bg-primary/78", outline: "bg-accent shadow-none" },
   { key: "disabled", primary: "", outline: "" },
   { key: "loading", primary: "", outline: "" },
 ] as const;

@@ -6,6 +6,17 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Changed
+
+- `theme`: the highlighter is the logo's yellow, `#ffe14d` (was `#f4d939`), so a product's highlight and its mark are one color. Ink text on it rises from 13.3:1 to 14.5:1; `signal` in dark mode follows it. Reinstall `theme`.
+- `theme`: `brand`, `brand-foreground`, `surface`, `secondary`, `secondary-foreground` and `info` are deprecated as color names. Each was another name for a color that stays, the same in every theme: `brand` is `primary`, `surface` and `secondary` are `muted`, `secondary-foreground` is `foreground`, `info` is `indigo`. They still work, so nothing breaks on reinstall. The variables behind them (`--brand`, `--surface`) are the theme's primitives and are not deprecated. `button`, `tabs`, `input-group`, `code-block`, `icon-tile`, `prose` and `section` now use the names that stay; reinstall them with `theme`.
+
+### Added
+
+- `eslint-plugin`: `no-deprecated-colors` reports classes that use a deprecated color name and `eslint --fix` moves them to the name that stays. Turn it on as "warn" while a project moves, then as "error". `text-secondary` is left alone, because it is also the name of the `--text-secondary` variable.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
