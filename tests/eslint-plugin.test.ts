@@ -440,7 +440,19 @@ test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-c
 
     writeFileSync(
       join(dir, "src/app/page.css"),
-      ".a { color: #fff; }\n/* abnormal-allow: why */\n.b { z-index: 50; }\n",
+      [
+        ".a { color: #fff; }",
+        "/* abnormal-allow: why */",
+        ".b { z-index: 50; }",
+        "/* eslint-disable-next-line abnormal/no-hardcoded-css -- why */",
+        ".c { color: #000; }",
+        ".d { color: #111; } /* eslint-disable-line abnormal/no-hardcoded-css */",
+        "/* eslint-disable abnormal/no-hardcoded-css */",
+        ".e { color: #222; }",
+        "/* eslint-enable abnormal/no-hardcoded-css */",
+        ".f { color: #333; }",
+        "",
+      ].join("\n"),
     );
     writeFileSync(join(dir, "src/app/abnormal.css"), ".a { color: #fff; }\n");
     const css = spawnSync(
@@ -456,7 +468,8 @@ test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-c
     );
     assert.equal(css.status, 1);
     assert.match(css.stdout, /^src\/app\/page\.css:1:6: color: #fff: use var\(--token\)/m);
-    assert.doesNotMatch(css.stdout, /z-index|abnormal\.css/);
+    assert.doesNotMatch(css.stdout, /z-index|abnormal\.css|#000|#111|#222/);
+    assert.match(css.stdout, /^src\/app\/page\.css:10:6: color: #333/m);
 
     // A glob narrows the files git knows of; outside it nothing is read.
     spawnSync("git", ["init", "-q"], { cwd: dir });
@@ -468,6 +481,22 @@ test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-c
     assert.match(narrowed.stdout, /src\/app\/page\.css:1:6/);
     assert.match(narrowed.stdout, /src\/app\/abnormal\.css:1:6/);
     assert.doesNotMatch(narrowed.stdout, /other\.css/);
+
+    // A staged name with glob characters is a file, not a pattern; a tracked file deleted before staging is skipped.
+    mkdirSync(join(dir, "src/app/[slug]"));
+    writeFileSync(join(dir, "src/app/[slug]/page.css"), ".a { color: #444; }\n");
+    const literal = spawnSync(
+      process.execPath,
+      [resolve("registry/lib/lint-css.mjs"), "src/app/[slug]/page.css", "other.css"],
+      { cwd: dir, encoding: "utf8" },
+    );
+    assert.match(literal.stdout, /src\/app\/\[slug\]\/page\.css:1:6/);
+    assert.match(literal.stdout, /other\.css:1:6/);
+    spawnSync("git", ["add", "."], { cwd: dir });
+    rmSync(join(dir, "other.css"));
+    const deleted = spawnSync(process.execPath, [resolve("registry/lib/lint-css.mjs")], { cwd: dir, encoding: "utf8" });
+    assert.equal(deleted.stderr, "");
+    assert.match(deleted.stdout, /src\/app\/page\.css:1:6/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
