@@ -6,6 +6,13 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
+### Fixed
+
+- `theme`: `tap-target` no longer takes a tap meant for the control beside it. On a touch screen the grown area of a small button reached over the visible edge of a field, a slider or another button next to it, and the later control in the page took the tap (a tap on a name field's edge removed the row beside it). The area now lies under every other face: at z-index -1, with the control's parent made a stacking context (`isolation: isolate`, coarse pointers only), so it takes only taps on the empty ground around the control. A control with `tap-target` must not be a stacking context itself (no opacity, transform or z-index on it). Reinstall `theme`.
+- `tag`: the × dims its drawing instead of itself, so its touch area stays under the next tag's face. Reinstall `tag` with `theme`.
+
 ## [0.6.0] - 2026-12-07
 
 The fixes from the 2026-12-07 design review that belong in the registry, on top of the work recorded since 0.5.0: touch targets, overlays that read the same wherever they open, the 404's title face, a dark warning that no longer passes for the highlighter, and an uptime strip where only trouble takes a color. Reinstall `theme` with any item below that uses `tap-target`.
