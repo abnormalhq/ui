@@ -591,6 +591,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b55 = clsx({ "bg-brand": true, [`bg-br${suffix}`]: false });',
     'const b56 = clsx({ "[&[data-x=\'bg-brand\']]:bg-brand": true, [prefix + "-brand\']]:bg-primary"]: false });',
     'const b57 = <p className={`bg-brand ${"bg-destructive"}`} />;',
+    'const b58 = cva("p-2", { variants: { iconClassName: { "bg-brand": "p-4" } }, defaultVariants: on ? { [`iconClassName`]: "bg-brand" } : {} });',
+    'const b59 = cva("p-2", { variants: { iconClassName: { "bg-brand": "p-4" } }, compoundVariants: [...[{ iconClassName: "bg-brand", class: "p-1" }]] });',
+    'const b60 = clsx({ ...(flag ? { "bg-brand": true } : {}), "bg-primary": false });',
+    'const b61 = clsx({ ...(flag && { "bg-brand": true }), "p-2": false, ...(on ? null : { "m-2": true }) });',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -653,6 +657,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [55, false],
       [56, false],
       [57, false],
+      [60, false],
+      [61, true],
     ],
   );
 });
