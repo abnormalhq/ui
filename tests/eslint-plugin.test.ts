@@ -638,6 +638,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const c3 = cn("bg-brand ".concat("block"));',
     'const c4 = cn("hover:".concat("bg-brand"));',
     'const c5 = cn("x" + "bg-brand ".concat("block"));',
+    'const c6 = cva("block", { variants: { tone: { danger: [cn("bg-brand"), "bg-destructive"] } } });',
+    'const c7 = { className: cn("bg-brand") + " bg-destructive" };',
+    'const c8 = { className: ["[&[data-tone=\'", "bg-brand", "\']]:block"].join("") };',
+    'const c9 = <Picker classNames={custom ? { day: "bg-brand" } : undefined} />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -746,6 +750,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [102, true],
       [103, false],
       [104, false],
+      [105, false],
+      [106, false],
+      [107, false],
+      [108, true],
     ],
   );
 });
