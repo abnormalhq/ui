@@ -657,6 +657,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const e6 = clsx(["bg-brand hover:", "underline"].join(""));',
     'const e7 = clsx(["x ", "bg-brand"].join(""), "-foreground");',
     'const e8 = clsx(["p-2 bg-brand", "-x"].join(""));',
+    'const f1 = cva("bg-brand" + (compact ? " flex " : " ") + "bg-destructive");',
+    'const f2 = cva("bg-brand " + (on ? " " : " block ") + "bg-destructive");',
+    'const f3 = clsx(["bg-brand"].concat("p-2"), ["bg-brand", "p-2"].slice(start));',
+    'const f4 = cn(["block", "bg-secondary"].join(" ".concat("")) + "-foreground");',
+    'const f5 = cn({ [active ? "bg-brand" : "bg-muted"]: enabled });',
+    'const f6 = cn(["bg-brand"].concat(on ? ["block"] : []), ["p-2", "bg-brand"].slice(0, count));',
+    'const f7 = cn(["bg-brand", "p-2"].concat("x") + " y");',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -784,6 +791,15 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [121, true],
       [122, true],
       [123, false],
+      [124, false],
+      [125, false],
+      [126, true],
+      [126, true],
+      [127, false],
+      [128, true],
+      [129, true],
+      [129, true],
+      [130, false],
     ],
   );
 });
