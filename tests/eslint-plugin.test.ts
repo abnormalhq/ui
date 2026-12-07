@@ -556,6 +556,14 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b20 = { "bg-brand": 1 };',
     'const b21 = cn({ "p-2 bg-brand": active, [`${spacing} bg-primary`]: disabled });',
     `const b22 = cn({ "${"a ".repeat(40)}bg-brand": on, [\`${"${x} ".repeat(20)}y\`]: off });`,
+    'const b23 = labels["bg-brand " + "compact"];',
+    'const b24 = clsx({ ["bg-brand " + "block"]: true, "bg-primary block": false });',
+    'const b25 = clsx({ ["bg-brand text-\\u0069nfo"]: true, [`bg-primary text-info${tail}`]: false });',
+    'const b26 = clsx({ "bg-brand": true, ...flags });',
+    'const b27 = "[data-x=\'" + (" " + "bg-brand") + (" " + "\']");',
+    'const b28 = { [`bg-brand`]: "Brand" };',
+    'const b29 = require[`resolve`]("bg-brand");',
+    'const b30 = cn({ ["bg-brand " + "block"]: on, ...{ "p-2": off } });',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -579,6 +587,12 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [20, false],
       [21, false],
       [22, true],
+      [24, false],
+      [25, false],
+      [25, false],
+      [26, false],
+      [28, false],
+      [30, true],
     ],
   );
 });
