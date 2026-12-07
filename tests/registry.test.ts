@@ -787,3 +787,45 @@ test("a pressed segment falls back to the popover color in a theme installed bef
   // The theme itself declares the token, so a current install takes the segment color.
   assert.match(theme, /--segment: #ffffff;/);
 });
+
+test("on a touch screen the small controls take taps in 44px around them, and a mouse sees no change", async () => {
+  const compiler = await compile(`${theme}\n@tailwind utilities;`, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  const css = compiler.build(["tap-target"]);
+  assert.match(
+    css,
+    /@media \(pointer: coarse\) \{\s*\.tap-target::after \{[^}]*min-width: calc\(var\(--spacing\) \* 11\);\s*min-height: calc\(var\(--spacing\) \* 11\);/,
+  );
+  // Nothing outside the coarse-pointer query: the drawn control and its desktop hit area stay as they are.
+  assert.doesNotMatch(css, /\.tap-target \{/);
+  for (const [file, part] of [
+    ["registry/ui/button.tsx", 'const buttonVariants = cva(\n  "'],
+    ["registry/ui/toggle.tsx", 'const toggleVariants = cva(\n  "'],
+    ["registry/ui/tag.tsx", 'data-slot="tag-remove"'],
+  ] as const) {
+    const text = read(file);
+    assert.match(text.slice(text.indexOf(part)), /tap-target relative /, file);
+  }
+  // A control placed absolutely keeps its own position: the className replaces relative.
+  assert.equal(cn("tap-target relative inline-flex", "absolute top-3"), "tap-target inline-flex absolute top-3");
+});
+
+test("an overlay sets its own text alignment, so it reads the same wherever it is opened", () => {
+  // They render in place in the DOM (the top layer, no portal): without it a dialog opened from a right-aligned table
+  // cell came out right-aligned.
+  for (const file of [
+    "dialog",
+    "alert-dialog",
+    "sheet",
+    "popover",
+    "dropdown-menu",
+    "context-menu",
+    "select",
+    "date-picker",
+    "tooltip",
+  ]) {
+    assert.match(read(`registry/ui/${file}.tsx`), /(bg-popover|ink rounded-control)[^"]*\btext-start\b/, file);
+  }
+});

@@ -44,7 +44,7 @@ function SheetContent({
         data-side={side}
         initialFocus={initialFocus}
         className={cn(
-          "fixed flex flex-col bg-popover text-popover-foreground shadow-popover outline-none",
+          "fixed flex flex-col bg-popover text-start font-normal whitespace-normal text-popover-foreground shadow-popover outline-none",
           side === "right" &&
             "inset-y-0 right-0 w-full max-w-[480px] border-l border-border data-open:animate-slide-in-right data-closed:animate-slide-out-right",
           side === "left" &&

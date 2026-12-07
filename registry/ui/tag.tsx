@@ -69,7 +69,7 @@ function Tag({
           aria-label={removeLabel}
           disabled={disabled}
           onClick={onRemove}
-          className="grid size-5 shrink-0 place-items-center rounded-chip opacity-70 transition-[opacity,background-color] duration-100 hover:bg-control hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+          className="tap-target relative grid size-5 shrink-0 place-items-center rounded-chip opacity-70 transition-[opacity,background-color] duration-100 hover:bg-control hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
         >
           {/* lucide's x, drawn inline: lucide-react's icon is a client module, and a tag that only shows its value needs no script. */}
           <svg

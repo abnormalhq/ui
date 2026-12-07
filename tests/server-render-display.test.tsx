@@ -188,6 +188,13 @@ test("an UptimeBar is one named image of titled bars, colored by status, with no
     ["left-0", "right-0"],
   );
   assert.match(html, /data-status="down"[^>]*class="[^"]*bg-destructive/);
+  // A healthy span is a quiet ink tint unless the page asks for green; a span with no checks is hollow, never a fill.
+  assert.match(html, /data-status="up" class="[^"]*bg-foreground\/20/);
+  assert.match(html, /data-status="none" class="[^"]*border border-muted-foreground bg-transparent/);
+  assert.match(
+    renderToStaticMarkup(<UptimeBar label="Today" healthy="success" buckets={[{ status: "up" }]} />),
+    /data-status="up" class="[^"]*bg-success/,
+  );
   assert.deepEqual(
     [
       [0, 0],
@@ -197,6 +204,30 @@ test("an UptimeBar is one named image of titled bars, colored by status, with no
     ].map(([up, total]) => uptimeStatus(up!, total!)),
     ["none", "up", "degraded", "down"],
   );
+});
+
+test("a focusable UptimeBar lets the keyboard reach only the spans that went wrong, each named by its words", () => {
+  const html = renderToStaticMarkup(
+    <UptimeBar
+      focusable
+      label="Last 4 days"
+      buckets={[
+        { status: "none", title: "Day 1: no data" },
+        { status: "up", title: "Day 2: all passed" },
+        { status: "degraded", title: "Day 3: 3 of 4 passed" },
+        { status: "down" },
+      ]}
+    />,
+  );
+  assert.match(html, /^<div role="group" aria-label="Last 4 days"/);
+  const stops = [...html.matchAll(/<span data-status="(\w+)" tabindex="0" role="img" aria-label="([^"]*)"/g)].map(
+    ([, status, name]) => `${status}: ${name}`,
+  );
+  assert.deepEqual(stops, ["none: Day 1: no data", "degraded: Day 3: 3 of 4 passed"]);
+  // The healthy day and the day without words stay out of the tab order and out of the accessibility tree.
+  assert.equal([...html.matchAll(/<span data-status="\w+" aria-hidden="true"/g)].length, 2);
+  // Its hint shows on keyboard focus as on hover.
+  assert.match(html, /group-focus-visible\/bucket:visible/);
 });
 
 test("an UptimeValue takes the color of the uptime, and shows its empty text without one", () => {

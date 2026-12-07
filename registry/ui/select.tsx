@@ -56,7 +56,7 @@ function SelectContent({
   return (
     <SelectPrimitive.SelectContent
       className={cn(
-        "relative max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave",
+        "relative max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave",
         className,
       )}
       align={align}
