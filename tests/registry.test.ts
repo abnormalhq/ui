@@ -802,9 +802,13 @@ test("on a touch screen the small controls take taps in 44px around them, and a 
   // the selector outranks the utility's, whatever order or layer the two land in.
   for (const slot of ["button-group"])
     assert.match(css, new RegExp(`\\[data-slot="${slot}"\\] \\.tap-target::after[^{]*\\{\\s*min-width: 100%;`));
-  // Pagination keeps the full 44px: its links stand 12px apart on a touch screen instead.
-  assert.doesNotMatch(css, /\[data-slot="pagination-list"\] \.tap-target/);
-  assert.match(read("registry/ui/pagination.tsx"), /gap-1 pointer-coarse:gap-3/);
+  // Pagination keeps the full 44px: its links stand 12px apart on a touch screen instead. A copy installed before that
+  // spacing has no data-spaced mark and keeps the height-only area.
+  assert.match(
+    css,
+    /\[data-slot="pagination-list"\]:not\(\[data-spaced\]\) \.tap-target::after[^{]*\{\s*min-width: 100%;/,
+  );
+  assert.match(read("registry/ui/pagination.tsx"), /data-spaced=""[\s\S]*gap-1 pointer-coarse:gap-3/);
   // Nothing outside the coarse-pointer query: the drawn control and its desktop hit area stay as they are.
   assert.doesNotMatch(css, /\.tap-target \{/);
   for (const [file, part] of [
