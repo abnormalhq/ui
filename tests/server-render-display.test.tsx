@@ -226,8 +226,11 @@ test("a focusable UptimeBar lets the keyboard reach only the spans that went wro
   assert.deepEqual(stops, ["none: Day 1: no data", "degraded: Day 3: 3 of 4 passed"]);
   // The healthy day and the day without words stay out of the tab order and out of the accessibility tree.
   assert.equal([...html.matchAll(/<span data-status="\w+" aria-hidden="true"/g)].length, 2);
-  // Its hint shows on keyboard focus as on hover.
-  assert.match(html, /group-focus\/bucket:visible/);
+  // Its hint shows on keyboard focus as on hover, and on any focus (a tap) only where there is no hover.
+  assert.match(html, /group-focus-visible\/bucket:visible/);
+  assert.match(html, /\[@media\(hover:none\)\]:group-focus\/bucket:visible/);
+  // A reachable bar is 44px tall to a finger, and no wider.
+  assert.match(html, /pointer-coarse:after:h-11/);
 });
 
 test("an UptimeValue takes the color of the uptime, and shows its empty text without one", () => {

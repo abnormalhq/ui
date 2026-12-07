@@ -27,8 +27,10 @@ function uptimeStatus(up: number, total: number): UptimeStatus {
  * first third opens its label to the right, one in the last third to the left, the rest centered, and the label never
  * runs past the strip's own edges. The strip sits in a page's flow, where nothing clips it.
  */
+// A label shows on hover and on keyboard focus. On a screen without hover a tap only focuses the bar, so there focus of
+// any kind shows it too; with a mouse a click does not, or the clicked bar's label would stay up over the next one hovered.
 const BUCKET_HINT =
-  "pointer-events-none invisible absolute bottom-full z-overlay mb-1.5 w-max max-w-64 ink rounded-control px-2 py-1 text-start text-xs font-medium whitespace-pre-line opacity-0 shadow-popover transition-opacity duration-100 group-hover/bucket:visible group-hover/bucket:opacity-100 group-focus/bucket:visible group-focus/bucket:opacity-100";
+  "pointer-events-none invisible absolute bottom-full z-overlay mb-1.5 w-max max-w-64 ink rounded-control px-2 py-1 text-start text-xs font-medium whitespace-pre-line opacity-0 shadow-popover transition-opacity duration-100 group-hover/bucket:visible group-hover/bucket:opacity-100 group-focus-visible/bucket:visible group-focus-visible/bucket:opacity-100 [@media(hover:none)]:group-focus/bucket:visible [@media(hover:none)]:group-focus/bucket:opacity-100";
 
 function hintPlacement(index: number, count: number) {
   // The ends first: in a strip of one or two bars, neither third alone reaches the last one.
@@ -99,6 +101,10 @@ function UptimeBar({
                 : {})}
             className={cn(
               "group/bucket relative min-w-0 flex-1 rounded-[1px]",
+              // A bar a finger can reach is 44px tall on a touch screen, though no wider than itself: a wider target
+              // would cover the next day's.
+              reachable &&
+                "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2",
               bucket.status === "up" ? healthyClassName[healthy] : bucketClassName[bucket.status],
             )}
           >
