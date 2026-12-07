@@ -6,6 +6,12 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-07
+
+### Fixed
+
+- `eslint-plugin`: `no-deprecated-colors` reads only whole classes. Half a class that an interpolation or a `+` joins to more text (`` `bg-secondary${suffix}` ``) is left alone, since moving it could make another color (`bg-muted-foreground` where `bg-foreground` was meant). Module names (`export * from`, `import()`, `require()`) and JSX attributes that are not class ones (`id`, `href`) are not read. Strings are read as JavaScript reads them, so `\n` separates two classes; a class spelled with an escape is reported without a fix. Reinstall `eslint-plugin`.
+
 ## [0.7.0] - 2026-12-07
 
 ### Changed

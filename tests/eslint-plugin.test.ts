@@ -360,4 +360,36 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     linter.verifyAndFix(variants, config).output,
     "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-primary\", `${x} [&_[title='a b']]:bg-muted`);",
   );
+  // Half a class beside an interpolation or a + is not a whole class: bg-secondary${"-foreground"} is bg-foreground's
+  // old name, and moving its first half would make it bg-muted-foreground.
+  const joined =
+    'const e = cn(`bg-secondary${suffix} p-2 bg-brand`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);';
+  assert.equal(
+    linter.verifyAndFix(joined, config).output,
+    'const e = cn(`bg-secondary${suffix} p-2 bg-primary`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);',
+  );
+  // Module names and attributes that are not classes stay as written.
+  const notClasses =
+    'export * from "bg-brand";\nconst f = import("bg-brand");\nconst g = require("bg-brand");\nconst h = <a id="bg-brand" href={"#bg-brand"} contentClassName="bg-brand" className={on ? "bg-surface" : ""} />;';
+  assert.equal(
+    linter.verifyAndFix(notClasses, config).output,
+    notClasses
+      .replace('contentClassName="bg-brand"', 'contentClassName="bg-primary"')
+      .replace('"bg-surface"', '"bg-muted"'),
+  );
+  // Escapes are read as JavaScript reads them: \n separates two classes. A class spelled with an escape is reported
+  // but not rewritten.
+  const escaped = 'const i = "bg-brand\\ntext-info";\nconst j = "bg-br\\x61nd p-2";';
+  assert.deepEqual(
+    linter.verify(escaped, config).map(({ line, message }) => [line, message.split(":")[0]]),
+    [
+      [1, '"bg-brand"'],
+      [1, '"text-info"'],
+      [2, '"bg-brand"'],
+    ],
+  );
+  assert.equal(
+    linter.verifyAndFix(escaped, config).output,
+    'const i = "bg-primary\\ntext-indigo";\nconst j = "bg-br\\x61nd p-2";',
+  );
 });
