@@ -576,6 +576,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     "const b40 = cn({ [`bg-brand ${size}`]: a, [`p-2 ${gap}`]: b });",
     'const b41 = <p className="bg-brand bg-no-repeat border-brand border-dashed text-brand text-label" />;',
     'const b42 = <p className="bg-brand bg-primary" />;',
+    'const b43 = cn({ [`${on ? "a " : "b "}bg-brand`]: x, [`${y}bg-primary`]: z });',
+    'const b44 = cn({ "bg-brand bg-destructive text-brand": a, "bg-brand bg-destructive text-primary": b });',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -621,6 +623,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [41, true],
       [41, true],
       [42, true],
+      [43, false],
+      [44, false],
+      [44, false],
+      [44, false],
     ],
   );
 });
