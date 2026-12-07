@@ -3,13 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Kbd } from "@/components/ui/kbd";
 import { SearchInput } from "@/components/ui/search-input";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
+import { closestItems, searchAliases } from "~/search";
 import { cn } from "@/lib/utils";
 
-export type NavGroup = { title: string; items: { name: string; title: string }[] };
+export type NavGroup = { title: string; items: { name: string; title: string; description?: string }[] };
+
+/** The event the sidebar's shortcut sends when its own search box is hidden (a narrow window): the header opens the menu. */
+export const OPEN_NAVIGATION_EVENT = "abnormal-ui:open-navigation";
+
+/** "/" or Mod+K, outside a field: the keys that focus the search, as on GitHub and most documentation sites. */
+function isSearchShortcut(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null;
+  const editing = target?.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']");
+  if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) return !editing;
+  return event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey;
+}
 
 function NavLink({
   href,
@@ -46,28 +59,60 @@ export function SiteNav({
   groups,
   locale,
   onNavigate,
+  shortcut = false,
 }: {
   groups: NavGroup[];
   locale: Locale;
   onNavigate?: () => void;
+  /** Listen for "/" and Mod+K on the page and focus this search box: the one always-mounted copy sets it. */
+  shortcut?: boolean;
 }) {
   const t = useTranslations("Navigation");
   const [query, setQuery] = useState("");
   const resultsId = useId();
+  const input = useRef<HTMLInputElement>(null);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  // Every word has to appear in the item's name or its group, so "menu over" finds the overlay menus.
+  // Every word has to appear in the item's name, its group, its description or the words people search it by
+  // (src/search.ts), so "menu over" finds the overlay menus and "modal" finds the dialogs.
   const matches = (group: NavGroup, item: NavGroup["items"][number]) =>
-    words.every((word) => `${shortTitle(item.title)} ${item.name} ${group.title}`.toLowerCase().includes(word));
+    words.every((word) =>
+      `${shortTitle(item.title)} ${item.name} ${group.title} ${item.description ?? ""} ${searchAliases[item.name] ?? ""}`
+        .toLowerCase()
+        .includes(word),
+    );
   const shown = groups
     .map((group) => ({ ...group, items: group.items.filter((item) => matches(group, item)) }))
     .filter((group) => group.items.length > 0);
   const count = shown.reduce((total, group) => total + group.items.length, 0);
+  const closest =
+    count === 0 && words.length > 0
+      ? closestItems(
+          query,
+          groups.flatMap((group) => group.items),
+        )
+      : [];
+
+  useEffect(() => {
+    if (!shortcut) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isSearchShortcut(event)) return;
+      event.preventDefault();
+      // Below the desktop width the sidebar, and this box with it, is hidden: the header's menu opens instead.
+      if (input.current?.offsetParent) input.current.focus();
+      else window.dispatchEvent(new Event(OPEN_NAVIGATION_EVENT));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [shortcut]);
 
   return (
     <nav aria-label={t("label")} className="grid gap-6">
       <div className="grid gap-2">
         <SearchInput
+          ref={input}
           size="sm"
+          hint={<Kbd aria-hidden="true">/</Kbd>}
+          aria-keyshortcuts="/ Control+K Meta+K"
           aria-label={t("searchLabel")}
           aria-controls={resultsId}
           placeholder={t("searchPlaceholder")}
@@ -81,6 +126,51 @@ export function SiteNav({
             {t("results", { count })}
           </p>
         )}
+        {words.length > 0 && count === 0 && (
+          // Nothing matched: the names that come closest to what was typed, then the two pages that list everything.
+          <div className="grid gap-2 px-2 text-sm">
+            {closest.length > 0 && (
+              <div className="grid gap-1">
+                <p className="text-xs text-muted-foreground">{t("closest")}</p>
+                <ul className="grid gap-0.5">
+                  {closest.map((item) => (
+                    <li key={item.name}>
+                      <Link
+                        href={localeHref(locale, `/components/${item.name}`)}
+                        onClick={onNavigate}
+                        className="rounded-chip underline decoration-border underline-offset-4 hover:decoration-current"
+                      >
+                        {shortTitle(item.title)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {t.rich("browseAll", {
+                overview: (chunks) => (
+                  <Link
+                    href={localeHref(locale, "/")}
+                    onClick={onNavigate}
+                    className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                gallery: (chunks) => (
+                  <Link
+                    href={localeHref(locale, "/gallery")}
+                    onClick={onNavigate}
+                    className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          </div>
+        )}
       </div>
       <div id={resultsId} className="grid gap-6">
         {words.length === 0 && (
@@ -90,9 +180,12 @@ export function SiteNav({
             <NavLink href="/design" label={t("familyStyle")} locale={locale} onNavigate={onNavigate} />
           </div>
         )}
-        {shown.map((group) => (
-          <div key={group.title} className="grid gap-1">
-            <h2 className="px-2 pb-1 text-xs font-medium text-muted-foreground">{group.title}</h2>
+        {shown.map((group, index) => (
+          // A labelled group, not a heading: the page's own h1 comes after the navigation, and the outline starts there.
+          <div key={group.title} role="group" aria-labelledby={`${resultsId}-${index}`} className="grid gap-1">
+            <p id={`${resultsId}-${index}`} className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+              {group.title}
+            </p>
             {group.items.map((item) => (
               <NavLink
                 key={item.name}

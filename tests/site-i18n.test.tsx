@@ -140,3 +140,47 @@ test("Chinese client search matches translated titles and group labels, and keep
   await search("无匹配内容");
   assert.equal(view.container.querySelector('[role="status"]')?.textContent, "没有匹配项");
 });
+
+test("search finds an item by the words people use for it, and offers the closest names when nothing matches", async () => {
+  const messages = JSON.parse(readFileSync("src/i18n/messages/en.json", "utf8"));
+  const view = await render(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ Navigation: messages.Navigation }}>
+      <SiteNav
+        locale="en"
+        groups={[
+          {
+            title: "Overlays",
+            items: [
+              { name: "dialog", title: "Dialog", description: "A raised surface over the page." },
+              { name: "tooltip", title: "Tooltip", description: "A short hint." },
+            ],
+          },
+          { title: "Display", items: [{ name: "spinner", title: "Spinner", description: "A turning ring." }] },
+        ]}
+      />
+    </NextIntlClientProvider>,
+  );
+  mounted.push(view);
+  const input = view.container.querySelector("input")!;
+  const search = async (value: string) => {
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+  // The group labels are not headings: the page's h1 comes after the navigation.
+  assert.equal(view.container.querySelectorAll("h2").length, 0);
+  assert.equal(view.container.querySelectorAll('[role="group"][aria-labelledby]').length, 2);
+
+  await search("modal");
+  assert.ok(view.container.querySelector('a[href="/components/dialog"]'));
+  await search("loading");
+  assert.ok(view.container.querySelector('a[href="/components/spinner"]'));
+  await search("raised surface");
+  assert.ok(view.container.querySelector('a[href="/components/dialog"]'));
+
+  await search("dailog");
+  assert.equal(view.container.querySelector('[role="status"]')?.textContent, "No matches");
+  assert.ok(view.container.querySelector('a[href="/components/dialog"]'), "the closest name is offered");
+  assert.ok(view.container.querySelector('a[href="/gallery"]'));
+});

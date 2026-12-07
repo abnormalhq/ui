@@ -3,7 +3,7 @@
 import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark, BrandName } from "@/components/ui/brand-mark";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { TextLink } from "@/components/ui/text-link";
@@ -12,7 +12,7 @@ import { useThemePreference } from "@/components/ui/use-theme-preference";
 import { LanguageSwitch } from "~/components/language-switch";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
-import { SiteNav, type NavGroup } from "~/components/site-nav";
+import { OPEN_NAVIGATION_EVENT, SiteNav, type NavGroup } from "~/components/site-nav";
 import { IconButton } from "@/components/ui/icon-button";
 
 /** The registry's ThemePicker over the preference the registry's ThemeScript keeps. */
@@ -38,15 +38,41 @@ function SiteThemePicker() {
 function MobileNav({ groups, locale }: { groups: NavGroup[]; locale: Locale }) {
   const t = useTranslations("SiteHeader");
   const [open, setOpen] = useState(false);
+  // Opened by the search shortcut on a narrow window, where the sidebar's search box is hidden: focus goes to the search.
+  const [fromShortcut, setFromShortcut] = useState(false);
+
+  useEffect(() => {
+    const openForSearch = () => {
+      setFromShortcut(true);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_NAVIGATION_EVENT, openForSearch);
+    return () => window.removeEventListener(OPEN_NAVIGATION_EVENT, openForSearch);
+  }, []);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setFromShortcut(false);
+      }}
+    >
       <SheetTrigger
         render={<IconButton variant="ghost" size="icon" className="lg:hidden" label={t("openNavigation")} />}
       >
         <MenuIcon />
       </SheetTrigger>
-      <SheetContent side="left" closeLabel={t("closeNavigation")} aria-describedby={undefined}>
+      <SheetContent
+        id="site-navigation"
+        side="left"
+        closeLabel={t("closeNavigation")}
+        aria-describedby={undefined}
+        // Opened by the search shortcut, the menu starts in its search box; opened by its button, on the panel.
+        initialFocus={
+          fromShortcut ? () => document.querySelector<HTMLElement>("#site-navigation input[type='search']") : "content"
+        }
+      >
         <SheetHeader>
           <SheetTitle>Abnormal UI</SheetTitle>
         </SheetHeader>
