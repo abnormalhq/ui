@@ -363,10 +363,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   // Half a class beside an interpolation or a + is not a whole class: bg-secondary${"-foreground"} is bg-foreground's
   // old name, and moving its first half would make it bg-muted-foreground.
   const joined =
-    'const e = cn(`bg-secondary${suffix} p-2 bg-brand`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);';
+    'const e = cn(`bg-secondary${suffix} p-2 text-brand`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);';
   assert.equal(
     linter.verifyAndFix(joined, config).output,
-    'const e = cn(`bg-secondary${suffix} p-2 bg-primary`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);',
+    'const e = cn(`bg-secondary${suffix} p-2 text-primary`, "bg-surface" + tone, tone + "bg-info", `${x}bg-brand`);',
   );
   // Module names and attributes that are not classes stay as written.
   const notClasses =
@@ -649,6 +649,14 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const d5 = cn(" ".concat("bg-brand").slice(-8));',
     'const d6 = <div className={"hover:".concat("bg-brand".concat(" "), "hover:bg-destructive")} />;',
     'const d7 = cn({ "bg-brand": on, ["p-" + "2"]: off });',
+    'const e1 = (compact ? "p-2 " : "") + ["bg-destructive", " rounded"].join("") + " bg-brand";',
+    "const e2 = <div className={['bg-brand', ['bg-destructive'].join('') + (active ? ' font-bold' : '')].join(' ')} />;",
+    'const e3 = <div className={"bg-brand " + ["text-white ", "bg-destructive"].join("") + (active ? " ring-2" : "")} />;',
+    'const e4 = clsx("bg-brand", (compact ? "rounded " : "") + ["bg-destructive ", "px-2"].join(""));',
+    'const e5 = clsx(["bg-brand " + "block", " rounded"].join(""));',
+    'const e6 = clsx(["bg-brand hover:", "underline"].join(""));',
+    'const e7 = clsx(["x ", "bg-brand"].join(""), "-foreground");',
+    'const e8 = clsx(["p-2 bg-brand", "-x"].join(""));',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -768,6 +776,14 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [113, false],
       [114, false],
       [115, true],
+      [116, false],
+      [117, false],
+      [118, false],
+      [119, false],
+      [120, true],
+      [121, true],
+      [122, true],
+      [123, false],
     ],
   );
 });
