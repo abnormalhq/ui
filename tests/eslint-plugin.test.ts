@@ -604,6 +604,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b68 = cn({ ...(active ? { "bg-brand": true } : { "bg-primary": true }) });',
     'const b69 = function (undefined) { return cn({ "bg-brand": true, ...undefined }); };',
     'const b70 = cn({ "bg-brand": true, ...undefined, ...(on && { "p-2": true }) });',
+    'const b71 = `<div class="bg-brand item\'s bg-destructive"></div>`;',
+    "const b72 = `<div class='bg-brand' title=\"x\"></div><p class='bg-destructive'></p>`;",
+    'const b73 = clsx(failed ? "bg-destructive" : "bg-brand");',
+    'const b74 = clsx("bg-brand", mode === "bg-destructive" && "p-2");',
+    'const b75 = <div className={failed ? "bg-destructive" : "bg-brand"} />;',
+    'const b76 = cn("bg-destructive", on ? "bg-brand" : "p-2");',
+    'const b77 = cn("size-4", failed ? "text-destructive" : "text-brand");',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -678,6 +685,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [68, true],
       [69, false],
       [70, true],
+      [71, false],
+      [72, true],
+      [73, true],
+      [74, true],
+      [75, true],
+      [76, false],
+      [77, true],
     ],
   );
 });
