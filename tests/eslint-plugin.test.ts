@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 import css from "@eslint/css";
 import { Linter } from "eslint";
@@ -360,4 +364,76 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     linter.verifyAndFix(variants, config).output,
     "const d = cn(\"[&[data-token='bg-brand']]:block [&[data-x='y']]:bg-primary\", `${x} [&_[title='a b']]:bg-muted`);",
   );
+});
+
+test("the rules run under Oxlint as a JS plugin, and the CSS rule through lint-css.mjs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "abnormal-oxlint-"));
+  try {
+    mkdirSync(join(dir, "src/lib"), { recursive: true });
+    mkdirSync(join(dir, "src/app"), { recursive: true });
+    writeFileSync(
+      join(dir, ".oxlintrc.json"),
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [resolve("registry/lib/eslint-plugin-abnormal.mjs")],
+        rules: {
+          "abnormal/no-hardcoded-classes": "error",
+          "abnormal/no-deprecated-colors": "error",
+          "abnormal/no-native-title": "error",
+          "abnormal/icon-button-label": "error",
+          "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }],
+        },
+      }),
+    );
+    // Oxlint's tree names an import type's module `source`, where typescript-eslint's says `argument`.
+    writeFileSync(
+      join(dir, "src/app/page.tsx"),
+      [
+        'import { cn } from "../lib/utils";',
+        'type T = import("../lib/utils").Cn;',
+        'export const a = <div className={cn("text-zinc-500 bg-brand")} title="x" />;',
+        "export const b = <button><svg /></button>;",
+        "",
+      ].join("\n"),
+    );
+    const oxlint = spawnSync(resolve("node_modules/.bin/oxlint"), ["-f", "json", "src"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    const found = (
+      JSON.parse(oxlint.stdout) as { diagnostics: { code: string; labels: { span: { line: number } }[] }[] }
+    ).diagnostics
+      .map(({ code, labels }) => `${labels[0]?.span.line} ${code}`)
+      .sort();
+    assert.deepEqual(found, [
+      "1 abnormal(no-parent-imports)",
+      "2 abnormal(no-parent-imports)",
+      "3 abnormal(no-deprecated-colors)",
+      "3 abnormal(no-hardcoded-classes)",
+      "3 abnormal(no-native-title)",
+      "4 abnormal(icon-button-label)",
+    ]);
+
+    writeFileSync(
+      join(dir, "src/app/page.css"),
+      ".a { color: #fff; }\n/* abnormal-allow: why */\n.b { z-index: 50; }\n",
+    );
+    writeFileSync(join(dir, "src/app/abnormal.css"), ".a { color: #fff; }\n");
+    const css = spawnSync(
+      process.execPath,
+      [
+        resolve("registry/lib/lint-css.mjs"),
+        "--ignore",
+        "src/app/abnormal.css",
+        "src/app/page.css",
+        "src/app/abnormal.css",
+      ],
+      { cwd: dir, encoding: "utf8" },
+    );
+    assert.equal(css.status, 1);
+    assert.match(css.stdout, /^src\/app\/page\.css:1:6: color: #fff: use var\(--token\)/m);
+    assert.doesNotMatch(css.stdout, /z-index|abnormal\.css/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
