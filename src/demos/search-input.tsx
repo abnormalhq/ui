@@ -32,7 +32,7 @@ export default function SearchInputDemo({ copy: overrides = {} }: { copy?: Parti
         placeholder={copy.searchMailboxes}
         clearLabel={copy.clear}
         hint={
-          <kbd className="grid h-5 min-w-5 place-items-center rounded-chip border border-border bg-surface px-1 font-sans text-xs text-muted-foreground">
+          <kbd className="grid h-5 min-w-5 place-items-center rounded-chip border border-border bg-muted px-1 font-sans text-xs text-muted-foreground">
             /
           </kbd>
         }

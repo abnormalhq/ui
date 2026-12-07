@@ -41,7 +41,7 @@ function Note({ text }: { text: string }) {
     <p className="text-pretty text-muted-foreground">
       {text.split(/(`[^`]+`)/).map((part, index) =>
         part.startsWith("`") ? (
-          <code key={index} className="rounded-chip bg-surface px-1 py-0.5 font-mono text-sm text-foreground">
+          <code key={index} className="rounded-chip bg-muted px-1 py-0.5 font-mono text-sm text-foreground">
             {part.slice(1, -1)}
           </code>
         ) : (

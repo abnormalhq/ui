@@ -111,7 +111,7 @@ test("the gallery exports live examples and the active registry's token values",
   assert.match(html, /data-slot="button"/);
   for (const name of names) assert.ok(html.includes(`href="/components/${name}"`), name);
   // Background follows a semantic alias. Highlight inherits its light value in dark mode.
-  for (const row of ["| `var(--background)` | #f9f8f5 | #141412 |", "| `var(--highlight)` | #f4d939 | #f4d939 |"]) {
+  for (const row of ["| `var(--background)` | #f9f8f5 | #141412 |", "| `var(--highlight)` | #ffe14d | #ffe14d |"]) {
     assert.ok(markdown.includes(row), row);
   }
   assert.match(markdown, /`text-display-lg` — 3\.5rem \(56px\) \/ 1.2/);

@@ -49,6 +49,12 @@
  * - border-radius in px above 2 and below 999 (a pill): var(--radius-*).
  * - z-index of 10 or more: var(--z-index-*).
  *
+ * no-deprecated-colors reports theme colors that are other names for one another in every theme (bg-brand is
+ * bg-primary, bg-surface and bg-secondary are bg-muted, info is indigo) and `eslint --fix` moves them to the name that
+ * stays. The old names still work; turn it on as "warn" while a project moves off them, then as "error":
+ *
+ *   { files: ["**\/*.{ts,tsx}"], plugins: { abnormal }, rules: { "abnormal/no-deprecated-colors": "warn" } },
+ *
  * Two rules keep every hint in the theme's tooltip, which opens where there is room and is never covered:
  *
  *   { files: ["**\/*.tsx"], plugins: { abnormal },
@@ -291,6 +297,78 @@ const noHardcodedClasses = {
           return;
         }
         checkString(node, text);
+      },
+    };
+  },
+};
+
+/**
+ * Theme colors that are other names for one another in every theme: each stays in abnormal.css for now, so nothing
+ * breaks, and no-deprecated-colors moves classes to the name that stays. Names that only match in the light theme
+ * (signal, ink) are not on the list: they part in dark.
+ */
+export const DEPRECATED_COLORS = {
+  brand: "primary",
+  "brand-foreground": "primary-foreground",
+  surface: "muted",
+  secondary: "muted",
+  "secondary-foreground": "foreground",
+  info: "indigo",
+};
+const deprecatedColor = new RegExp(
+  `^(-?)(${COLOR_PROPS})-(${Object.keys(DEPRECATED_COLORS)
+    .sort((a, b) => b.length - a.length)
+    .join("|")})(${OPACITY})$`,
+);
+
+/**
+ * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
+ * name of the secondary text color's variable (--text-secondary), which code passes around as a string.
+ */
+export function deprecatedColorClass(token) {
+  const { utility } = split(token);
+  const match = utility.match(deprecatedColor);
+  if (!match) return undefined;
+  const [, minus, prop, name, opacity] = match;
+  if (prop === "text" && name === "secondary") return undefined;
+  const next = `${minus}${prop}-${DEPRECATED_COLORS[name]}${opacity}`;
+  const at = token.lastIndexOf(utility);
+  return { name, replacement: token.slice(0, at) + next + token.slice(at + utility.length) };
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+const noDeprecatedColors = {
+  meta: {
+    type: "suggestion",
+    fixable: "code",
+    docs: { description: "Use the theme color that stays rather than a deprecated other name for it." },
+    schema: [],
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    function check(node, text, offset) {
+      if (text.length > 4000 || !text.includes("-")) return;
+      const tokens = /[^\s"'`]+/g;
+      for (let found = tokens.exec(text); found; found = tokens.exec(text)) {
+        const problem = deprecatedColorClass(found[0]);
+        if (!problem) continue;
+        const start = offset + found.index;
+        const range = [start, start + found[0].length];
+        context.report({
+          node,
+          message: `"${found[0]}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
+          fix: (fixer) => fixer.replaceTextRange(range, problem.replacement),
+        });
+      }
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value !== "string") return;
+        if (node.parent?.type === "ImportDeclaration" || node.parent?.type === "ExportNamedDeclaration") return;
+        check(node, sourceCode.getText(node), node.range[0]);
+      },
+      TemplateElement(node) {
+        check(node, sourceCode.getText(node), node.range[0]);
       },
     };
   },
@@ -734,6 +812,7 @@ const plugin = {
   rules: {
     "no-hardcoded-classes": noHardcodedClasses,
     "no-hardcoded-css": noHardcodedCss,
+    "no-deprecated-colors": noDeprecatedColors,
     "no-native-title": noNativeTitle,
     "icon-button-label": iconButtonLabel,
     "no-parent-imports": noParentImports,

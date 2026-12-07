@@ -73,6 +73,7 @@ const eslintConfig = defineConfig([
       "abnormal/no-hardcoded-classes": "error",
       "abnormal/no-native-title": "error",
       "abnormal/icon-button-label": "error",
+      "abnormal/no-deprecated-colors": "error",
     },
   },
   {

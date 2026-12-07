@@ -130,7 +130,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
 
       <Section id="variants" title={t("variants")}>
         <Tabs defaultValue="button" className="gap-0 overflow-hidden rounded-panel border border-border">
-          <TabsList aria-label={t("featuredLabel")} variant="pill" className="h-auto flex-wrap bg-surface p-2">
+          <TabsList aria-label={t("featuredLabel")} variant="pill" className="h-auto flex-wrap bg-muted p-2">
             {examples.map(({ name, title }) => (
               <TabsTrigger key={name} value={name}>
                 {title}
@@ -210,7 +210,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
           {families.map(({ name, utility, sample }) => (
             <div
               key={utility}
-              className="grid gap-4 border-border bg-surface p-4 max-sm:border-b sm:border-r last:border-0"
+              className="grid gap-4 border-border bg-muted p-4 max-sm:border-b sm:border-r last:border-0"
             >
               <span aria-hidden="true" className={`${utility} text-display-lg leading-none`}>
                 {sample}

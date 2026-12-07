@@ -3,7 +3,7 @@ import { test } from "node:test";
 import css from "@eslint/css";
 import { Linter } from "eslint";
 import { tailwind4 } from "tailwind-csstree";
-import abnormal, { checkClass } from "@/lib/eslint-plugin-abnormal.mjs";
+import abnormal, { checkClass, deprecatedColorClass } from "@/lib/eslint-plugin-abnormal.mjs";
 
 test("classes with hand-picked values are reported, with the theme's name to use instead", () => {
   const reported: Record<string, RegExp> = {
@@ -310,5 +310,47 @@ test("without aliases every climbing module path is reported", () => {
   assert.deepEqual(
     messages.map(({ line }) => line),
     [1, 3],
+  );
+});
+
+test("deprecated color names point to the name that stays, and --fix moves them", () => {
+  assert.deepEqual(deprecatedColorClass("hover:bg-brand/90"), { name: "brand", replacement: "hover:bg-primary/90" });
+  assert.deepEqual(deprecatedColorClass("text-brand-foreground"), {
+    name: "brand-foreground",
+    replacement: "text-primary-foreground",
+  });
+  assert.deepEqual(deprecatedColorClass("!bg-surface"), { name: "surface", replacement: "!bg-muted" });
+  assert.deepEqual(deprecatedColorClass("border-info"), { name: "info", replacement: "border-indigo" });
+  for (const token of [
+    "text-secondary",
+    "bg-primary",
+    "bg-muted",
+    "text-signal",
+    "bg-ink",
+    "bg-brandish",
+    "secondary",
+    "bg-secondary-soft",
+  ])
+    assert.equal(deprecatedColorClass(token), undefined, token);
+
+  const linter = new Linter();
+  const config = {
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { abnormal },
+    rules: { "abnormal/no-deprecated-colors": "warn" as const },
+  };
+  const source =
+    'const a = cn("p-3 bg-brand text-brand-foreground", ok && `md:bg-surface/50`);\nconst b = <p className="text-secondary" />;\nconst c = <Button variant="secondary" />;';
+  assert.deepEqual(
+    linter.verify(source, config).map(({ line, message }) => [line, message.split(":")[0]]),
+    [
+      [1, '"bg-brand"'],
+      [1, '"text-brand-foreground"'],
+      [1, '"md'],
+    ],
+  );
+  assert.equal(
+    linter.verifyAndFix(source, config).output,
+    'const a = cn("p-3 bg-primary text-primary-foreground", ok && `md:bg-muted/50`);\nconst b = <p className="text-secondary" />;\nconst c = <Button variant="secondary" />;',
   );
 });

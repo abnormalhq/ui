@@ -19,7 +19,7 @@ export default function ResizeHandleDemo({ copy: overrides = {} }: { copy?: Part
     <div className="flex h-56 w-full max-w-xl overflow-hidden rounded-panel border border-border">
       <div
         id="resize-handle-list"
-        className="w-[40%] shrink-0 bg-surface p-4 text-sm text-muted-foreground"
+        className="w-[40%] shrink-0 bg-muted p-4 text-sm text-muted-foreground"
         style={width === null ? undefined : { width }}
       >
         {copy.list}, {width === null ? copy.defaultWidth : `${width}px`}
