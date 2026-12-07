@@ -103,7 +103,7 @@ export const defaultCopy = {
   turnedOn: "Something turned on or matched: an enabled mode, a search hit.",
   supporting: "Supporting colors",
   deprecatedNames:
-    "Older names still work but are deprecated: brand is primary, surface and secondary are muted, secondary-foreground is foreground, info is indigo. The ESLint rule abnormal/no-deprecated-colors moves them.",
+    "Older names still work but are deprecated: brand is primary, surface and secondary are muted, secondary-foreground is foreground, info is indigo. The ESLint rule abnormal/no-deprecated-colors reports them and names the one to use.",
   supportingDescription:
     "Toned to the paper, for meaning and for pages that tell a story, not for decorating controls. Each has a -soft fill and an -ink text color for that fill.",
   indigoRole: "Information, links in reading text and the keyboard focus.",
