@@ -3,7 +3,7 @@ import { test } from "node:test";
 import css from "@eslint/css";
 import { Linter } from "eslint";
 import { tailwind4 } from "tailwind-csstree";
-import abnormal, { checkClass, deprecatedColorClass } from "@/lib/eslint-plugin-abnormal.mjs";
+import abnormal, { checkClass, decodeString, deprecatedColorClass } from "@/lib/eslint-plugin-abnormal.mjs";
 
 test("classes with hand-picked values are reported, with the theme's name to use instead", () => {
   const reported: Record<string, RegExp> = {
@@ -391,5 +391,51 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   assert.equal(
     linter.verifyAndFix(escaped, config).output,
     'const i = "bg-primary\\ntext-indigo";\nconst j = "bg-br\\x61nd p-2";',
+  );
+  // A tagged template may read its raw text and may hold escapes no string can (String.raw`\u{41`): it is not read
+  // as classes, and the decoder neither stops nor throws on a malformed escape.
+  const tagged = "const k = String.raw`\\u{41 bg-brand`;\nconst l = tw`bg-brand ${x}\\u{110000}`;";
+  assert.deepEqual(linter.verify(tagged, config), []);
+  for (const raw of ["\\u{41", "\\u{110000}", "\\u{", "\\x4", "\\u12", "\\"])
+    assert.doesNotThrow(() => decodeString(raw), raw);
+  assert.equal(decodeString("\\u{41}\\x41\\u0041").text, "AAA");
+  // JSX attribute text keeps its backslashes: \n there is two characters, not a line break, and an escaped selector
+  // is fixed as written.
+  const jsxText = '<p className="bg-brand\\ntext-info [&_.item\\:on]:bg-surface" />;';
+  assert.equal(
+    linter.verifyAndFix(jsxText, config).output,
+    '<p className="bg-brand\\ntext-info [&_.item\\:on]:bg-muted" />;',
+  );
+  // Classes inside functions, class helpers and class-named keys are classes even under another attribute.
+  const nested =
+    '<T render={() => { const c = "bg-brand"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-info" } }} title={cn("bg-brand")} />;';
+  assert.equal(
+    linter.verifyAndFix(nested, config).output,
+    '<T render={() => { const c = "bg-primary"; return c; }} id={String("bg-surface")} toastOptions={{ classNames: { toast: "bg-indigo" } }} title={cn("bg-primary")} />;',
+  );
+  // A template module name is not a class either.
+  const templateSources = "const m = import(`bg-brand`);\nconst n = require(`bg-brand`);";
+  assert.deepEqual(linter.verify(templateSources, config), []);
+  // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
+  const chains = [
+    'const o = `${"bg-secondary"}-foreground`;',
+    'const p = "mail-" + ("bg-brand " + extra);',
+    'const q = "prefix" + " bg-secondary" + "-foreground";',
+    'const r = "bg-brand" + " block";',
+    'const s = `${on ? "bg-surface" : "bg-brand"} p-2`;',
+    'const t = `${x ? "a " : "b "}bg-brand`;',
+    'const u = "p-2 " + `bg-info`;',
+  ].join("\n");
+  assert.equal(
+    linter.verifyAndFix(chains, config).output,
+    [
+      'const o = `${"bg-secondary"}-foreground`;',
+      'const p = "mail-" + ("bg-brand " + extra);',
+      'const q = "prefix" + " bg-secondary" + "-foreground";',
+      'const r = "bg-primary" + " block";',
+      'const s = `${on ? "bg-muted" : "bg-primary"} p-2`;',
+      'const t = `${x ? "a " : "b "}bg-primary`;',
+      'const u = "p-2 " + `bg-indigo`;',
+    ].join("\n"),
   );
 });
