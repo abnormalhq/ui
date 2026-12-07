@@ -446,7 +446,8 @@ test("deprecated color names point to the name that stays, and --fix moves them"
   );
   // A selector an interpolation cuts stays one class; text beside a join must be ASCII whitespace outside brackets;
   // sequences, += and JSX character references are read for what they produce, and a JSX class splits at whitespace
-  // only.
+  // only. A + chain's known text carries its brackets and quotes into the next operand, and an object key is a class
+  // only in a class helper's dictionary, not a slot name under classNames.
   const edges = [
     "const a1 = `[&[data-x='${a} bg-brand']]:flex`;",
     'const a2 = "bg-secondary" + (flag ? "\\u00a0wide" : " wide");',
@@ -470,6 +471,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const a18 = cn(`bg-brand${" data-[state="}${state}${"]:block"}`);',
     "const a19 = prefix + `'bg-brand']]:block`;",
     "const a20 = prefix + \"'bg-brand']]:block\";",
+    'const a21 = cn("[&[title=\'" + "x " + "\\x20bg-brand" + " y" + "\']]:block");',
+    'const a22 = cn(("[&[title=\'" + " ") + "bg-brand " + "\']]:block");',
+    'const a23 = cn("[&[data-state=open" + "]]:block bg-brand");',
+    'const a24 = prefix + "[&[x=\'" + " bg-brand " + "\']]";',
+    'const a25 = cn("custom\\\\ bg-info");',
+    'const a26 = <T options={{ classNames: { "bg-brand": "p-2 bg-surface" } }} />;',
+    'const a27 = clsx({ "bg-brand": on });',
   ].join("\n");
   assert.equal(
     linter.verifyAndFix(edges, config).output,
@@ -482,13 +490,17 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       .replace('\nname = "bg-brand"', '\nname = "bg-primary"')
       .replace("cn(`bg-brand${", "cn(`bg-primary${")
       .replace("cn(`bg-brand${", "cn(`bg-primary${")
-      .replace('class="bg-brand">1)', 'class="bg-primary">1)'),
+      .replace('class="bg-brand">1)', 'class="bg-primary">1)')
+      .replace('open" + "]]:block bg-brand"', 'open" + "]]:block bg-primary"')
+      .replace("custom\\\\ bg-info", "custom\\\\ bg-indigo")
+      .replace('"p-2 bg-surface"', '"p-2 bg-muted"')
+      .replace('clsx({ "bg-brand"', 'clsx({ "bg-primary"'),
   );
   // A class beside a character reference is reported but not rewritten: parsers differ on some references (&#X20;).
   // So is one in text that closes a bracket an interpolation opened at run time.
   assert.deepEqual(
     linter.verify(edges, config).map(({ line }) => line),
-    [5, 6, 8, 8, 9, 9, 10, 14, 16, 17, 18, 19, 20, 21, 22],
+    [5, 6, 8, 8, 9, 9, 10, 14, 16, 17, 18, 19, 20, 21, 22, 25, 27, 28, 29],
   );
   // Joins through interpolations and + chains: a class is whole only when the text next to it is known whitespace.
   const chains = [
