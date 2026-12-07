@@ -578,6 +578,10 @@ test("deprecated color names point to the name that stays, and --fix moves them"
     'const b42 = <p className="bg-brand bg-primary" />;',
     'const b43 = cn({ [`${on ? "a " : "b "}bg-brand`]: x, [`${y}bg-primary`]: z });',
     'const b44 = cn({ "bg-brand bg-destructive text-brand": a, "bg-brand bg-destructive text-primary": b });',
+    'const b45 = <p className="bg-brand bg-olive-500" />;',
+    'const b46 = <svg className="fill-surface fill-none stroke-brand stroke-none" />;',
+    'const b47 = <p className="bg-brand bg-highlight/50.5" />;',
+    'const b48 = <p className="bg-brand bg-cover border-brand border-2 shadow-brand shadow-lg" />;',
   ].join("\n");
   assert.deepEqual(
     linter.verify(context, config).map(({ line, fix }) => [line, Boolean(fix)]),
@@ -627,6 +631,13 @@ test("deprecated color names point to the name that stays, and --fix moves them"
       [44, false],
       [44, false],
       [44, false],
+      [45, false],
+      [46, false],
+      [46, false],
+      [47, false],
+      [48, true],
+      [48, true],
+      [48, true],
     ],
   );
 });
