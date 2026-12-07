@@ -4,7 +4,7 @@ import { basename, extname, join } from "node:path";
 import { test } from "node:test";
 import { compile } from "tailwindcss";
 import { cn } from "@/lib/utils.ts";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 import { satisfies } from "./support/semver.ts";
 
 type File = { path: string; type: string; target?: string };

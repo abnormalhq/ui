@@ -22,7 +22,7 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # Keep the typescript API alias on TypeScript 6: Next and the test loader use compatibility APIs, including transpileModule.
+      # A TypeScript major changes what the type check accepts; take it on purpose rather than in a weekly PR.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
 
