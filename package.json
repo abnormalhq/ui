@@ -65,6 +65,6 @@
   "dependencies": {
     "@fontsource-variable/newsreader": "5.3.0",
     "@fontsource-variable/noto-serif-sc": "5.3.1",
-    "next-intl": "^4.16.2"
+    "next-intl": "^4.16.3"
   }
 }
