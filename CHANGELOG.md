@@ -6,8 +6,14 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+The fixes from the 2026-12-07 design review that belong in the registry, on top of the work recorded since 0.5.0: touch targets, overlays that read the same wherever they open, the 404's title face, a dark warning that no longer passes for the highlighter, and an uptime strip where only trouble takes a color. Reinstall `theme` with any item below that uses `tap-target`.
+
 ### Added
 
+- `theme`: `tap-target`, a utility that grows a control's hit area to at least 44 by 44px where the primary pointer is touch (`@media (pointer: coarse)`), with an invisible `::after` centered on it, and changes nothing with a mouse or trackpad. The control must be positioned. A product's own small buttons can use it too.
+- `uptime-bar`: `focusable` puts the spans that went wrong (degraded, down, no data) with a `title` in the tab order, each showing its words on keyboard focus as on hover and read as an image named by them; the strip becomes a group named by `label`, and healthy spans stay out of the tab order. `healthy="success"` draws healthy spans green, for a strip that sits among other green signs.
 - `section`: a landing-page section measured in screens. `Section` is one or two screens tall (`screens`), its title 120px under its top (96px on a phone) to clear a fixed 72px header, on the page, its second ground or the ink band (`tone`). Sections are told apart by ground or space, never by a rule. Server-safe.
 - `section-heading`: `HeroTitle`, the page's one h1 in the display face at the hero size.
 - `theme`: the landing-page type scale `text-hero`, `text-section`, `text-subhead`, `text-lead` and `text-label` (13px, the smallest a page uses), `tracking-section` and `tracking-hero`, `rounded-tile` (20px), `--font-display` (a site sets `--display-face` to choose its display face; the serif is the default), `bg-lit` (a sage mesh panel that holds a piece of the product) and `link-draw` (a link rests on a faint line and an ink line draws under it on hover). `utils`: `CN_THEME` knows the new names. Reinstall `theme` and `utils` with any item below that uses them.
@@ -47,6 +53,13 @@ Each entry names the items it touches, because a project installs items one by o
 - `theme-script`: `ThemeScript`, the inline `<head>` script that applies the saved or system theme before the first paint, with `<meta name="theme-color">` in each theme's `--bg`, and follows the system and other tabs; and `useThemePreference` (`use-theme-preference.ts`), its preference and setter for `ThemePicker`. It keeps the choice under the same `abnormal-theme` key and `window.abnormalTheme` as the website and the developer site, which each kept a copy of the script.
 
 ### Changed
+
+- `button`, `icon-button`, `toggle`, `toggle-group`, `tag`, `pagination`: on a touch screen each control takes taps in at least 44 by 44px around it (`tap-target`), without changing its drawn size; desktop sizes are unchanged. Button and Toggle now carry `relative`, which an `absolute` or `fixed` className still replaces. Reinstall them with `theme`.
+- `button`: a loading button keeps its full color: it is at work, not unavailable. Only a disabled one is dimmed, so the two no longer look alike.
+- `uptime-bar`: a healthy span is a quiet ink tint by default (it was the success green), so only trouble takes a color, as the status page already drew it; pass `healthy="success"` for the green. A span with no checks is a hollow 1px frame in the secondary text color (5.4:1 on the light page, 7.5:1 on the dark) instead of a muted fill that sat about 1.3:1 from a quiet healthy day. A page that overrode the healthy color (the status page's `[&>[data-status=up]]:bg-foreground/20`) can drop the override. The `/design` guide's status rule and example follow the same rule.
+- `not-found`: `NotFoundTitle` is set in the editorial serif (`font-serif`, weight 500), like the other public titles, instead of Bricolage Grotesque, which is kept for the wordmark. A `next/font` project without `abnormal-fonts.css` needs the serif's fonts (README, "Fonts") or falls back to the system serif.
+- `theme`: the dark `--warning` is an orange, `#f7a86a` (OKLCH hue 58), moved away from the highlighter yellow (hue 99): 9.5:1 on the dark page, 8.8:1 on popovers and at least 5.0:1 on its own 10-25% tints. The light value is unchanged.
+- `theme`: in the dark theme the popover is a step above a hovered row (`--popover-bg` `#20201c`, `--popover-hover` `#2b2b26`), so a menu opened over a hovered row no longer merges with it, and `--border` is `#34342e`, at least 1.3:1 on every dark surface, since the dark surfaces sit about 1.05-1.15:1 apart and a layer is told apart by its border. The `.ink` shell takes the same values.
 
 - `sidebar`: the column's width moves as a Web Animation instead of a CSS transition, and the page beside it (its siblings in the same flex row, or beside the wrapper holding it alone) keeps the width it had while it moves, sliding on a layer of its own, then takes its new width once the motion ends. A transition gave the page a new width on every frame, so a long table there was laid out and painted again each frame and columns folding under container queries came and went part way through: in the mail console's mailbox list at 100 rows a fold drew about 3 frames instead of 12. The page's far edge is clipped while the column opens. No new props; reinstall `sidebar` to take it, and drop any project-side `transition-none` or width animation added around it.
 - `command`, `input-otp`: built on UI SDK's `Command` and `OTPInput` instead of code of their own, so the pattern's keyboard, focus and form behavior is UI SDK's and is fixed there. The props are the same; what a page sees changes in a few places. Reinstall `command` with `combobox`, and `input-otp`:
@@ -118,6 +131,8 @@ Each entry names the items it touches, because a project installs items one by o
 - `item-list`: opt-in `density="compact"` row spacing and a `selected` muted-highlight treatment. Default spacing is unchanged. The product supplies selection semantics (`aria-current`, `aria-pressed`, or its widget's role); the visual prop does not invent them. Row transitions now respect reduced motion.
 
 ### Fixed
+
+- `dialog`, `alert-dialog`, `sheet`, `popover`, `dropdown-menu`, `context-menu`, `select`, `date-picker`, `tooltip`: an overlay opens in the top layer but stays in place in the DOM, so it inherited the text alignment, weight and wrapping of wherever it was opened: a delete confirmation opened from a right-aligned table cell was right-aligned. Each surface now sets its own (`text-start`, regular weight, wrapping where it holds text).
 
 - `tooltip`: moving the pointer from a `HoverTooltip` up or down to its open hint over a neighboring one, such as from the lower of two stacked cut-off addresses across the upper, no longer lets the neighbor take the hint over. While the hint's grace lasts, a HoverTooltip the pointer crosses waits before opening; one the pointer rests on still opens once it runs out. Reinstall `tooltip`.
 - `tooltip`: a `HoverTooltip` (and so a cut-off `TruncatedText`) stays open while the pointer crosses onto its hint and rests there, as a trigger's tooltip does, so the hint can be read or selected. It closed as soon as the pointer left the words. It now closes once the pointer has been off both the words and the hint for 120ms.
