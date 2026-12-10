@@ -53,7 +53,7 @@ function ResizeHandle({
   step?: number;
   /** Moving right or down shrinks the pane instead, for a pane on the left of or above the handle's far side. */
   reverse?: boolean;
-  /** Reads the size from the layout while `value` is null. */
+  /** Reads the size from the layout while `value` is null; also the value announced then, so pass it whenever `value` can be null. */
   measure?: () => number;
   onValueChange?: (value: number) => void;
   /** The size once a drag ended or a key moved it: the one to save. */
@@ -67,6 +67,16 @@ function ResizeHandle({
   const limit = () => (typeof max === "function" ? max() : max);
   const clamp = (size: number, top: number) => Math.round(Math.min(top, Math.max(min, size)));
   const current = () => value ?? measure?.() ?? min;
+  // A focusable separator has to carry its value (WAI-ARIA): while the layout decides the size, the handle shows the size
+  // `measure` reads in the frame after each render (once the layout has it) and when it takes focus. Setting the same
+  // number again does not render again. The effect has no dependencies on purpose: the layout can change the size while
+  // `value` and `measure` stay the same (a stable callback reading a width that changed).
+  const [measured, setMeasured] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (value !== null || !measure) return;
+    const frame = requestAnimationFrame(() => setMeasured(Math.round(measure())));
+    return () => cancelAnimationFrame(frame);
+  });
 
   const { dragging, handlers } = usePointerDrag({
     start: (event) => {
@@ -100,7 +110,7 @@ function ResizeHandle({
       tabIndex={0}
       aria-label={label}
       aria-orientation={orientation}
-      aria-valuenow={value ?? undefined}
+      aria-valuenow={value ?? (measure ? (measured ?? undefined) : undefined)}
       aria-valuemin={min}
       aria-valuemax={typeof max === "number" && Number.isFinite(max) ? max : undefined}
       data-slot="resize-handle"
@@ -124,6 +134,10 @@ function ResizeHandle({
         const next = clamp(key(current(), top), top);
         onValueChange?.(next);
         onValueCommit?.(next);
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event);
+        if (value === null && measure) setMeasured(Math.round(measure()));
       }}
       onDoubleClick={(event) => {
         onDoubleClick?.(event);

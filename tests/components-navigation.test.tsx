@@ -493,8 +493,32 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
       onValueChange={onValueChange}
     />,
   );
-  assert.equal(handle.hasAttribute("aria-valuenow"), false);
+  // Measured for assistive technology, in the next frame, while the layout decides the size.
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "240");
   assert.equal(handle.hasAttribute("aria-valuemax"), false);
+  // The layout changes the size behind the same callback: the next render measures again.
+  const sized = { height: 240 };
+  const measureSized = () => sized.height;
+  const sizedHandle = () => (
+    <ResizeHandle
+      label="Resize the body"
+      orientation="horizontal"
+      reverse
+      value={null}
+      min={120}
+      measure={measureSized}
+      step={24}
+      onValueChange={onValueChange}
+    />
+  );
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  sized.height = 320;
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "320");
+  sized.height = 240;
   await press(handle, "ArrowDown");
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [216]);
   // No limit, so End has nowhere to go.
@@ -1068,4 +1092,33 @@ test("a controlled SidePane waits for its owner, and starts folded from defaultC
   assert.equal(pane.dataset.collapsed, "");
   assert.equal(pane.dataset.side, "end");
   assert.ok(document.querySelector('button[aria-label="Show filters"]'));
+});
+
+test("the sidebar passes its element to the caller's ref and runs the cleanup that ref returned", async () => {
+  const seen: (HTMLElement | null)[] = [];
+  const cleanup = mock.fn();
+  const withCleanup = await render(
+    sidebar({
+      ref: (node: HTMLElement | null) => {
+        seen.push(node);
+        return cleanup;
+      },
+    }),
+  );
+  assert.equal(seen[0], column());
+  await withCleanup.unmount();
+  assert.equal(cleanup.mock.callCount(), 1);
+  assert.deepEqual(seen.length, 1, "a ref that returned a cleanup is not called with null");
+
+  const plain: (HTMLElement | null)[] = [];
+  const withoutCleanup = await render(sidebar({ ref: (node: HTMLElement | null) => void plain.push(node) }));
+  await withoutCleanup.unmount();
+  assert.equal(plain.length, 2);
+  assert.equal(plain[1], null);
+
+  const object = { current: null as HTMLElement | null };
+  const withObject = await render(sidebar({ ref: object }));
+  assert.equal(object.current, column());
+  await withObject.unmount();
+  assert.equal(object.current, null);
 });

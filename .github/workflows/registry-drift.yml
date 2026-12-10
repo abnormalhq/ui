@@ -37,8 +37,24 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      # Every project that calls this pins pnpm in its root package.json's packageManager, which this reads.
+      # The pnpm version comes from packageManager: in the package.json beside components.json when that one names it
+      # (nodus keeps its web app, with its own pin, in web/), else in the root one (a workspace member's package.json
+      # names none). working-directory does not reach an action, so the path is worked out here.
+      - name: Find the package.json that pins pnpm
+        id: manifest
+        working-directory: .
+        env:
+          PROJECT: ${{ inputs.working-directory }}
+        run: |
+          file=package.json
+          # Only a top-level "packageManager": "pnpm@..." counts; jq returns false for a script or field that merely names it.
+          if [ -f "$PROJECT/package.json" ] && jq -e '(.packageManager? // "") | startswith("pnpm@")' "$PROJECT/package.json" > /dev/null 2>&1; then
+            file="$PROJECT/package.json"
+          fi
+          echo "file=$file" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: ${{ steps.manifest.outputs.file }}
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.14.0

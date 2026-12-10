@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "entry": [
+    // Every registry item is published through registry.json; projects install them, so nothing here imports most of them.
+    "registry/**/*.{ts,tsx,mjs}",
+    // The component pages import each item's demo by its name (src/site-pages/component-page.tsx).
+    "src/demos/*.tsx",
+    // Compiled by pnpm typecheck and never run: they pin the props that must stay required.
+    "tests/*.check.tsx",
+  ],
+  "ignoreIssues": {
+    // An item's exports are its public API for the projects that install it.
+    "registry/**": ["exports", "types"],
+  },
+}
