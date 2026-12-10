@@ -364,6 +364,9 @@ test("no-deprecated-colors reports whole classes and changes nothing", () => {
     [1, 48, "[&[data-x='y']]:bg-brand"],
   ]);
 
+  // A quoted parenthesis in an arbitrary variant, even one written as an escape, leaves the variant's colon in place.
+  assert.deepEqual(reported("const r = cn(\"[&[data-x='\\x28']]:bg-brand\");"), [[1, 15, "[&[data-x='(']]:bg-brand"]]);
+
   // A quoted bracket or parenthesis inside an arbitrary value is content, so the class after it is read on its own.
   assert.deepEqual(reported("const q = cn(\"before:content-['('] bg-brand before:content-[')'] bg-info\");"), [
     [1, 36, "bg-brand"],

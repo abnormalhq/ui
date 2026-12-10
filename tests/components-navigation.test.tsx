@@ -497,6 +497,28 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
   await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
   assert.equal(handle.getAttribute("aria-valuenow"), "240");
   assert.equal(handle.hasAttribute("aria-valuemax"), false);
+  // The layout changes the size behind the same callback: the next render measures again.
+  const sized = { height: 240 };
+  const measureSized = () => sized.height;
+  const sizedHandle = () => (
+    <ResizeHandle
+      label="Resize the body"
+      orientation="horizontal"
+      reverse
+      value={null}
+      min={120}
+      measure={measureSized}
+      step={24}
+      onValueChange={onValueChange}
+    />
+  );
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  sized.height = 320;
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "320");
+  sized.height = 240;
   await press(handle, "ArrowDown");
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [216]);
   // No limit, so End has nowhere to go.

@@ -69,13 +69,14 @@ function ResizeHandle({
   const current = () => value ?? measure?.() ?? min;
   // A focusable separator has to carry its value (WAI-ARIA): while the layout decides the size, the handle shows the size
   // `measure` reads in the frame after each render (once the layout has it) and when it takes focus. Setting the same
-  // number again does not render again.
+  // number again does not render again. The effect has no dependencies on purpose: the layout can change the size while
+  // `value` and `measure` stay the same (a stable callback reading a width that changed).
   const [measured, setMeasured] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (value !== null || !measure) return;
     const frame = requestAnimationFrame(() => setMeasured(Math.round(measure())));
     return () => cancelAnimationFrame(frame);
-  }, [value, measure]);
+  });
 
   const { dragging, handlers } = usePointerDrag({
     start: (event) => {

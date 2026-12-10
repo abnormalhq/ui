@@ -201,10 +201,15 @@ function withoutLineHeight(value) {
 /** The utility a class names, without its variants (hover:, md:, dark:, group-data-[x]/name:) or the ! marker. */
 function split(token) {
   let depth = 0;
+  let quote = "";
   let cut = -1;
   for (let index = 0; index < token.length; index++) {
     const char = token[index];
-    if (char === "[" || char === "(") depth++;
+    // As in classCandidates, an escaped character and anything quoted inside brackets is content.
+    if (char === "\\") index++;
+    else if (quote) quote = char === quote ? "" : quote;
+    else if (depth > 0 && (char === "'" || char === '"')) quote = char;
+    else if (char === "[" || char === "(") depth++;
     else if (char === "]" || char === ")") depth--;
     else if (char === ":" && depth === 0) cut = index;
   }
