@@ -221,7 +221,7 @@ The workflow uses the `abnormalhq` organization secret `CLOUDFLARE_API_TOKEN`, t
 
 ### Rolling back
 
-Every deployment is a Worker version: to go back, use **Workers & Pages → abnormalhq-ui → Deployments → Rollback** in the Cloudflare dashboard (or `pnpm exec wrangler rollback`), then fix `main`. The Worker is not connected to Cloudflare Workers Builds, and must not be, or every push deploys twice. The pnpm version comes from `packageManager` in `package.json`, which `pnpm/action-setup` reads.
+Every deployment is a Worker version: to go back, use **Workers & Pages → abnormalhq-ui → Deployments → Rollback** in the Cloudflare dashboard (or `pnpm exec wrangler rollback`), then fix `main`. If a deployment is running, disable the Deploy workflow (**Actions → Deploy → ⋯ → Disable workflow**) and let that run finish first, or its upload replaces the rollback; enable it again once `main` is fixed. The Worker is not connected to Cloudflare Workers Builds, and must not be, or every push deploys twice. The pnpm version comes from `packageManager` in `package.json`, which `pnpm/action-setup` reads.
 
 ## License
 
