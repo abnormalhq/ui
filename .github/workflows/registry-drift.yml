@@ -47,7 +47,10 @@ jobs:
           PROJECT: ${{ inputs.working-directory }}
         run: |
           file=package.json
-          if grep -qs '"packageManager"' "$PROJECT/package.json"; then file="$PROJECT/package.json"; fi
+          # Only a top-level "packageManager": "pnpm@..." counts; jq returns false for a script or field that merely names it.
+          if [ -f "$PROJECT/package.json" ] && jq -e '(.packageManager? // "") | startswith("pnpm@")' "$PROJECT/package.json" > /dev/null 2>&1; then
+            file="$PROJECT/package.json"
+          fi
           echo "file=$file" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v6.1.1
         with:
