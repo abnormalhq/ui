@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { satisfies } from "./support/semver.ts";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
@@ -11,10 +11,8 @@ test("engines.node is a floor every tool this site runs supports", () => {
   // the highest minimum among the dependencies, not a version where `pnpm install` warns or a commit hook breaks.
   const floor = manifest.engines.node.match(/^>=(\d+\.\d+\.\d+)$/)?.[1];
   assert.ok(floor, `engines.node is a plain >= floor, not ${manifest.engines.node}`);
-  const needs: [string, string][] = [
-    // `pnpm test` runs node --test on .ts sources: type stripping without a flag.
-    ["node --test on TypeScript", "^22.18.0 || >=23.6.0"],
-  ];
+  // Vitest, which `pnpm test` runs, is a devDependency, so its own floor is among those read below.
+  const needs: [string, string][] = [];
   for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
     const engines = JSON.parse(readFileSync(join("node_modules", name, "package.json"), "utf8")).engines?.node;
     if (engines) needs.push([name, engines]);
@@ -25,8 +23,8 @@ test("engines.node is a floor every tool this site runs supports", () => {
 });
 
 test("tsconfig pins the class-field semantics, so Next compiles fields as tsc and the tests do", () => {
-  // Next's SWC reads only an explicit useDefineForClassFields and compiles [[Set]] fields without it, while tsc, node
-  // --test and the test loader's TypeScript transpile use define semantics for an ES2022 target.
+  // Next's SWC reads only an explicit useDefineForClassFields and compiles [[Set]] fields without it, while tsc and
+  // Vitest's transform use define semantics for an ES2022 target.
   const { compilerOptions } = JSON.parse(readFileSync("tsconfig.json", "utf8"));
   assert.equal(compilerOptions.target, "ES2022");
   assert.equal(compilerOptions.useDefineForClassFields, true);

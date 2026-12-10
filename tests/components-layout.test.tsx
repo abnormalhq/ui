@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import { act, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,7 +18,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 const press = async (element: Element, key: string) => {
@@ -76,11 +76,11 @@ test("Tabs tie each tab to its panel, and keep one tab in the tab order", async 
 });
 
 test("a click on a tab focuses it without scrolling the page, and opens it", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(tabs({ onValueChange }));
   const calls: (FocusOptions | undefined)[] = [];
   const focus = HTMLElement.prototype.focus;
-  mock.method(HTMLElement.prototype, "focus", function (this: HTMLElement, options?: FocusOptions) {
+  vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
     calls.push(options);
     focus.call(this, options);
   });
@@ -89,7 +89,7 @@ test("a click on a tab focuses it without scrolling the page, and opens it", asy
   assert.deepEqual(calls[0], { preventScroll: true });
   assert.equal(focused(), "DNS");
   assert.equal(tab("DNS").getAttribute("aria-selected"), "true");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["dns"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), ["dns"]);
   // A disabled tab does not open.
   await click(tab("Billing"));
   assert.equal(tab("Billing").getAttribute("aria-selected"), "false");
@@ -101,15 +101,15 @@ test("arrow keys focus a tab without the browser's scroll, and bring back a tab 
   const body = document.querySelector<HTMLElement>('[role="tablist"]')!.closest<HTMLElement>("div[style]")!;
   Object.defineProperties(body, { scrollHeight: { value: 1000 }, clientHeight: { value: 200 } });
   let tabTop = 150;
-  mock.method(HTMLElement.prototype, "getBoundingClientRect", function (this: HTMLElement) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     return this === body ? new DOMRect(0, 100, 400, 200) : new DOMRect(0, tabTop, 80, 36);
   });
-  const revealed = mock.fn();
-  mock.method(HTMLElement.prototype, "scrollIntoView", revealed);
+  const revealed = vi.fn();
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(revealed);
   // The browser scrolls a box to the top as it focuses a tab in a sticky row inside it, unless told not to.
   const calls: (FocusOptions | undefined)[] = [];
   const focus = HTMLElement.prototype.focus;
-  mock.method(HTMLElement.prototype, "focus", function (this: HTMLElement, options?: FocusOptions) {
+  vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
     calls.push(options);
     if (!options?.preventScroll) body.scrollTop = 0;
     focus.call(this, options);
@@ -122,21 +122,21 @@ test("arrow keys focus a tab without the browser's scroll, and bring back a tab 
   assert.equal(focused(), "DNS");
   assert.ok(calls.length > 0 && calls.every((options) => options?.preventScroll === true));
   assert.equal(body.scrollTop, 300);
-  assert.equal(revealed.mock.callCount(), 0, "a tab in sight stays where it is");
+  assert.equal(revealed.mock.calls.length, 0, "a tab in sight stays where it is");
 
   // A tab above the box's top edge is in the window but out of sight, as under a drawer's fixed header.
   tabTop = 40;
   await press(tab("DNS"), "ArrowRight");
   assert.equal(focused(), "Billing");
-  assert.equal(revealed.mock.callCount(), 1);
-  assert.deepEqual(revealed.mock.calls[0]!.arguments, [{ block: "nearest", inline: "nearest" }]);
+  assert.equal(revealed.mock.calls.length, 1);
+  assert.deepEqual(revealed.mock.calls[0]!, [{ block: "nearest", inline: "nearest" }]);
   // Once the key is handled, a tab focuses as it always does.
   await new Promise((resolve) => setTimeout(resolve, 120));
   assert.equal(Object.hasOwn(tab("DNS"), "focus"), false);
 });
 
 test("arrow keys move between tabs and open them, and wrap around the ends", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(tabs({ onValueChange }));
   await act(async () => tab("General").focus());
 
@@ -165,7 +165,7 @@ test("arrow keys move between tabs and open them, and wrap around the ends", asy
   await press(tab("General"), "End");
   assert.equal(focused(), "Members");
   assert.equal(shownPanel()!.textContent, "Twelve people");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["members"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), ["members"]);
 
   // Keys with a modifier are left alone, for the browser and the page's shortcuts.
   const event = new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true });
@@ -273,7 +273,7 @@ test("an Accordion's headers are plain tab stops: the arrow keys are left to the
 });
 
 test("a Collapsible's trigger says whether its region is open, and the page can hold the state", async () => {
-  const onOpenChange = mock.fn();
+  const onOpenChange = vi.fn();
   function Advanced() {
     const [open, setOpen] = useState(false);
     return (
@@ -304,7 +304,7 @@ test("a Collapsible's trigger says whether its region is open, and the page can 
   assert.equal(trigger.getAttribute("aria-controls"), content()!.id);
   assert.equal(content()!.textContent, "Port 993");
   assert.deepEqual(
-    onOpenChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onOpenChange.mock.calls.map(([value]) => [value]),
     [[true]],
   );
 
@@ -321,7 +321,7 @@ test("an Avatar shows its picture once loaded, and keeps the initials when it ca
     </Avatar>
   );
   // A picture still on its way, as a browser reports it (happy-dom loads nothing, and calls that complete).
-  mock.getter(HTMLImageElement.prototype, "complete", () => false);
+  vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(() => false);
   const { container, rerender } = await mount(avatar("/ada.png"));
   const image = () => container.querySelector("img");
   const fallback = () => container.querySelector('[data-slot="avatar-fallback"]');
@@ -352,8 +352,8 @@ test("an Avatar shows its picture once loaded, and keeps the initials when it ca
 
 test("an Avatar whose picture failed before React attached keeps the initials", async () => {
   // A server-rendered <img> can finish, either way, before hydration: complete, with no pixels.
-  mock.getter(HTMLImageElement.prototype, "complete", () => true);
-  mock.getter(HTMLImageElement.prototype, "naturalWidth", () => 0);
+  vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(() => true);
+  vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockImplementation(() => 0);
   const { container } = await mount(
     <Avatar>
       <AvatarImage src="/gone.png" alt="Ada King" />
@@ -384,7 +384,7 @@ test("a ScrollArea's viewport is no tab stop while its content fits, and a regio
 });
 
 test("an Avatar given only a srcSet shows that picture", async () => {
-  mock.getter(HTMLImageElement.prototype, "complete", () => false);
+  vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(() => false);
   const { container } = await mount(
     <Avatar>
       <AvatarImage srcSet="/ada.png 1x, /ada@2x.png 2x" alt="Ada King" />

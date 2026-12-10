@@ -1,7 +1,7 @@
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { act } from "react";
 import AccordionDemo, { defaultCopy as accordionCopy } from "~/demos/accordion";
 import AlertDialogDemo, { defaultCopy as alertDialogCopy } from "~/demos/alert-dialog";
