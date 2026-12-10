@@ -1163,7 +1163,8 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "A small ring that spins in the current text color.",
+      "description": "A small ring that spins in the current text color, and LoadingState: the ring and a line, centered in the region it stands in for.",
+      "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {

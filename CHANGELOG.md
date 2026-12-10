@@ -6,6 +6,10 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+### Added
+
+- `spinner`: `LoadingState`, the stand-in for a list, panel, dialog or page while its content loads: the spinner and one line, centered in the region (`default`, stacked, filling a flex column with a 160px floor) or in one centered row (`compact`, for a popover list or a card's body). It is a polite live region and fades in after 200ms, so a fast load never flashes it. The item now depends on `class-variance-authority`. Reinstall `spinner`.
+
 ### Fixed
 
 - `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.

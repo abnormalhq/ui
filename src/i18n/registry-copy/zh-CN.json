@@ -305,7 +305,7 @@
   },
   "spinner": {
     "title": "加载指示器",
-    "description": "使用当前文字颜色旋转的小圆环。"
+    "description": "使用当前文字颜色旋转的小圆环，以及 LoadingState：圆环加一行说明，居中显示在它所占位的区域里。"
   },
   "stat": {
     "title": "统计数据",
