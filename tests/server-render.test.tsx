@@ -3,7 +3,7 @@
  * before any client code runs.
  */
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Alert } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogAction } from "@/components/ui/alert-dialog";

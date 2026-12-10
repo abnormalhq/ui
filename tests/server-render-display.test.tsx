@@ -3,7 +3,7 @@
  * any client code runs. Most of these items have no "use client" at all, so this is all they ever render.
  */
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { encode } from "uqr";
 import { Badge, BadgeCount, BadgeDot } from "@/components/ui/badge";

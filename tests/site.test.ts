@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { groups } from "~/groups.ts";
 import { type CodeLang, highlight, tokenClasses } from "~/highlight.ts";
 import { closestItems } from "~/search.ts";

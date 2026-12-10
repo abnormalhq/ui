@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import { act, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,7 +28,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 const button = (name: string) => {
@@ -40,7 +40,7 @@ const button = (name: string) => {
 };
 
 test("a loading Button stops activation, as a link too, and lets it through again when done", async () => {
-  const onClick = mock.fn();
+  const onClick = vi.fn();
   const { container, rerender } = await mount(
     <Button loading render={<a href="#next" onClick={onClick} />}>
       Continue
@@ -50,16 +50,16 @@ test("a loading Button stops activation, as a link too, and lets it through agai
   assert.equal(link.getAttribute("aria-disabled"), "true");
   const blocked = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
   await act(async () => void link.dispatchEvent(blocked));
-  assert.equal(onClick.mock.callCount(), 0);
+  assert.equal(onClick.mock.calls.length, 0);
   assert.equal(blocked.defaultPrevented, true);
 
   await rerender(<Button render={<a href="#next" onClick={onClick} />}>Continue</Button>);
   await click(container.querySelector("a")!);
-  assert.equal(onClick.mock.callCount(), 1);
+  assert.equal(onClick.mock.calls.length, 1);
 });
 
 test("a disabled Button given a render element is aria-disabled and stops activation, like a loading one", async () => {
-  const onClick = mock.fn();
+  const onClick = vi.fn();
   const link = (disabled: boolean) => (
     <Button disabled={disabled} render={<a href="#next" onClick={onClick} />}>
       Continue
@@ -73,13 +73,13 @@ test("a disabled Button given a render element is aria-disabled and stops activa
   assert.equal(anchor.querySelector('[data-slot="spinner"]') === null, true);
   const blocked = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
   await act(async () => void anchor.dispatchEvent(blocked));
-  assert.equal(onClick.mock.callCount(), 0);
+  assert.equal(onClick.mock.calls.length, 0);
   assert.equal(blocked.defaultPrevented, true);
 
   await rerender(link(false));
   assert.equal(container.querySelector("a")!.getAttribute("aria-disabled") === null, true);
   await click(container.querySelector("a")!);
-  assert.equal(onClick.mock.callCount(), 1);
+  assert.equal(onClick.mock.calls.length, 1);
 
   // A native button is disabled by the attribute alone.
   await rerender(<Button disabled>Save</Button>);
@@ -127,7 +127,7 @@ test("a Progress bar scales to its max, and sweeps without a value", async () =>
 });
 
 test("a LinkRow runs the row's own onClick first and stays put when it prevents the default", async () => {
-  const navigate = mock.fn();
+  const navigate = vi.fn();
   const clicks: boolean[] = [];
   await mount(
     <Table>
@@ -151,12 +151,12 @@ test("a LinkRow runs the row's own onClick first and stays put when it prevents 
   const cell = (text: string) => [...document.querySelectorAll("td")].find((td) => td.textContent === text)!;
   await click(cell("one"));
   assert.deepEqual(
-    navigate.mock.calls.map(({ arguments: args }) => args),
+    navigate.mock.calls.map((args) => args),
     [["/one"]],
   );
   await click(cell("two"));
   assert.deepEqual(clicks, [true]);
-  assert.equal(navigate.mock.callCount(), 1);
+  assert.equal(navigate.mock.calls.length, 1);
 });
 
 test("a Tooltip works with no provider around it", async () => {
@@ -187,7 +187,7 @@ test("an uncontrolled Switch toggles, and submits like a checkbox", async () => 
 });
 
 test("a controlled Switch reports the change and waits for its owner", async () => {
-  const onCheckedChange = mock.fn();
+  const onCheckedChange = vi.fn();
   const { container } = await mount(
     <form>
       <Switch name="notify" value="email" checked={false} onCheckedChange={onCheckedChange} aria-label="Notify" />
@@ -196,7 +196,7 @@ test("a controlled Switch reports the change and waits for its owner", async () 
   );
   await click(button("Notify"));
   assert.deepEqual(
-    onCheckedChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onCheckedChange.mock.calls.map(([value]) => [value]),
     [[true]],
   );
   assert.equal(button("Notify").getAttribute("aria-checked"), "false");
@@ -206,7 +206,7 @@ test("a controlled Switch reports the change and waits for its owner", async () 
 });
 
 test("Enter flips a Switch and leaves a Checkbox alone, and neither submits the form around it", async () => {
-  const onSubmit = mock.fn((event: SubmitEvent) => event.preventDefault());
+  const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
   const { container } = await mount(
     <form>
       <Switch name="ipv6" aria-label="IPv6" />
@@ -221,19 +221,19 @@ test("Enter flips a Switch and leaves a Checkbox alone, and neither submits the 
     });
   await enter(button("IPv6"));
   await enter(container.querySelector('[role="checkbox"]')!);
-  assert.equal(onSubmit.mock.callCount(), 0);
+  assert.equal(onSubmit.mock.calls.length, 0);
   assert.equal(button("IPv6").getAttribute("aria-checked"), "true");
   assert.equal(container.querySelector('[role="checkbox"]')!.getAttribute("aria-checked"), "false");
   // The form still submits from its own button.
   await click(button("Save"));
-  assert.equal(onSubmit.mock.callCount(), 1);
+  assert.equal(onSubmit.mock.calls.length, 1);
 });
 
 /** UI SDK resets a switch a task after the form's reset event, once the page has had its say. */
 const afterReset = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
 
 test("a form reset puts an uncontrolled Switch back to its default, and its form data with it", async () => {
-  const onCheckedChange = mock.fn();
+  const onCheckedChange = vi.fn();
   const settings = (digestDefault: boolean) => (
     <>
       <form id="settings">
@@ -266,9 +266,9 @@ test("a form reset puts an uncontrolled Switch back to its default, and its form
   await afterReset();
   assert.deepEqual(shown(), ["false", "true", "false"]);
   assert.deepEqual(submitted(), ["notify"]);
-  assert.equal(onCheckedChange.mock.callCount(), 2);
-  assert.equal(onCheckedChange.mock.calls[1]!.arguments[0], false);
-  assert.equal((onCheckedChange.mock.calls[1]!.arguments[1] as { reason?: string }).reason, "reset");
+  assert.equal(onCheckedChange.mock.calls.length, 2);
+  assert.equal(onCheckedChange.mock.calls[1]![0], false);
+  assert.equal((onCheckedChange.mock.calls[1]![1] as { reason?: string }).reason, "reset");
 
   // A reset lands on the default the page renders now, such as the value an action saved.
   await rerender(settings(true));
@@ -357,7 +357,7 @@ test("a Switch still submits what it shows after React resets the form of a fini
 });
 
 test("rowClickHandler opens the row, but not from its buttons, other mouse buttons or a text selection", async () => {
-  const activate = mock.fn();
+  const activate = vi.fn();
   await mount(
     <Table>
       <TableBody>
@@ -373,16 +373,16 @@ test("rowClickHandler opens the row, but not from its buttons, other mouse butto
   );
   const cell = [...document.querySelectorAll("td")].find(({ textContent }) => textContent === "hello@example.com")!;
   await click(cell);
-  assert.equal(activate.mock.callCount(), 1);
+  assert.equal(activate.mock.calls.length, 1);
 
   await click(button("Copy"));
   await click(document.querySelector("[data-row-ignore]")!);
   await click(cell, { button: 1 });
-  assert.equal(activate.mock.callCount(), 1);
+  assert.equal(activate.mock.calls.length, 1);
 
-  mock.method(window, "getSelection", () => ({ toString: () => "hello" }));
+  vi.spyOn(window, "getSelection").mockImplementation(() => ({ toString: () => "hello" }) as Selection);
   await click(cell);
-  assert.equal(activate.mock.callCount(), 1);
+  assert.equal(activate.mock.calls.length, 1);
 });
 
 test("a Table marks hidden content to the right and a scrolled header", async () => {
@@ -495,11 +495,11 @@ test("the copy button reports a failed copy instead of throwing", async () => {
   const clipboard = (value: unknown) => Object.defineProperty(navigator, "clipboard", { configurable: true, value });
   const status = () => document.querySelector('[role="status"]')?.textContent;
 
-  const writeText = mock.fn(async () => {});
+  const writeText = vi.fn(async () => {});
   clipboard({ writeText });
   await mount(copy("pnpm dlx shadcn@latest add @abnormal/button"));
   await click(button("Copy"));
-  assert.deepEqual(writeText.mock.calls[0]?.arguments, ["pnpm dlx shadcn@latest add @abnormal/button"]);
+  assert.deepEqual(writeText.mock.calls[0], ["pnpm dlx shadcn@latest add @abnormal/button"]);
   assert.equal(status(), "Copied");
   await mounted.pop()!.unmount();
 
@@ -516,7 +516,7 @@ test("the copy button reports a failed copy instead of throwing", async () => {
 });
 
 test("without text the copy button copies the code beside it, line breaks included", async () => {
-  const writeText = mock.fn(async () => {});
+  const writeText = vi.fn(async () => {});
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
   // A highlighted block: token spans with <br> between the lines, as src/highlight.ts writes them.
   const html = '<span class="sk-keyword">const</span><span> a = 1;</span><br><span>a &lt; 2;</span><br>';
@@ -529,13 +529,13 @@ test("without text the copy button copies the code beside it, line breaks includ
     </div>,
   );
   await click(button("Copy"));
-  assert.deepEqual(writeText.mock.calls[0]?.arguments, ["const a = 1;\na < 2;\n"]);
+  assert.deepEqual(writeText.mock.calls[0], ["const a = 1;\na < 2;\n"]);
   await mounted.pop()!.unmount();
 
   // Nothing to copy beside it: a failed copy, not an empty clipboard.
   await mount(<CopyButton label="Copy" copiedLabel="Copied" failedLabel="Copy failed" />);
   await click(button("Copy"));
-  assert.equal(writeText.mock.callCount(), 1);
+  assert.equal(writeText.mock.calls.length, 1);
   assert.equal(document.querySelector('[role="status"]')?.textContent, "Copy failed");
 });
 
@@ -547,9 +547,9 @@ test("the copy button does nothing when a copy settles after it has gone", async
   await click(button("Copy"));
   await mounted.pop()!.unmount();
 
-  const setTimeout = mock.method(globalThis, "setTimeout");
+  const setTimeout = vi.spyOn(globalThis, "setTimeout");
   await act(async () => settle());
-  assert.equal(setTimeout.mock.calls.filter(({ arguments: [, delay] }) => delay === 1500).length, 0);
+  assert.equal(setTimeout.mock.calls.filter(([, delay]) => delay === 1500).length, 0);
 });
 
 /** Escape, the way a keyboard sends it, at the document. */
@@ -574,14 +574,14 @@ const pressOutside = async () => {
 };
 
 test("a GuardedDialog closes by Escape, an outside press and its close button, but not while pending", async () => {
-  const onOpenChange = mock.fn();
+  const onOpenChange = vi.fn();
   const dialog = (pending: boolean) => (
     <GuardedDialog open onOpenChange={onOpenChange} pending={pending} closeLabel="Close">
       <DialogTitle>Rename mailbox</DialogTitle>
       <DialogDescription>The old name bounces.</DialogDescription>
     </GuardedDialog>
   );
-  const asked = () => onOpenChange.mock.calls.map(({ arguments: args }) => args[0]);
+  const asked = () => onOpenChange.mock.calls.map((args) => args[0]);
   const { rerender } = await mount(dialog(false));
 
   // Each way out works while idle, so the silence below is the guard's doing.
@@ -602,7 +602,7 @@ test("a GuardedDialog closes by Escape, an outside press and its close button, b
 });
 
 test("a GuardedDialog passes its root props and the change details on", async () => {
-  const onOpenChange = mock.fn();
+  const onOpenChange = vi.fn();
   const outside = document.createElement("button");
   outside.textContent = "Kept";
   document.body.append(outside);
@@ -629,10 +629,10 @@ test("a GuardedDialog passes its root props and the change details on", async ()
       }
       outside.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
     });
-    assert.equal(onOpenChange.mock.callCount(), 0);
+    assert.equal(onOpenChange.mock.calls.length, 0);
 
     await pressEscape();
-    const [open, details] = onOpenChange.mock.calls[0]!.arguments as [boolean, { reason: string }];
+    const [open, details] = onOpenChange.mock.calls[0]! as [boolean, { reason: string }];
     assert.equal(open, false);
     assert.equal(details.reason, "escape-key");
   } finally {
@@ -648,22 +648,22 @@ const confirmProps = {
 };
 
 test("a ConfirmDialog without pending closes itself on confirm and on cancel", async () => {
-  const onOpenChange = mock.fn();
-  const onConfirm = mock.fn();
+  const onOpenChange = vi.fn();
+  const onConfirm = vi.fn();
   await mount(<ConfirmDialog open onOpenChange={onOpenChange} onConfirm={onConfirm} {...confirmProps} />);
-  const asked = () => onOpenChange.mock.calls.map(({ arguments: args }) => args[0]);
+  const asked = () => onOpenChange.mock.calls.map((args) => args[0]);
 
   await click(button("Delete"));
-  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(onConfirm.mock.calls.length, 1);
   assert.deepEqual(asked(), [false]);
   await click(button("Keep"));
-  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(onConfirm.mock.calls.length, 1);
   assert.deepEqual(asked(), [false, false]);
 });
 
 test("a ConfirmDialog given pending leaves closing to its caller, and cannot be closed while pending", async () => {
-  const onOpenChange = mock.fn();
-  const onConfirm = mock.fn();
+  const onOpenChange = vi.fn();
+  const onConfirm = vi.fn();
   const dialog = (pending: boolean) => (
     <ConfirmDialog open onOpenChange={onOpenChange} onConfirm={onConfirm} pending={pending} {...confirmProps} />
   );
@@ -671,8 +671,8 @@ test("a ConfirmDialog given pending leaves closing to its caller, and cannot be 
 
   // Confirming starts the work and the dialog stays for it.
   await click(button("Delete"));
-  assert.equal(onConfirm.mock.callCount(), 1);
-  assert.equal(onOpenChange.mock.callCount(), 0);
+  assert.equal(onConfirm.mock.calls.length, 1);
+  assert.equal(onOpenChange.mock.calls.length, 0);
 
   await rerender(dialog(true));
   assert.equal(button("Delete").disabled, true);
@@ -681,20 +681,20 @@ test("a ConfirmDialog given pending leaves closing to its caller, and cannot be 
   await click(button("Delete"));
   await click(button("Keep"));
   await pressEscape();
-  assert.equal(onConfirm.mock.callCount(), 1);
-  assert.equal(onOpenChange.mock.callCount(), 0);
+  assert.equal(onConfirm.mock.calls.length, 1);
+  assert.equal(onOpenChange.mock.calls.length, 0);
 
   // Done: the caller may close it, and so may the user.
   await rerender(dialog(false));
   await click(button("Keep"));
   assert.deepEqual(
-    onOpenChange.mock.calls.map(({ arguments: args }) => args[0]),
+    onOpenChange.mock.calls.map((args) => args[0]),
     [false],
   );
 });
 
 test("a ConfirmButton asks first, and runs the action only on confirm", async () => {
-  const onConfirm = mock.fn();
+  const onConfirm = vi.fn();
   await mount(
     <ConfirmButton onConfirm={onConfirm} buttonLabel="Delete mailbox" {...confirmProps}>
       ×
@@ -707,11 +707,11 @@ test("a ConfirmButton asks first, and runs the action only on confirm", async ()
   assert.equal(asking(), true);
   await click(button("Keep"));
   assert.equal(asking(), false);
-  assert.equal(onConfirm.mock.callCount(), 0);
+  assert.equal(onConfirm.mock.calls.length, 0);
 
   await click(button("Delete mailbox"));
   await click(button("Delete"));
-  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(onConfirm.mock.calls.length, 1);
   assert.equal(asking(), false);
 });
 
@@ -724,7 +724,7 @@ test("a destructive ConfirmDialog marks itself and fills its confirm button", as
 });
 
 test("a ConfirmDialog with confirmText waits for that exact text, and starts empty on every opening", async () => {
-  const onConfirm = mock.fn();
+  const onConfirm = vi.fn();
   const dialog = (open: boolean) => (
     <ConfirmDialog
       open={open}
@@ -749,12 +749,12 @@ test("a ConfirmDialog with confirmText waits for that exact text, and starts emp
   await type("acm");
   assert.equal(button("Delete").disabled, true);
   await click(button("Delete"));
-  assert.equal(onConfirm.mock.callCount(), 0);
+  assert.equal(onConfirm.mock.calls.length, 0);
 
   await type("acme");
   assert.equal(button("Delete").disabled, false);
   await click(button("Delete"));
-  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(onConfirm.mock.calls.length, 1);
 
   await rerender(dialog(false));
   await rerender(dialog(true));
@@ -763,7 +763,7 @@ test("a ConfirmDialog with confirmText waits for that exact text, and starts emp
 });
 
 test("Enter in a matching confirmText field confirms once and closes a ConfirmButton's dialog, like a click", async () => {
-  const onConfirm = mock.fn();
+  const onConfirm = vi.fn();
   await mount(
     <ConfirmButton onConfirm={onConfirm} confirmText="acme" confirmTextLabel="Type acme to confirm" {...confirmProps}>
       Remove
@@ -776,14 +776,14 @@ test("Enter in a matching confirmText field confirms once and closes a ConfirmBu
       field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     });
   await press();
-  assert.equal(onConfirm.mock.callCount(), 0);
+  assert.equal(onConfirm.mock.calls.length, 0);
 
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "acme");
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await press();
-  assert.equal(onConfirm.mock.callCount(), 1);
+  assert.equal(onConfirm.mock.calls.length, 1);
   assert.equal(document.querySelector('[data-slot="input"]') === null, true);
 });
 
@@ -811,8 +811,8 @@ test("useOpenCount counts opens, not closes or re-renders", async () => {
 });
 
 test("the search input's clear button empties the box as typing would, and gives way to the hint", async () => {
-  const onChange = mock.fn();
-  const onClear = mock.fn();
+  const onChange = vi.fn();
+  const onClear = vi.fn();
   function Search() {
     const [query, setQuery] = useState("abnormalhq.com");
     return (
@@ -835,8 +835,8 @@ test("the search input's clear button empties the box as typing would, and gives
   assert.equal(container.querySelector("kbd") === null, true);
 
   await click(button("Clear"));
-  assert.deepEqual(onChange.mock.calls[0]?.arguments, [""]);
-  assert.equal(onClear.mock.callCount(), 1);
+  assert.deepEqual(onChange.mock.calls[0], [""]);
+  assert.equal(onClear.mock.calls.length, 1);
   assert.equal(input.value, "");
   assert.equal(document.activeElement, input);
   // An empty box has nothing to clear: the hint takes the corner.
@@ -882,7 +882,7 @@ test("a form reset puts an uncontrolled search input's clear button back in step
 });
 
 test("the search input attaches the caller's ref once, not on every keystroke", async () => {
-  const ref = mock.fn();
+  const ref = vi.fn();
   function Search() {
     const [query, setQuery] = useState("");
     return (
@@ -903,7 +903,7 @@ test("the search input attaches the caller's ref once, not on every keystroke", 
   });
   assert.equal(input.value, "ada");
   assert.deepEqual(
-    ref.mock.calls.map(({ arguments: [element] }) => element),
+    ref.mock.calls.map(([element]) => element),
     [input],
   );
 });
