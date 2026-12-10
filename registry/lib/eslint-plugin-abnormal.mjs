@@ -371,9 +371,11 @@ export function* classCandidates(text) {
       continue;
     }
     if (start < 0) start = index;
-    // An escaped character never opens, closes or splits anything.
-    if (char === "\\") index++;
-    else if (quote) quote = char === quote ? "" : quote;
+    // An escaped character never opens, closes or splits anything. Whitespace is never escaped: a class list splits on
+    // it whatever comes before, so a backslash before a space ends the class there.
+    if (char === "\\") {
+      if (!/\s/.test(text[index + 1] ?? "")) index++;
+    } else if (quote) quote = char === quote ? "" : quote;
     else if (char === "'" || char === '"') quote = char;
     else if (char === "[" || char === "(") depth++;
     else if ((char === "]" || char === ")") && depth > 0) depth--;
