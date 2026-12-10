@@ -1071,3 +1071,32 @@ test("a controlled SidePane waits for its owner, and starts folded from defaultC
   assert.equal(pane.dataset.side, "end");
   assert.ok(document.querySelector('button[aria-label="Show filters"]'));
 });
+
+test("the sidebar passes its element to the caller's ref and runs the cleanup that ref returned", async () => {
+  const seen: (HTMLElement | null)[] = [];
+  const cleanup = mock.fn();
+  const withCleanup = await render(
+    sidebar({
+      ref: (node: HTMLElement | null) => {
+        seen.push(node);
+        return cleanup;
+      },
+    }),
+  );
+  assert.equal(seen[0], column());
+  await withCleanup.unmount();
+  assert.equal(cleanup.mock.callCount(), 1);
+  assert.deepEqual(seen.length, 1, "a ref that returned a cleanup is not called with null");
+
+  const plain: (HTMLElement | null)[] = [];
+  const withoutCleanup = await render(sidebar({ ref: (node: HTMLElement | null) => void plain.push(node) }));
+  await withoutCleanup.unmount();
+  assert.equal(plain.length, 2);
+  assert.equal(plain[1], null);
+
+  const object = { current: null as HTMLElement | null };
+  const withObject = await render(sidebar({ ref: object }));
+  assert.equal(object.current, column());
+  await withObject.unmount();
+  assert.equal(object.current, null);
+});

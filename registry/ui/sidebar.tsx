@@ -211,11 +211,19 @@ class ColumnMotion extends React.Component<{ column: React.RefObject<HTMLElement
 function SidebarColumn({ className, ref, children, ...props }: React.ComponentProps<"aside">) {
   const { collapsed } = useSidebar();
   const column = React.useRef<HTMLElement | null>(null);
+  // Returns a cleanup, so React calls it on detach instead of calling the ref with null: a caller's callback ref then
+  // gets its own cleanup run if it returned one, and null otherwise, as it would on the <aside> itself.
   const setRef = React.useCallback(
-    (node: HTMLElement | null) => {
+    (node: HTMLElement) => {
       column.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
+      const cleanup = typeof ref === "function" ? ref(node) : undefined;
+      if (ref && typeof ref !== "function") ref.current = node;
+      return () => {
+        column.current = null;
+        if (typeof cleanup === "function") cleanup();
+        else if (typeof ref === "function") ref(null);
+        else if (ref) ref.current = null;
+      };
     },
     [ref],
   );

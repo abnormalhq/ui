@@ -38,7 +38,11 @@ jobs:
         with:
           persist-credentials: false
       # Every project that calls this pins pnpm in its root package.json's packageManager, which this reads.
+      # The pnpm version comes from packageManager in the project's own package.json, which need not be at the root
+      # (nodus keeps its web app in web/); working-directory does not reach an action.
       - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: ${{ inputs.working-directory }}/package.json
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.14.0
