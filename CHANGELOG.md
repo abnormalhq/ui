@@ -8,7 +8,12 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Added
 
+- `spinner`: `LoadingState`, the stand-in for a list, panel, dialog or page while its content loads: the spinner and one line, centered in the region (`default`, stacked, filling a flex column with a 160px floor) or in one centered row (`compact`, for a popover list or a card's body). It is a polite live region and fades in after 200ms, so a fast load never flashes it. The item now depends on `class-variance-authority`. Reinstall `spinner`.
 - `eslint-plugin`: `eslint/oxlint-next.mjs`, the Oxlint config of the rules `eslint-config-next` core-web-vitals and TypeScript turn on (React, its hooks and compiler rules, jsx-a11y, Next.js, typescript-eslint's recommended set). A project's `oxlint.config.ts` lists it under `extends` and keeps only its own rules, instead of a copy of those 76. Reinstall `eslint-plugin`.
+
+### Changed
+
+- `empty-state`: the `default` variant takes the height left in a flex column (`flex-1`) and centers its content in it (`justify-center`), the same place a `LoadingState` sits, so a list that turns out empty does not jump from the middle to the top. In a block parent it looks as before. In a flex row it now also grows across the row's free width, and in a box taller than its content (a stretched grid cell, a flex row's item) its content now sits in the middle instead of at the top; pass `className="flex-none justify-start"` to keep the old layout there. Reinstall `empty-state`.
 
 ### Fixed
 

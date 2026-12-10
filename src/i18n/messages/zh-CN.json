@@ -771,7 +771,9 @@
       "largestAttachment": "最大附件"
     },
     "spinner": {
-      "saving": "正在保存"
+      "saving": "正在保存",
+      "loadingMailboxes": "正在加载邮箱…",
+      "searching": "正在搜索…"
     },
     "stat": {
       "sent": "已发送",
