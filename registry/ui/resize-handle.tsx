@@ -80,14 +80,19 @@ function ResizeHandle({
     const frame = requestAnimationFrame(() => setMeasured(Math.round(measure())));
     return () => cancelAnimationFrame(frame);
   });
-  const remeasure = React.useEffectEvent(() => {
-    if (measure) setMeasured(Math.round(measure()));
+  // The observer reads the latest `measure` through a ref rather than useEffectEvent, which React added only in 19.2.
+  const latestMeasure = React.useRef(measure);
+  React.useEffect(() => {
+    latestMeasure.current = measure;
   });
   const measures = measure !== undefined;
   React.useEffect(() => {
     const container = node.current?.parentElement;
     if (value !== null || !measures || !container || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => remeasure());
+    const observer = new ResizeObserver(() => {
+      const read = latestMeasure.current;
+      if (read) setMeasured(Math.round(read()));
+    });
     observer.observe(container);
     return () => observer.disconnect();
   }, [value, measures]);
