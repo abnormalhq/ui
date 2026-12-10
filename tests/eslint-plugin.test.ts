@@ -392,6 +392,8 @@ test("no-deprecated-colors reports whole classes and changes nothing", () => {
   );
   // A backslash before a space does not join the classes on either side of it.
   assert.deepEqual(reported('const w = cn("\\\\ bg-brand");'), [[1, 18, "bg-brand"]]);
+  // A no-break space is part of a class (a class attribute splits on ASCII whitespace only), so nothing here is bg-brand.
+  assert.deepEqual(reported('const n = cn("x\\u00a0bg-brand");'), []);
   // In JSX an attribute's backslash is just a character.
   assert.deepEqual(reported('const v = <p className="a\\n bg-brand" />;'), [[1, 29, "bg-brand"]]);
 

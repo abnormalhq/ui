@@ -352,6 +352,9 @@ export function deprecatedColorClass(token) {
   return { name, replacement: token.slice(0, at) + next + token.slice(at + utility.length) };
 }
 
+// The whitespace a class attribute splits on (HTML's ASCII whitespace): a no-break space is part of a class, not between two.
+const CLASS_SPACE = /[ \t\n\f\r]/;
+
 /**
  * Each whole class in a string, with its index. Whitespace and quotes split classes only outside brackets and
  * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
@@ -364,7 +367,7 @@ export function* classCandidates(text) {
   let start = -1;
   for (let index = 0; index <= text.length; index++) {
     const char = text[index];
-    const separates = char === undefined || (depth === 0 && /[\s"'`]/.test(char));
+    const separates = char === undefined || (depth === 0 && (CLASS_SPACE.test(char) || /["'`]/.test(char)));
     if (separates) {
       if (start >= 0) yield [start, text.slice(start, index)];
       start = -1;
@@ -374,7 +377,7 @@ export function* classCandidates(text) {
     // An escaped character never opens, closes or splits anything. Whitespace is never escaped: a class list splits on
     // it whatever comes before, so a backslash before a space ends the class there.
     if (char === "\\") {
-      if (!/\s/.test(text[index + 1] ?? "")) index++;
+      if (!CLASS_SPACE.test(text[index + 1] ?? "")) index++;
     } else if (quote) quote = char === quote ? "" : quote;
     else if (char === "'" || char === '"') quote = char;
     else if (char === "[" || char === "(") depth++;
