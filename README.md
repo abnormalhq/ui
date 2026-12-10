@@ -168,7 +168,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-`pnpm check` runs Oxlint, the type check and the tests. `oxlint.config.ts` sets the rules the projects run on their installed copies (the ones `eslint-config-next` core-web-vitals and TypeScript turn on, so React's hooks and compiler rules and jsx-a11y, plus a few type-aware rules through `oxlint-tsgolint`), so a problem in an item fails here before a project reinstalls it. The `eslint-plugin` item's rules run in it as a JS plugin, and its CSS rule through `registry/lib/lint-css.mjs`, since Oxlint reads no CSS; the plugin's tests still drive ESLint's `Linter`, the API the rules are written against, and one test runs them through Oxlint. Oxfmt formats the repository (`pnpm format`, `pnpm format:check`). Commits run lint-staged (Oxlint and Oxfmt on the staged files) and commitlint, as in the website and mail, and Dependabot proposes dependency updates weekly.
+`pnpm check` runs Oxlint, the type check and the tests. `oxlint.config.ts` sets the rules the projects run on their installed copies: it extends `registry/lib/oxlint-next.mjs` (the ones `eslint-config-next` core-web-vitals and TypeScript turn on, so React's hooks and compiler rules and jsx-a11y), which the `eslint-plugin` item installs as `eslint/oxlint-next.mjs` for the projects to extend too, plus a few type-aware rules through `oxlint-tsgolint`, so a problem in an item fails here before a project reinstalls it. The `eslint-plugin` item's rules run in it as a JS plugin, and its CSS rule through `registry/lib/lint-css.mjs`, since Oxlint reads no CSS; the plugin's tests still drive ESLint's `Linter`, the API the rules are written against, and one test runs them through Oxlint. Oxfmt formats the repository (`pnpm format`, `pnpm format:check`). Commits run lint-staged (Oxlint and Oxfmt on the staged files) and commitlint, as in the website and mail, and Dependabot proposes dependency updates weekly.
 
 GitHub's [supported-ecosystem documentation](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories) warns that pnpm 12's default two-document lockfile prevents dependency-graph alerts and security updates (version PRs still work). The [pnpm lockfile documentation](https://pnpm.io/lockfile) describes `pmOnFail: ignore` as the one-document option. In `pnpm-workspace.yaml` it keeps this lockfile to one document. It disables pnpm's manager self-bootstrap, so Corepack selects the manifest pin locally and `pnpm/action-setup` reads the same pin in CI.
 
@@ -213,33 +213,15 @@ Static assets can't vary on a request header, so negotiation needs the Worker. `
 
 The site and the registry share one Cloudflare Worker (`wrangler.jsonc`), served at `ui.abnormalhq.com`. `next build` exports every page to `out/` with the registry JSON and fonts, and all of it is served as static assets. The Worker runs only on `/` and `/components/*`, and only chooses which file to serve: it never renders.
 
-Every push to `main` deploys from GitHub Actions, as in mail. CI (`.github/workflows/ci.yml`) runs `pnpm cf:build` on pull requests and `main` with no Cloudflare credentials; when it passes for a push to `main`, `.github/workflows/deploy.yml` builds `main`'s latest commit again (`pnpm build`) and runs `pnpm cf:deploy`. If any step fails nothing is deployed, and the last good version keeps serving. Only `main`'s latest commit deploys, one deployment at a time, so re-running an older commit's CI cannot roll the site back. A manual run (**Actions → Deploy → Run workflow** on `main`) redeploys `main`'s latest commit once CI has passed for it; to stop deployments for a while, disable the workflow under **Actions → Deploy → ⋯ → Disable workflow**.
+Every push to `main` deploys from GitHub Actions, as in mail. CI (`.github/workflows/ci.yml`) runs `pnpm cf:build` on pull requests and `main` with no Cloudflare credentials; when it passes for a push to `main`, `.github/workflows/deploy.yml` (the shared `deploy-worker` workflow of abnormalhq/.github) builds `main`'s latest commit again (`pnpm build`) and runs `pnpm cf:deploy`. If any step fails nothing is deployed, and the last good version keeps serving. Only `main`'s latest commit deploys, one deployment at a time, so re-running an older commit's CI cannot roll the site back. A manual run (**Actions → Deploy → Run workflow** on `main`) redeploys `main`'s latest commit once CI has passed for it; to stop deployments for a while, disable the workflow under **Actions → Deploy → ⋯ → Disable workflow**.
 
 Projects keep their own copy of each item, so a deploy changes nothing until a project reinstalls with `--overwrite`.
 
-The workflow uses the `abnormalhq` organization secret `CLOUDFLARE_API_TOKEN`, the account API token mail deploys with (mail's `docs/deployment.md`, "Moving from Workers Builds"), whose repository access must include this repository. It needs **Workers Scripts → Edit** and **Workers Routes → Edit** on `abnormalhq.com`, which mail's deployment already uses. The account ID is not secret and is in the workflow.
+The workflow uses the `abnormalhq` organization secret `CLOUDFLARE_API_TOKEN`, the account API token mail deploys with (mail's `docs/deployment.md`), whose repository access must include this repository. It needs **Workers Scripts → Edit** and **Workers Routes → Edit** on `abnormalhq.com`, which mail's deployment already uses. The account ID is not secret and is in the workflow.
 
-### Moving from Workers Builds
+### Rolling back
 
-Until the cutover the Worker was deployed by Cloudflare Workers Builds. In one sitting, or every push deploys twice:
-
-1. Add this repository to the repository access of the organization secret `CLOUDFLARE_API_TOKEN`.
-2. Disconnect the repository under **Settings → Builds** of the `abnormalhq-ui` Worker (keep the Worker, its domain and its settings), then merge the workflow to `main`: the merge's CI starts the first deployment.
-3. Check the run (or start one by hand on `main`), `https://ui.abnormalhq.com` and a registry item such as `https://ui.abnormalhq.com/r/button.json`.
-
-### Workers Builds settings (the way back)
-
-To go back, disable the workflow, let a run already in progress finish, and connect `abnormalhq/ui` to the `abnormalhq-ui` Worker again, with `main` as the production branch, `/` as the root directory and builds for other branches turned off:
-
-- Build command: `pnpm install --frozen-lockfile && pnpm cf:build`
-- Deploy command: `pnpm cf:deploy`
-
-| Variable                  | Value | Why                                                  |
-| ------------------------- | ----- | ---------------------------------------------------- |
-| `SKIP_DEPENDENCY_INSTALL` | `1`   | Skips the default install in favor of the frozen one |
-| `NEXT_TELEMETRY_DISABLED` | `1`   | Turns off Next.js build telemetry                    |
-
-The pnpm version comes from `packageManager` in `package.json`: Workers Builds and `pnpm/action-setup` both read it, so no `PNPM_VERSION` build variable is set.
+Every deployment is a Worker version: to go back, use **Workers & Pages → abnormalhq-ui → Deployments → Rollback** in the Cloudflare dashboard (or `pnpm exec wrangler rollback`), then fix `main`. The Worker is not connected to Cloudflare Workers Builds, and must not be, or every push deploys twice. The pnpm version comes from `packageManager` in `package.json`, which `pnpm/action-setup` reads.
 
 ## License
 

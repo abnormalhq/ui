@@ -6,6 +6,10 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+### Added
+
+- `eslint-plugin`: `eslint/oxlint-next.mjs`, the Oxlint config of the rules `eslint-config-next` core-web-vitals and TypeScript turn on (React, its hooks and compiler rules, jsx-a11y, Next.js, typescript-eslint's recommended set). A project's `oxlint.config.ts` lists it under `extends` and keeps only its own rules, instead of a copy of those 76. Reinstall `eslint-plugin`.
+
 ### Fixed
 
 - `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.
