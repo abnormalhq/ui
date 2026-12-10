@@ -6,6 +6,10 @@ Each entry names the items it touches, because a project installs items one by o
 
 ## [Unreleased]
 
+### Fixed
+
+- `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.
+
 ## [0.7.2] - 2026-12-07
 
 ### Fixed

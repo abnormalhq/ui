@@ -493,7 +493,9 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
       onValueChange={onValueChange}
     />,
   );
-  assert.equal(handle.hasAttribute("aria-valuenow"), false);
+  // Measured for assistive technology, in the next frame, while the layout decides the size.
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "240");
   assert.equal(handle.hasAttribute("aria-valuemax"), false);
   await press(handle, "ArrowDown");
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [216]);
