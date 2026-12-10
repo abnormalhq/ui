@@ -38,6 +38,7 @@ function ResizeHandle({
   className,
   onKeyDown,
   onDoubleClick,
+  ref,
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "aria-label" | "onChange" | "role"> & {
   /** The handle's name, such as "Resize the message list". */
@@ -68,15 +69,43 @@ function ResizeHandle({
   const clamp = (size: number, top: number) => Math.round(Math.min(top, Math.max(min, size)));
   const current = () => value ?? measure?.() ?? min;
   // A focusable separator has to carry its value (WAI-ARIA): while the layout decides the size, the handle shows the size
-  // `measure` reads in the frame after each render (once the layout has it) and when it takes focus. Setting the same
-  // number again does not render again. The effect has no dependencies on purpose: the layout can change the size while
-  // `value` and `measure` stay the same (a stable callback reading a width that changed).
+  // `measure` reads in the frame after each render (once the layout has it), when it takes focus and whenever the
+  // element it sits in changes size, which CSS can do without rendering the handle (a window or a container resized).
+  // Setting the same number again does not render again. The frame effect has no dependencies on purpose: the layout
+  // can change the size while `value` and `measure` stay the same (a stable callback reading a width that changed).
   const [measured, setMeasured] = React.useState<number | null>(null);
+  const node = React.useRef<HTMLDivElement | null>(null);
   React.useEffect(() => {
     if (value !== null || !measure) return;
     const frame = requestAnimationFrame(() => setMeasured(Math.round(measure())));
     return () => cancelAnimationFrame(frame);
   });
+  const remeasure = React.useEffectEvent(() => {
+    if (measure) setMeasured(Math.round(measure()));
+  });
+  const measures = measure !== undefined;
+  React.useEffect(() => {
+    const container = node.current?.parentElement;
+    if (value !== null || !measures || !container || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => remeasure());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [value, measures]);
+  // Returns a cleanup, so on detach a caller's callback ref gets its own cleanup, or null, as it would on the element.
+  const setRef = React.useCallback(
+    (element: HTMLDivElement) => {
+      node.current = element;
+      const cleanup = typeof ref === "function" ? ref(element) : undefined;
+      if (ref && typeof ref !== "function") ref.current = element;
+      return () => {
+        node.current = null;
+        if (typeof cleanup === "function") cleanup();
+        else if (typeof ref === "function") ref(null);
+        else if (ref) ref.current = null;
+      };
+    },
+    [ref],
+  );
 
   const { dragging, handlers } = usePointerDrag({
     start: (event) => {
@@ -106,6 +135,7 @@ function ResizeHandle({
 
   return (
     <div
+      ref={setRef}
       role="separator"
       tabIndex={0}
       aria-label={label}

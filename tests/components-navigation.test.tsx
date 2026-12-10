@@ -518,11 +518,36 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
   await rerender(sizedHandle());
   await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
   assert.equal(handle.getAttribute("aria-valuenow"), "320");
+  // A resize of the element the handle sits in, which renders nothing, is measured too.
+  const observed: { callback?: () => void; target?: Element } = {};
+  const original = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class {
+    constructor(callback: () => void) {
+      observed.callback = callback;
+    }
+    observe(target: Element) {
+      observed.target = target;
+    }
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  try {
+    // Wrapped, the handle mounts afresh and observes its new container.
+    await rerender(<div data-testid="container">{sizedHandle()}</div>);
+    const wrapped = document.querySelector<HTMLElement>('[role="separator"]')!;
+    assert.ok(observed.target === document.querySelector('[data-testid="container"]'));
+    sized.height = 280;
+    await act(async () => observed.callback?.());
+    assert.equal(wrapped.getAttribute("aria-valuenow"), "280");
+  } finally {
+    globalThis.ResizeObserver = original;
+  }
   sized.height = 240;
-  await press(handle, "ArrowDown");
+  const current = document.querySelector<HTMLElement>('[role="separator"]')!;
+  await press(current, "ArrowDown");
   assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [216]);
   // No limit, so End has nowhere to go.
-  assert.equal(await press(handle, "End"), false);
+  assert.equal(await press(current, "End"), false);
 });
 
 test("a ResizeHandle follows a drag from where it started, and commits once at the end", async () => {
