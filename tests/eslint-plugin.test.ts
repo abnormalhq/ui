@@ -364,6 +364,32 @@ test("no-deprecated-colors reports whole classes and changes nothing", () => {
     [1, 48, "[&[data-x='y']]:bg-brand"],
   ]);
 
+  // A quoted bracket or parenthesis inside an arbitrary value is content, so the class after it is read on its own.
+  assert.deepEqual(reported("const q = cn(\"before:content-['('] bg-brand before:content-[')'] bg-info\");"), [
+    [1, 36, "bg-brand"],
+    [1, 66, "bg-info"],
+  ]);
+
+  // Escapes are read for what they stand for: \n and \t separate classes, and the report points at the source.
+  assert.deepEqual(
+    reported(
+      [
+        'const s = "bg-brand\\ntext-info";',
+        "const t = `bg-surface\\tp-2 ${x} bg-\\x62rand`;",
+        'const u = "bg-\\u{62}rand";',
+      ].join("\n"),
+    ),
+    [
+      [1, 12, "bg-brand"],
+      [1, 22, "text-info"],
+      [2, 12, "bg-surface"],
+      [2, 33, "bg-brand"],
+      [3, 12, "bg-brand"],
+    ],
+  );
+  // In JSX an attribute's backslash is just a character.
+  assert.deepEqual(reported('const v = <p className="a\\n bg-brand" />;'), [[1, 29, "bg-brand"]]);
+
   // Half a class that run-time text completes is left alone; a whole class beside it is not.
   assert.deepEqual(
     reported(
