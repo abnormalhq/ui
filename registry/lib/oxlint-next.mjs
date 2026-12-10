@@ -5,8 +5,9 @@
  *
  * A project extends it from its oxlint.config.ts and adds only what is its own (type-aware rules, the registry's
  * rules, restricted imports, ignore patterns); a rule set there replaces the one here, except the four rules of the
- * TypeScript override below, which only an override with the same `files` replaces. Oxlint does not inherit `env` through
- * `extends`, so the project repeats it:
+ * TypeScript override below, which only a project override replaces, and only for the files its `files` match (an override
+ * for .ts files alone leaves them on in .tsx, .mts and .cts files). Oxlint does not inherit `env` through `extends`, so the
+ * project repeats it:
  *
  *   import { defineConfig } from "oxlint";
  *   import next from "./eslint/oxlint-next.mjs";

@@ -496,7 +496,8 @@ const noDeprecatedColors = {
      * something else than the parser's value) the report covers the whole node.
      */
     function checkValue(node, source, value, offset, joinedStart, joinedEnd, template) {
-      if (typeof value !== "string") return;
+      // The same guards as check's, before decoding, so a long string with an escape is not decoded only to be skipped.
+      if (typeof value !== "string" || value.length > 4000 || !value.includes("-")) return;
       if (source === value) return check(node, value, offset, joinedStart, joinedEnd);
       const decoded = decodeSource(source, template);
       const at = decoded?.text === value ? decoded.at : null;
