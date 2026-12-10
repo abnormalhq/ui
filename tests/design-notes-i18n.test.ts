@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { designNotes } from "~/notes.ts";
 import { localizedDesignNotes } from "~/i18n/design-notes.ts";
 

@@ -1,7 +1,7 @@
 import { render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { act, type ComponentType } from "react";
 import axe from "axe-core";
 

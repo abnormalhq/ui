@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { Calendar } from "@/components/ui/calendar";
@@ -31,7 +31,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 /** A key the way a keyboard sends it to the focused element; returns whether the component took it. */
@@ -83,8 +83,8 @@ const one = <T extends Element = HTMLElement>(selector: string, root: ParentNode
 const texts = (selector: string) => [...document.querySelectorAll(selector)].map(({ textContent }) => textContent);
 
 test("an InputOTP is one labelled field that keeps only the characters of a code", async () => {
-  const onValueChange = mock.fn();
-  const onComplete = mock.fn();
+  const onValueChange = vi.fn();
+  const onComplete = vi.fn();
   const { container } = await mount(
     <form>
       <InputOTP
@@ -120,21 +120,21 @@ test("an InputOTP is one labelled field that keeps only the characters of a code
     ["1", "2", "3", "", "", ""],
   );
   assert.equal(new FormData(container.querySelector("form")!).get("code"), "123");
-  assert.equal(onComplete.mock.callCount(), 0);
+  assert.equal(onComplete.mock.calls.length, 0);
 
   // The last character completes the code once, and more than fits is turned away.
   await type(input, "123456");
   await type(input, "1234567");
   assert.equal(input.value, "123456");
   assert.deepEqual(
-    onComplete.mock.calls.map(({ arguments: args }) => args),
+    onComplete.mock.calls.map((args) => args),
     [["123456"]],
   );
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["123456"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), ["123456"]);
 });
 
 test("a paste into an InputOTP fills the code and drops the separators", async () => {
-  const onComplete = mock.fn();
+  const onComplete = vi.fn();
   const { container, rerender } = await mount(
     <InputOTP defaultValue="111111" aria-label="Code" onComplete={onComplete} />,
   );
@@ -147,7 +147,7 @@ test("a paste into an InputOTP fills the code and drops the separators", async (
   };
   assert.equal(await paste("987-654"), true);
   assert.equal(input.value, "987654");
-  assert.equal(onComplete.mock.callCount(), 1);
+  assert.equal(onComplete.mock.calls.length, 1);
   // A shorter paste lands where the caret is, as in any text field: here an empty one.
   await rerender(<InputOTP key="empty" aria-label="Code" />);
   input = one<HTMLInputElement>("input", container);
@@ -179,19 +179,19 @@ test("an InputOTP lights the box that takes the next character, and can take let
 });
 
 test("a controlled InputOTP shows what its owner holds", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(<InputOTP value="12" onValueChange={onValueChange} aria-label="Code" />);
   const input = one<HTMLInputElement>("input", container);
   await type(input, "123");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onValueChange.mock.calls.map(([value]) => [value]),
     [["123"]],
   );
   assert.equal(input.value, "12");
 });
 
 test("a Slider's thumb is the slider: named, valued, and moved by the keyboard", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <Slider
       defaultValue={[20]}
@@ -230,11 +230,11 @@ test("a Slider's thumb is the slider: named, valued, and moved by the keyboard",
   assert.equal(now(), "5");
   await press(thumb, "End");
   assert.equal(now(), "50");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [[50]]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [[50]]);
 });
 
 test("a press on a Slider's track moves the thumb there", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <Slider defaultValue={[20]} max={50} aria-label="Mailbox quota" onValueChange={onValueChange} />,
   );
@@ -259,7 +259,7 @@ test("a press on a Slider's track moves the thumb there", async () => {
   await pointer("pointerdown");
   await pointer("pointerup");
   assert.equal(thumb.value, "45");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [[45]]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [[45]]);
 });
 
 test("a range Slider names each thumb with the labels it is given", async () => {
@@ -304,7 +304,7 @@ test("a form reset leaves a controlled InputOTP's input on the code its owner ho
   assert.equal(one<HTMLInputElement>("input", container).value, "123456");
 });
 
-const palette = (props: Partial<React.ComponentProps<typeof Command>> = {}, onSelect = mock.fn()) => (
+const palette = (props: Partial<React.ComponentProps<typeof Command>> = {}, onSelect = vi.fn()) => (
   <Command {...props}>
     <CommandInput label="Search commands" placeholder="Type a command" />
     <CommandList>
@@ -359,7 +359,7 @@ test("a Command is a combobox field that controls a listbox and points at the hi
 });
 
 test("a Command moves the highlight with the arrows, past disabled options and around the ends", async () => {
-  const onSelect = mock.fn();
+  const onSelect = vi.fn();
   await mount(palette({}, onSelect));
   const input = one<HTMLInputElement>('[role="combobox"]');
   const active = () => document.getElementById(input.getAttribute("aria-activedescendant") ?? "")?.textContent;
@@ -378,26 +378,26 @@ test("a Command moves the highlight with the arrows, past disabled options and a
 
   assert.equal(await press(input, "Enter"), true);
   assert.deepEqual(
-    onSelect.mock.calls.map(({ arguments: args }) => args),
+    onSelect.mock.calls.map((args) => args),
     [["Settings"]],
   );
   // Enter that confirms an input method's composition is not a choice.
   await press(input, "Enter", { isComposing: true });
-  assert.equal(onSelect.mock.callCount(), 1);
+  assert.equal(onSelect.mock.calls.length, 1);
   // Safari can deliver it after compositionend, with isComposing false but the keyCode of a composition key.
   await press(input, "Enter", { keyCode: 229 });
-  assert.equal(onSelect.mock.callCount(), 1);
+  assert.equal(onSelect.mock.calls.length, 1);
 
   // A click chooses too; a disabled option does not.
   await click(one('[role="option"][aria-disabled="true"]'));
-  assert.equal(onSelect.mock.callCount(), 1);
+  assert.equal(onSelect.mock.calls.length, 1);
   await click([...document.querySelectorAll('[role="option"]')][1]!);
-  assert.deepEqual(onSelect.mock.calls.at(-1)?.arguments, ["Archive"]);
+  assert.deepEqual(onSelect.mock.calls.at(-1), ["Archive"]);
 });
 
 test("typing in a Command filters by value and keywords, and says so when nothing matches", async () => {
-  const onSearchChange = mock.fn();
-  const onSelect = mock.fn();
+  const onSearchChange = vi.fn();
+  const onSelect = vi.fn();
   await mount(palette({ onSearchChange }, onSelect));
   const input = one<HTMLInputElement>('[role="combobox"]');
   // An option the search leaves out stays in the list, hidden.
@@ -416,7 +416,7 @@ test("typing in a Command filters by value and keywords, and says so when nothin
   assert.deepEqual(options(), ["Compose"], "a keyword, whatever the case");
   await type(input, "set  ings");
   assert.deepEqual(options(), ["Settings"], "every word, in any order");
-  assert.deepEqual(onSearchChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["set  ings"]);
+  assert.deepEqual(onSearchChange.mock.calls.at(-1)?.slice(0, 1), ["set  ings"]);
 
   await type(input, "zzz");
   assert.deepEqual(options(), []);
@@ -425,7 +425,7 @@ test("typing in a Command filters by value and keywords, and says so when nothin
   assert.equal(status.textContent, "No command matches");
   assert.equal(status.closest('[role="listbox"]') === null, true);
   await press(input, "Enter");
-  assert.equal(onSelect.mock.callCount(), 0, "Enter with nothing to choose chooses nothing");
+  assert.equal(onSelect.mock.calls.length, 0, "Enter with nothing to choose chooses nothing");
 
   await type(input, "");
   assert.equal(options().length, 4);
@@ -497,8 +497,8 @@ test("a Command that does not filter shows what the page renders, and takes anot
 });
 
 test("two Command options of one value each run their own onSelect", async () => {
-  const first = mock.fn();
-  const second = mock.fn();
+  const first = vi.fn();
+  const second = vi.fn();
   await mount(
     <Command>
       <CommandInput label="Search people" />
@@ -516,11 +516,11 @@ test("two Command options of one value each run their own onSelect", async () =>
   assert.ok(firstOption && two);
   assert.notEqual(firstOption.id, two.id);
   await click(two);
-  assert.equal(second.mock.callCount(), 1);
-  assert.equal(first.mock.callCount(), 0);
+  assert.equal(second.mock.calls.length, 1);
+  assert.equal(first.mock.calls.length, 0);
   await click(firstOption);
-  assert.equal(first.mock.callCount(), 1);
-  assert.equal(second.mock.callCount(), 1);
+  assert.equal(first.mock.calls.length, 1);
+  assert.equal(second.mock.calls.length, 1);
 });
 
 const regions = [
@@ -538,7 +538,7 @@ const comboboxProps = {
 const trigger = () => one<HTMLButtonElement>('[data-slot="combobox-trigger"]');
 
 test("a Combobox is a button that opens a search field over a listbox, and submits its value", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <Combobox {...comboboxProps} name="region" defaultValue="us-west" onValueChange={onValueChange} id="region" />
@@ -571,7 +571,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
   await press(input, "ArrowDown");
   await press(input, "Enter");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onValueChange.mock.calls.map(([value]) => [value]),
     [["us-east"]],
   );
   assert.equal(document.querySelector('[role="dialog"]') === null, true, "choosing closes the popover");
@@ -580,7 +580,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
 });
 
 test("a Combobox shows its placeholder and empty message, and clears only when clearable", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const combobox = (clearable: boolean) => (
     <Combobox {...comboboxProps} clearable={clearable} onValueChange={onValueChange} aria-label="Region" />
   );
@@ -601,7 +601,7 @@ test("a Combobox shows its placeholder and empty message, and clears only when c
   await click(one('[role="option"]'));
   assert.equal(trigger().textContent, "Frankfurt");
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onValueChange.mock.calls.map(([value]) => [value]),
     [["eu-central"]],
   );
 
@@ -609,7 +609,7 @@ test("a Combobox shows its placeholder and empty message, and clears only when c
   await click(trigger());
   await click(one('[role="option"]'));
   assert.equal(trigger().textContent, "Choose a region");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [null]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [null]);
 });
 
 const calendarProps = { locale: "en-GB", previousLabel: "Previous month", nextLabel: "Next month" };
@@ -647,7 +647,7 @@ test("a Calendar is a grid named by its month, with one tab stop and every day n
 });
 
 test("a Calendar moves by day, week, month and year from the keyboard, turning the page at the edges", async () => {
-  const onMonthChange = mock.fn();
+  const onMonthChange = vi.fn();
   await mount(
     <Calendar {...calendarProps} today="2026-11-10" defaultValue="2026-11-18" onMonthChange={onMonthChange} />,
   );
@@ -676,7 +676,7 @@ test("a Calendar moves by day, week, month and year from the keyboard, turning t
   await act(async () => day("2026-11-30").focus());
   assert.equal(await go("ArrowDown"), "2026-12-07");
   assert.equal(caption(), "December 2026");
-  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-12"]);
+  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.slice(0, 1), ["2026-12"]);
   // Other keys are left to the page.
   assert.equal(await press(document.activeElement!, "a"), false);
 });
@@ -703,7 +703,7 @@ test("a Calendar leaves the focus alone after a key that moved nowhere", async (
 });
 
 test("a Calendar chooses on click, and keeps days outside its range unavailable but reachable", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <Calendar
       {...calendarProps}
@@ -716,7 +716,7 @@ test("a Calendar chooses on click, and keeps days outside its range unavailable 
   );
   await click(day("2026-11-11"));
   assert.deepEqual(
-    onValueChange.mock.calls.map(({ arguments: [value] }) => [value]),
+    onValueChange.mock.calls.map(([value]) => [value]),
     [["2026-11-11"]],
   );
   assert.equal(day("2026-11-11").closest("td")!.getAttribute("aria-selected"), "true");
@@ -728,7 +728,7 @@ test("a Calendar chooses on click, and keeps days outside its range unavailable 
   // A day `isDateDisabled` names stays focusable, so the arrows are never trapped and it is announced; the keyboard
   // never reaches a day past min or max.
   assert.equal(day("2026-11-12").hasAttribute("tabindex"), true);
-  assert.equal(onValueChange.mock.callCount(), 1);
+  assert.equal(onValueChange.mock.calls.length, 1);
 
   // The keyboard stops at the first and last day, and the month buttons at their months.
   await act(async () => day("2026-11-04").focus());
@@ -759,9 +759,9 @@ test("a Calendar speaks the locale it is given and starts the week where it is t
 });
 
 test("a Calendar marks the browser's today when the page passes none", async () => {
-  mock.timers.enable({ apis: ["Date"], now: new Date(2026, 10, 10, 9) });
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 10, 9) });
   await mount(<Calendar {...calendarProps} />);
-  mock.timers.reset();
+  vi.useRealTimers();
   assert.equal(caption(), "November 2026");
   assert.equal(day("2026-11-10").getAttribute("aria-current"), "date");
   assert.equal(day("2026-11-10").tabIndex, 0);
@@ -815,8 +815,8 @@ test("month arithmetic keeps a year below 100 instead of moving it to the 1900s"
 });
 
 test("a read-only InputOTP ignores a paste, as it ignores typing", async () => {
-  const onValueChange = mock.fn();
-  const onComplete = mock.fn();
+  const onValueChange = vi.fn();
+  const onComplete = vi.fn();
   const { container } = await mount(
     <InputOTP defaultValue="111111" readOnly aria-label="Code" onValueChange={onValueChange} onComplete={onComplete} />,
   );
@@ -825,8 +825,8 @@ test("a read-only InputOTP ignores a paste, as it ignores typing", async () => {
   Object.defineProperty(event, "clipboardData", { value: { getData: () => "987654" } });
   await act(async () => void input.dispatchEvent(event));
   assert.equal(input.value, "111111");
-  assert.equal(onValueChange.mock.callCount(), 0);
-  assert.equal(onComplete.mock.callCount(), 0);
+  assert.equal(onValueChange.mock.calls.length, 0);
+  assert.equal(onComplete.mock.calls.length, 0);
 });
 
 test("a Calendar names its Gregorian grid in Gregorian words, whatever calendar the locale prefers", async () => {
@@ -934,10 +934,10 @@ const place = (cell: HTMLElement) => {
   if (start && end) return undefined;
   return start ? "start" : end ? "end" : cell.hasAttribute("data-range-middle") ? "middle" : undefined;
 };
-const lastRange = (spy: { mock: { calls: { arguments: unknown[] }[] } }) => spy.mock.calls.at(-1)?.arguments[0];
+const lastRange = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.at(-1)?.[0];
 
 test("a range Calendar takes its two ends in either order, and marks every day between them selected", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(<Calendar {...calendarProps} mode="range" today="2026-11-10" onValueChange={onValueChange} />);
   const grid = one('[role="grid"]');
   assert.equal(grid.getAttribute("aria-multiselectable"), "true");
@@ -965,11 +965,11 @@ test("a range Calendar takes its two ends in either order, and marks every day b
   assert.deepEqual(lastRange(onValueChange), { from: "2026-11-24", to: "2026-11-24" });
   assert.deepEqual(selectedDays(), ["2026-11-24"]);
   assert.equal(place(day("2026-11-24")), undefined);
-  assert.equal(onValueChange.mock.callCount(), 4);
+  assert.equal(onValueChange.mock.calls.length, 4);
 });
 
 test("a range Calendar previews the range under the pointer and under the keyboard focus", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <Calendar
       {...calendarProps}
@@ -992,7 +992,7 @@ test("a range Calendar previews the range under the pointer and under the keyboa
     ["start", "middle", "end"],
   );
   // A preview is not a choice: nothing was reported past the first end.
-  assert.equal(onValueChange.mock.callCount(), 1);
+  assert.equal(onValueChange.mock.calls.length, 1);
   // Backwards too.
   await hover(day("2026-11-16"));
   assert.deepEqual(previewDays(), ["2026-11-16", "2026-11-17", "2026-11-18"]);
@@ -1024,7 +1024,7 @@ test("a range Calendar previews the range under the pointer and under the keyboa
 });
 
 test("a range Calendar keeps to min, max and the days that cannot be chosen, for both ends", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <Calendar
       {...calendarProps}
@@ -1037,7 +1037,7 @@ test("a range Calendar keeps to min, max and the days that cannot be chosen, for
     />,
   );
   for (const date of ["2026-11-02", "2026-11-12", "2026-11-28"]) await click(day(date));
-  assert.equal(onValueChange.mock.callCount(), 0);
+  assert.equal(onValueChange.mock.calls.length, 0);
   await click(day("2026-11-10"));
   for (const date of ["2026-11-12", "2026-11-28"]) await click(day(date));
   assert.deepEqual(lastRange(onValueChange), { from: "2026-11-10", to: null });
@@ -1052,7 +1052,7 @@ test("a range Calendar keeps to min, max and the days that cannot be chosen, for
 });
 
 test("a controlled range Calendar shows what its owner holds, and opens on the month of its start", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { rerender } = await mount(
     <Calendar
       {...calendarProps}
@@ -1077,7 +1077,7 @@ const monthList = () => one<HTMLSelectElement>('select[aria-label="Month"]');
 const yearList = () => one<HTMLSelectElement>('select[aria-label="Year"]');
 
 test("a Calendar with month and year names jumps to any month from two lists, at the same height", async () => {
-  const onMonthChange = mock.fn();
+  const onMonthChange = vi.fn();
   const { container, rerender } = await mount(
     <Calendar {...jumpProps} today="2026-11-10" defaultValue="2026-11-18" onMonthChange={onMonthChange} />,
   );
@@ -1101,7 +1101,7 @@ test("a Calendar with month and year names jumps to any month from two lists, at
 
   await choose(monthList(), "2");
   assert.equal(caption(), "February 2026");
-  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["2026-02"]);
+  assert.deepEqual(onMonthChange.mock.calls.at(-1)?.slice(0, 1), ["2026-02"]);
   await choose(yearList(), "2031");
   assert.equal(caption(), "February 2031");
   assert.equal(yearList().options[0]!.textContent, "2021", "the list moves with the year on show");
@@ -1169,7 +1169,7 @@ const field = (label: string) => one<HTMLInputElement>(`input[aria-label="${labe
 const period = (form: HTMLFormElement) => [new FormData(form).get("from"), new FormData(form).get("to")];
 
 test("a DatePicker takes a typed date, submits it as ISO text and hands it to the page", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <DatePicker {...datePickerProps} name="renewal" aria-label="Renewal" onValueChange={onValueChange} />
@@ -1181,15 +1181,15 @@ test("a DatePicker takes a typed date, submits it as ISO text and hands it to th
 
   await enter(dateInput(), "19/11/2026");
   assert.equal(new FormData(form).get("renewal"), "2026-11-19");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-19"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), ["2026-11-19"]);
 
   await enter(dateInput(), "");
   assert.equal(new FormData(form).get("renewal"), "");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [""]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), [""]);
 });
 
 test("a DatePicker's calendar button opens the month of its date, and a day chosen there fills the field", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <DatePicker {...datePickerProps} defaultValue="2026-11-18" aria-label="Renewal" onValueChange={onValueChange} />,
   );
@@ -1202,12 +1202,12 @@ test("a DatePicker's calendar button opens the month of its date, and a day chos
   await click(day("2026-11-24"));
   await settle();
   assert.equal(dateInput().value, "24/11/2026");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-24"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), ["2026-11-24"]);
   assert.equal(dateTrigger().getAttribute("aria-expanded"), "false");
 });
 
 test("a clearable DatePicker empties from the button under its calendar", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <DatePicker
       {...datePickerProps}
@@ -1226,11 +1226,11 @@ test("a clearable DatePicker empties from the button under its calendar", async 
   );
   await settle();
   assert.equal(dateInput().value, "");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [""]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), [""]);
 });
 
 test("a DateRangePicker names its two fields, submits both ends and hands back both or nothing", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <DateRangePicker
@@ -1248,25 +1248,25 @@ test("a DateRangePicker names its two fields, submits both ends and hands back b
 
   await enter(field("To"), "20/11/2026");
   assert.deepEqual(period(form), ["2026-11-02", "2026-11-20"]);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: "2026-11-02", to: "2026-11-20" }]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), [{ from: "2026-11-02", to: "2026-11-20" }]);
 
   await reset(form);
   assert.deepEqual(period(form), ["2026-11-02", "2026-11-10"]);
 });
 
 test("a DateRangePicker's calendar takes the two ends in two presses, in either order", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(<DateRangePicker {...rangePickerProps} onValueChange={onValueChange} />);
   await click(dateTrigger());
   await click(day("2026-11-12"));
   await click(day("2026-11-05"));
   await settle();
   assert.deepEqual([field("From").value, field("To").value], ["05/11/2026", "12/11/2026"]);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: "2026-11-05", to: "2026-11-12" }]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), [{ from: "2026-11-05", to: "2026-11-12" }]);
 });
 
 test("a DateRangePicker that allows it keeps one end on its own", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <DateRangePicker
@@ -1284,7 +1284,7 @@ test("a DateRangePicker that allows it keeps one end on its own", async () => {
   const form = one<HTMLFormElement>("form", container);
   await enter(field("From"), "10/11/2026");
   assert.deepEqual(period(form), ["2026-11-10", ""]);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, [{ from: "2026-11-10", to: null }]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), [{ from: "2026-11-10", to: null }]);
   // Each end has its own calendar button, named by the page.
   assert.deepEqual(
     [...document.querySelectorAll('[data-slot="date-picker-trigger"]')].map((button) =>
@@ -1295,7 +1295,7 @@ test("a DateRangePicker that allows it keeps one end on its own", async () => {
 });
 
 test("a TimePicker is a box of hour and minute segments that submits the time as text", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <TimePicker locale="en-GB" name="at" defaultValue="22:00" aria-label="Quiet from" onValueChange={onValueChange} />
@@ -1317,7 +1317,7 @@ test("a TimePicker is a box of hour and minute segments that submits the time as
   const hour = one<HTMLInputElement>('input[data-type="hour"]');
   await press(hour, "ArrowUp");
   assert.equal(new FormData(form).get("at"), "23:00");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["23:00"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), ["23:00"]);
 
   await reset(form);
   assert.equal(new FormData(form).get("at"), "22:00");
@@ -1455,8 +1455,8 @@ test("a Combobox and a DatePicker follow the form their form attribute names, an
 });
 
 test("a form reset leaves a controlled Combobox and DatePicker to their owner, named or not", async () => {
-  const onRegion = mock.fn();
-  const onDate = mock.fn();
+  const onRegion = vi.fn();
+  const onDate = vi.fn();
   const { container } = await mount(
     <form>
       <Combobox
@@ -1477,7 +1477,7 @@ test("a form reset leaves a controlled Combobox and DatePicker to their owner, n
   );
   await reset(one<HTMLFormElement>("form", container));
   assert.deepEqual([trigger().textContent, dateInput().value], ["Virginia", "19/11/2026"]);
-  assert.equal(onRegion.mock.callCount() + onDate.mock.callCount(), 0);
+  assert.equal(onRegion.mock.calls.length + onDate.mock.calls.length, 0);
 });
 
 const previousButton = () => one<HTMLButtonElement>('[data-slot="calendar-previous"]');
@@ -1490,7 +1490,7 @@ const tabStops = () =>
   );
 
 test("the keyboard and the month buttons of a Calendar stop at min and max, on a day that can be chosen", async () => {
-  const onMonthChange = mock.fn();
+  const onMonthChange = vi.fn();
   await mount(
     <Calendar
       {...calendarProps}
@@ -1528,7 +1528,7 @@ test("the keyboard and the month buttons of a Calendar stop at min and max, on a
   await click(previousButton());
   assert.equal(caption(), "October 2026");
   assert.deepEqual(
-    onMonthChange.mock.calls.map(({ arguments: args }) => args[0]),
+    onMonthChange.mock.calls.map((args) => args[0]),
     ["2026-12", "2026-10"],
   );
 
@@ -1577,7 +1577,7 @@ test("day and month arithmetic stops at the first and last day of a four-digit y
 });
 
 test("a form reset puts an uncontrolled InputOTP back on its default, unless the page cancels it", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const ref = { current: null as HTMLInputElement | null };
   const fields = (cancel: boolean, disabled = false) => (
     <form
@@ -1606,7 +1606,7 @@ test("a form reset puts an uncontrolled InputOTP back on its default, unless the
   await settle();
   assert.deepEqual([input.value, boxes()], ["12", "12"]);
   // The reset is not a change the person made, and a controlled field stays with its owner.
-  assert.equal(onValueChange.mock.callCount(), 1);
+  assert.equal(onValueChange.mock.calls.length, 1);
   assert.equal(held.value, "654321");
 
   // Disabled, as a browser resets a disabled text field too.

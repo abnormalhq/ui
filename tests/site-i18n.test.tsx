@@ -1,7 +1,7 @@
 import { render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { afterEach, test } from "node:test";
+import { afterEach, test } from "vitest";
 import { act } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { SiteNav } from "~/components/site-nav";
