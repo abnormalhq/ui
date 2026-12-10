@@ -13,7 +13,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
-- `empty-state`: the `default` variant takes the height left in a flex column (`flex-1`) and centers its content in it (`justify-center`), the same place a `LoadingState` sits, so a list that turns out empty does not jump from the middle to the top. Outside a flex column it looks as before. Reinstall `empty-state`.
+- `empty-state`: the `default` variant takes the height left in a flex column (`flex-1`) and centers its content in it (`justify-center`), the same place a `LoadingState` sits, so a list that turns out empty does not jump from the middle to the top. In a block parent it looks as before. In a flex row it now also grows across the row's free width, and in a box taller than its content (a stretched grid cell, a flex row's item) its content now sits in the middle instead of at the top; pass `className="flex-none justify-start"` to keep the old layout there. Reinstall `empty-state`.
 
 ### Fixed
 
