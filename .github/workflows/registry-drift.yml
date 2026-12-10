@@ -34,7 +34,7 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.working-directory }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # The pnpm version comes from packageManager: in the package.json beside components.json when that one names it
@@ -52,10 +52,10 @@ jobs:
             file="$PROJECT/package.json"
           fi
           echo "file=$file" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@v6.1.1
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: ${{ steps.manifest.outputs.file }}
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@v7
         with:
           node-version: 26.14.0
       - name: Compare the installed copies with the registry
