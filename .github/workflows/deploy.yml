@@ -5,7 +5,7 @@ name: Deploy
 # does the same. The build writes the registry JSON, then the static export into out/, which pnpm cf:deploy uploads with
 # src/worker.ts.
 #
-# To stop deployments for a while, disable this workflow under Actions (README, "Deploy").
+# To stop deployments for a while, disable this workflow under Actions (docs/deployment.md).
 on:
   workflow_run:
     workflows: [CI]
@@ -45,7 +45,7 @@ jobs:
       # CI has already run pnpm cf:build (checks, this build and a dry-run deploy) on this commit, so only the build is repeated.
       build: pnpm build
       timeout-minutes: 10
-      docs: README, "Deploy"
+      docs: docs/deployment.md
       # Asked after the upload: a 5xx or no answer for two minutes fails the run, so a broken release does not pass silently.
       live-urls: https://ui.abnormalhq.com/
     secrets:
