@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, hover, render, unhover } from "./support/render.tsx";
+import { click, hover, render, unhover, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import { act, useRef, useState } from "react";
 import { LanguagePicker } from "@/components/ui/language-picker";
 import { NavTab, NavTabs } from "@/components/ui/nav-tabs";
@@ -26,16 +26,7 @@ import { useSidebar } from "@/components/ui/use-sidebar";
 import { SidePane, SidePaneContent, SidePaneHeader, SidePaneTitle, SidePaneToggle } from "@/components/ui/side-pane";
 import FacetListDemo from "~/demos/facet-list";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 /**
  * Answers CSS.supports for the rest of a test. happy-dom hands out a new CSS object on every read of the global, so

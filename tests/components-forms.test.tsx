@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, render } from "./support/render.tsx";
+import { click, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import { act } from "react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -14,16 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Turnstile } from "@/components/ui/turnstile";
 import { useTurnstile } from "@/components/ui/use-turnstile";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 const one = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => {
   const element = root.querySelector<T>(selector);
