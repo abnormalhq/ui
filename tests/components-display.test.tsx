@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, hover as pointerOver, render, unhover } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import * as React from "react";
 import { act, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 const button = (name: string) => {
@@ -57,8 +57,8 @@ const button = (name: string) => {
 /** Makes every element of a kind report a box smaller than its content, as a cut-off one does in a browser. */
 function overflowing(axis: "width" | "height", value: boolean) {
   const [scroll, client] = axis === "width" ? ["scrollWidth", "clientWidth"] : ["scrollHeight", "clientHeight"];
-  mock.getter(HTMLElement.prototype, scroll as "scrollWidth", () => (value ? 200 : 100));
-  mock.getter(HTMLElement.prototype, client as "clientWidth", () => 100);
+  vi.spyOn(HTMLElement.prototype, scroll as "scrollWidth", "get").mockImplementation(() => (value ? 200 : 100));
+  vi.spyOn(HTMLElement.prototype, client as "clientWidth", "get").mockImplementation(() => 100);
 }
 
 test("a Field ties its label, control and hint together, and the error takes the hint's place", async () => {
@@ -114,7 +114,7 @@ test("a FieldControl reads a control that arrives as a lazy reference, as a serv
 });
 
 test("a SwitchField's name labels the switch and its line describes it, and a click on the name toggles it", async () => {
-  const onCheckedChange = mock.fn();
+  const onCheckedChange = vi.fn();
   const { container } = await mount(
     <SwitchField label="Weekly digest" description="Every Monday." onCheckedChange={onCheckedChange} />,
   );
@@ -124,13 +124,13 @@ test("a SwitchField's name labels the switch and its line describes it, and a cl
   assert.equal(document.getElementById(control.getAttribute("aria-describedby")!)?.textContent, "Every Monday.");
   await click(label);
   assert.equal(control.getAttribute("aria-checked"), "true");
-  assert.deepEqual(onCheckedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onCheckedChange.mock.calls[0]?.slice(0, 1), [true]);
 });
 
 test("choosing a menu's radio or checkbox item closes it, unless the item says to stay open", async () => {
-  const onOpenChange = mock.fn();
-  const onValueChange = mock.fn();
-  const onCheckedChange = mock.fn();
+  const onOpenChange = vi.fn();
+  const onValueChange = vi.fn();
+  const onCheckedChange = vi.fn();
   await mount(
     <DropdownMenu open onOpenChange={onOpenChange}>
       <DropdownMenuTrigger render={<button type="button" />}>View</DropdownMenuTrigger>
@@ -153,13 +153,13 @@ test("choosing a menu's radio or checkbox item closes it, unless the item says t
     assert.ok(match, `an item named ${name}`);
     return match;
   };
-  const closes = () => onOpenChange.mock.calls.filter(({ arguments: [open] }) => open === false).length;
+  const closes = () => onOpenChange.mock.calls.filter(([open]) => open === false).length;
 
   await click(item("Wrap lines"));
-  assert.equal(onCheckedChange.mock.callCount(), 1);
+  assert.equal(onCheckedChange.mock.calls.length, 1);
   assert.equal(closes(), 0);
   await click(item("Compact"));
-  assert.equal(onValueChange.mock.calls[0]?.arguments[0], "compact");
+  assert.equal(onValueChange.mock.calls[0]?.[0], "compact");
   assert.equal(closes(), 1);
   await click(item("Show previews"));
   assert.equal(closes(), 2);
@@ -317,7 +317,7 @@ function Selection({ total = 3, onClear }: { total?: number; onClear?: () => voi
 }
 
 test("a SelectionBar is a named toolbar whose checkbox shows none, some and all, and checks or clears every row", async () => {
-  const onClear = mock.fn();
+  const onClear = vi.fn();
   const { container } = await mount(<Selection onClear={onClear} />);
   const toolbar = container.querySelector('[role="toolbar"]')!;
   assert.equal(toolbar.getAttribute("aria-label"), "Selected messages");
@@ -339,7 +339,7 @@ test("a SelectionBar is a named toolbar whose checkbox shows none, some and all,
   assert.equal(status(), "3 selected");
 
   await click(button("Clear selection"));
-  assert.equal(onClear.mock.callCount(), 1);
+  assert.equal(onClear.mock.calls.length, 1);
   assert.equal(checkbox().getAttribute("aria-checked"), "false");
 });
 
@@ -378,7 +378,7 @@ test("a disabled SelectionBar disables its actions too, links included, and its 
 });
 
 test("a Tag's remove button carries the name it is given, and a Tag without onRemove has none", async () => {
-  const onRemove = mock.fn();
+  const onRemove = vi.fn();
   const { container } = await mount(
     <TagList aria-label="Domains">
       <li>
@@ -392,7 +392,7 @@ test("a Tag's remove button carries the name it is given, and a Tag without onRe
     </TagList>,
   );
   await click(button("Remove example.com"));
-  assert.equal(onRemove.mock.callCount(), 1);
+  assert.equal(onRemove.mock.calls.length, 1);
   assert.equal(container.querySelectorAll("button").length, 1);
 });
 
@@ -415,7 +415,7 @@ test("an ExpandableText offers its button only when the text runs past its lines
       </ExpandableText>,
     );
     assert.equal(short.container.querySelector("button") === null, true);
-    mock.restoreAll();
+    vi.restoreAllMocks();
 
     overflowing("height", true);
     const { container } = await mount(
@@ -450,7 +450,7 @@ test("a TruncatedText shows its tooltip only when the text was cut", async () =>
   await hoverFor(fits.container.querySelector('[data-slot="truncated-text"]')!);
   assert.equal(tooltip() === null, true);
   await mounted.pop()!.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 
   overflowing("width", true);
   const cut = await mount(<TruncatedText text="A subject far too long for its column" />);
@@ -462,14 +462,14 @@ test("a TruncatedText shows its tooltip only when the text was cut", async () =>
 // focus stop, and so no tooltip trigger without a name of its own, which UI SDK warns about in development.
 test("a TruncatedText leaves its span plain text, with nothing of a tooltip trigger on it", async () => {
   overflowing("width", true);
-  const warn = mock.method(console, "warn", () => {});
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const { container } = await mount(<TruncatedText text="A subject far too long for its column" />);
   await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
   const span = container.querySelector('[data-slot="truncated-text"]')!;
   for (const name of ["type", "aria-describedby", "aria-labelledby", "tabindex"])
     assert.equal(span.hasAttribute(name), false, name);
   assert.deepEqual(
-    warn.mock.calls.map((call) => String(call.arguments[0])).filter((text) => text.includes("accessible name")),
+    warn.mock.calls.map((call) => String(call[0])).filter((text) => text.includes("accessible name")),
     [],
   );
 });
@@ -587,7 +587,7 @@ test("a scroll around a HoverTooltip's words hides it at once, and a hover while
 });
 
 test("a CodeBlock's copy button copies its code, and its title names the block", async () => {
-  const writeText = mock.fn(async () => {});
+  const writeText = vi.fn(async () => {});
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
   const { container } = await mount(
     <CodeBlock title="Terminal" action={<CopyButton label="Copy" copiedLabel="Copied" failedLabel="Copy failed" />}>
@@ -598,7 +598,7 @@ test("a CodeBlock's copy button copies its code, and its title names the block",
   assert.equal(pre.getAttribute("role"), "region");
   assert.equal(document.getElementById(pre.getAttribute("aria-labelledby")!)?.textContent, "Terminal");
   await click(button("Copy"));
-  assert.deepEqual(writeText.mock.calls[0]?.arguments, ["brew install mail"]);
+  assert.deepEqual(writeText.mock.calls[0], ["brew install mail"]);
 });
 
 test("a Progress bar takes the tone of a meter near or at its limit", async () => {
@@ -622,7 +622,7 @@ test("a Progress bar that stopped or finished turns grey with tone=muted, and ke
 });
 
 test("a SelectionBar without onSelectAll has no checkbox, and keeps its count, actions and clear button", async () => {
-  const onClear = mock.fn();
+  const onClear = vi.fn();
   const bar = (selected: number) => (
     <SelectionBar
       label="Selected mailboxes"
@@ -644,7 +644,7 @@ test("a SelectionBar without onSelectAll has no checkbox, and keeps its count, a
   assert.equal(container.querySelector('[role="status"]')?.textContent, "2 selected");
   assert.ok(button("Suspend"));
   await click(button("Clear selection"));
-  assert.equal(onClear.mock.callCount(), 1);
+  assert.equal(onClear.mock.calls.length, 1);
 });
 
 test("an IconButton shows its label as the theme's tooltip, in the top layer, without repeating it as a description", async () => {
@@ -933,11 +933,11 @@ test("a tooltip whose trigger took focus from the pointer closes on a scroll, th
   assert.equal(open(), true);
   // Focus from a press, which is not focus-visible; a browser starts matching it only on a later key, like PageDown.
   const matches = Element.prototype.matches;
-  mock.method(Element.prototype, "matches", function (this: Element, selector: string) {
+  vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
     return selector === ":focus-visible" ? false : matches.call(this, selector);
   });
   await act(async () => hint.focus());
-  mock.restoreAll();
+  vi.restoreAllMocks();
   assert.equal(hint.matches(":focus-visible"), true);
   await act(async () => list.dispatchEvent(new Event("scroll")));
   assert.equal(open(), false);
@@ -1213,7 +1213,7 @@ test("a LabelTooltip leaves the child's own state and data-slot alone", async ()
 });
 
 test("a click on a tooltip does not reach what its trigger sits in", async () => {
-  const onRowClick = mock.fn();
+  const onRowClick = vi.fn();
   const { container } = await mount(
     <div role="presentation" onClick={onRowClick}>
       <LabelTooltip label="3 messages">
@@ -1224,11 +1224,11 @@ test("a click on a tooltip does not reach what its trigger sits in", async () =>
   await hover(container.querySelector('[data-testid="count"]')!);
   const content = document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')!;
   await act(async () => content.click());
-  assert.equal(onRowClick.mock.callCount(), 0);
+  assert.equal(onRowClick.mock.calls.length, 0);
 });
 
 test("a LabelTooltip whose label starts repeating the name keeps the same child element", async () => {
-  const mounts = mock.fn();
+  const mounts = vi.fn();
   function Child(props: React.ComponentProps<"button">) {
     // Counts how often React mounts the child, which a change in the tree around it would do again.
     React.useEffect(() => mounts(), []);
@@ -1248,7 +1248,7 @@ test("a LabelTooltip whose label starts repeating the name keeps the same child 
       <Child />
     </LabelTooltip>,
   );
-  assert.equal(mounts.mock.callCount(), 1);
+  assert.equal(mounts.mock.calls.length, 1);
 });
 
 test("a ToolbarButton's tooltip can say more than its name, such as the shortcut", async () => {
@@ -1339,12 +1339,12 @@ test("a TimeSeriesChart's arrow keys stop on every step, gaps and zero bars too,
   await press(svg, "ArrowRight");
   assert.equal(tooltip()?.textContent, "T2Delay—");
   // Escape closes the reading and leaves the chart focused; the arrows open it again.
-  const outer = mock.fn((event: KeyboardEvent) => event.key);
+  const outer = vi.fn((event: KeyboardEvent) => event.key);
   document.addEventListener("keydown", outer);
   await press(svg, "Escape");
   assert.equal(tooltip()?.hidden, true);
   assert.equal(document.activeElement, svg);
-  const escapes = () => outer.mock.calls.filter((call) => call.result === "Escape").length;
+  const escapes = () => outer.mock.results.filter((result) => result.value === "Escape").length;
   assert.equal(escapes(), 0);
   await press(svg, "ArrowRight");
   assert.equal(tooltip()?.hidden, false);
@@ -1378,7 +1378,7 @@ test("a TimeSeriesChart's arrow keys stop on every step, gaps and zero bars too,
 });
 
 test("inside a dialog, Escape closes a chart's reading before the dialog", async () => {
-  const onOpenChange = mock.fn();
+  const onOpenChange = vi.fn();
   await mount(
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false}>
@@ -1403,9 +1403,9 @@ test("inside a dialog, Escape closes a chart's reading before the dialog", async
   assert.equal(document.querySelector<HTMLElement>(".ts-chart-tooltip")?.hidden, false);
   await press();
   assert.equal(document.querySelector<HTMLElement>(".ts-chart-tooltip")?.hidden, true);
-  assert.equal(onOpenChange.mock.callCount(), 0);
+  assert.equal(onOpenChange.mock.calls.length, 0);
   await press();
-  assert.deepEqual(onOpenChange.mock.calls[0]?.arguments.slice(0, 1), [false]);
+  assert.deepEqual(onOpenChange.mock.calls[0]?.slice(0, 1), [false]);
 });
 
 test("a TimeSeriesChart's arrow keys go on from the step the pointer last pointed at", async () => {

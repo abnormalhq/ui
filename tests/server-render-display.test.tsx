@@ -3,7 +3,7 @@
  * any client code runs. Most of these items have no "use client" at all, so this is all they ever render.
  */
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { encode } from "uqr";
 import { Badge, BadgeCount, BadgeDot } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import { ChartLegend, Sparkline, TimeSeriesChart } from "@/components/ui/chart";
 import { CodeBlock } from "@/components/ui/code-block";
 import { DescriptionDetails, DescriptionItem, DescriptionList } from "@/components/ui/description-list";
 import { EmptyState, EmptyStateTitle } from "@/components/ui/empty-state";
+import { LoadingState } from "@/components/ui/spinner";
 import { ItemListRow } from "@/components/ui/item-list";
 import { NotFound, NotFoundTitle } from "@/components/ui/not-found";
 import { Kbd, KbdCombo } from "@/components/ui/kbd";
@@ -717,4 +718,24 @@ test("a product's favicon is its ProductMark on a light tab strip and the glyph 
     // Centered: the offsets put the middle of the 20px grid's drawn box at the canvas's center, within rounding.
     assert.ok(x > -1 && y > -1 && x < 6 && y < 6, product);
   }
+});
+
+test("a LoadingState is a centered live region with the spinner before its words", () => {
+  const block = renderToStaticMarkup(<LoadingState>Loading mailboxes…</LoadingState>);
+  assert.match(block, /^<div data-slot="loading-state" data-variant="default" role="status" aria-live="polite"/);
+  assert.match(block, /class="[^"]*items-center[^"]*justify-center[^"]*flex-1 flex-col/);
+  assert.match(
+    block,
+    /<span data-slot="spinner" aria-hidden="true"[^>]*><\/span><span[^>]*>Loading mailboxes…<\/span><\/div>$/,
+  );
+
+  const row = renderToStaticMarkup(
+    <LoadingState variant="compact" className="py-3">
+      Searching…
+    </LoadingState>,
+  );
+  assert.match(row, /data-variant="compact"/);
+  assert.match(row, /class="[^"]*justify-center[^"]*gap-2 px-4[^"]* py-3"/);
+  assert.doesNotMatch(row, /py-6/);
+  assert.doesNotMatch(row, /flex-col/);
 });

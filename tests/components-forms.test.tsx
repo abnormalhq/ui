@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import { act } from "react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -22,7 +22,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 const one = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => {
@@ -58,7 +58,7 @@ const dateInput = () => one<HTMLInputElement>('input[data-slot="date-picker-inpu
 const hour = () => one<HTMLInputElement>('input[data-type="hour"]');
 
 test("a DateTimePicker joins the typed day and time into one datetime-local value, and follows a form reset", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   const { container } = await mount(
     <form>
       <DateTimePicker
@@ -81,7 +81,7 @@ test("a DateTimePicker joins the typed day and time into one datetime-local valu
   assert.equal(new FormData(form).get("start"), "2026-11-20T22:00");
   await act(async () => void hour().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })));
   assert.equal(new FormData(form).get("start"), "2026-11-20T23:00");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments, ["2026-11-20T23:00"]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1), ["2026-11-20T23:00"]);
 
   await act(async () => form.reset());
   await settle();
@@ -97,7 +97,7 @@ const chooseFiles = async (input: HTMLInputElement, files: File[]) => {
 };
 
 test("a FileButton opens its hidden file input and hands back the files chosen", async () => {
-  const onFiles = mock.fn();
+  const onFiles = vi.fn();
   await mount(
     <FileButton accept=".csv,text/csv" multiple onFiles={onFiles}>
       Choose CSV
@@ -108,17 +108,17 @@ test("a FileButton opens its hidden file input and hands back the files chosen",
   assert.equal(input.tabIndex, -1);
   assert.equal(input.accept, ".csv,text/csv");
   assert.equal(input.multiple, true);
-  const opened = mock.method(input, "click", () => {});
+  const opened = vi.spyOn(input, "click").mockImplementation(() => {});
   await click(named("Choose CSV"));
-  assert.equal(opened.mock.callCount(), 1);
+  assert.equal(opened.mock.calls.length, 1);
   assert.equal(named("Choose CSV").getAttribute("type"), "button");
 
   const file = new File(["a,b"], "people.csv", { type: "text/csv" });
   await chooseFiles(input, [file]);
-  assert.deepEqual(onFiles.mock.calls[0]?.arguments, [[file]]);
+  assert.deepEqual(onFiles.mock.calls[0], [[file]]);
   // A cancelled chooser hands back nothing, and nothing is reported.
   await chooseFiles(input, []);
-  assert.equal(onFiles.mock.callCount(), 1);
+  assert.equal(onFiles.mock.calls.length, 1);
 });
 
 test("a FileButton with a name submits with its form, and a disabled one opens nothing", async () => {
@@ -136,14 +136,14 @@ test("a FileButton with a name submits with its form, and a disabled one opens n
       </FileButton>
     </form>,
   );
-  const opened = mock.method(input, "click", () => {});
+  const opened = vi.spyOn(input, "click").mockImplementation(() => {});
   await click(named("Upload"));
-  assert.equal(opened.mock.callCount(), 0);
+  assert.equal(opened.mock.calls.length, 0);
   assert.equal(input.disabled, true);
 });
 
 test("a PasswordInput shows and hides what was typed, named by what the button will do", async () => {
-  const onVisibleChange = mock.fn();
+  const onVisibleChange = vi.fn();
   const { container } = await mount(
     <form>
       <PasswordInput
@@ -163,7 +163,7 @@ test("a PasswordInput shows and hides what was typed, named by what the button w
   await click(named("Show password"));
   assert.equal(input.type, "text");
   assert.equal(input.value, "hunter2");
-  assert.deepEqual(onVisibleChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onVisibleChange.mock.calls[0]?.slice(0, 1), [true]);
   assert.equal(named("Hide password").getAttribute("aria-controls"), "password");
   assert.ok(named("Generate"));
 
@@ -186,12 +186,12 @@ test("a PasswordInput writes its labels out with toggle=text, and a controlled o
 function fakeTurnstile() {
   const widgets: { container: HTMLElement; options: Record<string, (value?: string) => unknown> }[] = [];
   const api = {
-    render: mock.fn((container: HTMLElement, options: Record<string, (value?: string) => unknown>) => {
+    render: vi.fn((container: HTMLElement, options: Record<string, (value?: string) => unknown>) => {
       widgets.push({ container, options });
       return `widget-${widgets.length}`;
     }),
-    reset: mock.fn(),
-    remove: mock.fn(),
+    reset: vi.fn(),
+    remove: vi.fn(),
   };
   Object.defineProperty(window, "turnstile", { configurable: true, value: api });
   return { api, widgets };
@@ -200,7 +200,7 @@ function fakeTurnstile() {
 test("useTurnstile renders the widget once, in the page's theme, and holds a form until its token", async () => {
   const { api, widgets } = fakeTurnstile();
   document.documentElement.dataset.theme = "dark";
-  const submitted = mock.fn();
+  const submitted = vi.fn();
   function Form() {
     const { mount, status, waiting, guard, reset, token } = useTurnstile({
       siteKey: "site-key",
@@ -228,7 +228,7 @@ test("useTurnstile renders the widget once, in the page's theme, and holds a for
   }
   await mount(<Form />);
   await settle();
-  assert.equal(api.render.mock.callCount(), 1);
+  assert.equal(api.render.mock.calls.length, 1);
   const { options } = widgets[0]!;
   assert.equal(options.sitekey, "site-key");
   assert.equal(options.action, "subscribe");
@@ -240,14 +240,14 @@ test("useTurnstile renders the widget once, in the page's theme, and holds a for
 
   // A submission before the token, such as a password manager's requestSubmit(), is stopped.
   await act(async () => void one<HTMLFormElement>("form").requestSubmit());
-  assert.equal(submitted.mock.callCount(), 0);
+  assert.equal(submitted.mock.calls.length, 0);
 
   await act(async () => void options.callback!("token-1"));
   assert.equal(one("output").textContent, "ready");
   await act(async () => void one<HTMLFormElement>("form").requestSubmit());
-  assert.deepEqual(submitted.mock.calls[0]?.arguments, ["token-1"]);
+  assert.deepEqual(submitted.mock.calls[0], ["token-1"]);
   // The token is spent: a fresh one is on its way.
-  assert.equal(api.reset.mock.callCount(), 1);
+  assert.equal(api.reset.mock.calls.length, 1);
   assert.equal(one("output").textContent, "pending");
 
   await act(async () => void options["error-callback"]!());
@@ -255,14 +255,14 @@ test("useTurnstile renders the widget once, in the page's theme, and holds a for
   assert.equal(named("Send").hasAttribute("disabled"), false, "a failed check leaves the decision to the server");
 
   await mounted.pop()!.unmount();
-  assert.equal(api.remove.mock.callCount(), 1);
+  assert.equal(api.remove.mock.calls.length, 1);
   delete document.documentElement.dataset.theme;
   delete (window as { turnstile?: unknown }).turnstile;
 });
 
 test("useTurnstile forgets a removed widget's token, so the same widget rendered again waits for its own", async () => {
   const { api, widgets } = fakeTurnstile();
-  const submitted = mock.fn();
+  const submitted = vi.fn();
   function Form({ shown, siteKey }: { shown: boolean; siteKey: string | null }) {
     const { mount, status, guard, token } = useTurnstile({ siteKey });
     return (
@@ -293,10 +293,10 @@ test("useTurnstile forgets a removed widget's token, so the same widget rendered
   await rerender(<Form shown={false} siteKey="site-key" />);
   await rerender(<Form shown siteKey="site-key" />);
   await settle();
-  assert.equal(api.render.mock.callCount(), 2);
+  assert.equal(api.render.mock.calls.length, 2);
   assert.equal(status(), "pending");
   await submit();
-  assert.equal(submitted.mock.callCount(), 0, "the guard holds the form while token() is empty");
+  assert.equal(submitted.mock.calls.length, 0, "the guard holds the form while token() is empty");
 
   await pass();
   // The key turned off and back on.
@@ -306,37 +306,37 @@ test("useTurnstile forgets a removed widget's token, so the same widget rendered
   await settle();
   assert.equal(status(), "pending");
   await submit();
-  assert.equal(submitted.mock.callCount(), 0);
+  assert.equal(submitted.mock.calls.length, 0);
   delete (window as { turnstile?: unknown }).turnstile;
 });
 
 test("Turnstile renders nothing without a site key, and asks for a fresh token when its reset key changes", async () => {
   const { api } = fakeTurnstile();
-  const onStatusChange = mock.fn();
+  const onStatusChange = vi.fn();
   const { container, rerender } = await mount(<Turnstile siteKey={null} />);
   assert.equal(container.innerHTML, "");
 
   await rerender(<Turnstile siteKey="site-key" resetKey={0} onStatusChange={onStatusChange} />);
   await settle();
-  assert.equal(api.render.mock.callCount(), 1);
+  assert.equal(api.render.mock.calls.length, 1);
   assert.ok(one('[data-slot="turnstile"]'));
   await rerender(<Turnstile siteKey="site-key" resetKey={1} onStatusChange={onStatusChange} />);
-  assert.equal(api.reset.mock.callCount(), 1);
-  assert.deepEqual(onStatusChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["pending"]);
+  assert.equal(api.reset.mock.calls.length, 1);
+  assert.deepEqual(onStatusChange.mock.calls.at(-1)?.slice(0, 1), ["pending"]);
   delete (window as { turnstile?: unknown }).turnstile;
 });
 
 test("the copy button falls back to a selection copy where there is no clipboard, and keeps its focus", async () => {
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
   let selected = "";
-  const execCommand = mock.fn((command: string) => {
+  const execCommand = vi.fn((command: string) => {
     selected = (document.activeElement as HTMLTextAreaElement | null)?.value ?? "";
     return command === "copy";
   });
   Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
   await mount(<CopyButton text="10.0.0.2:4341" label="Copy" copiedLabel="Copied" failedLabel="Copy failed" />);
   await click(named("Copy"));
-  assert.deepEqual(execCommand.mock.calls[0]?.arguments, ["copy"]);
+  assert.deepEqual(execCommand.mock.calls[0], ["copy"]);
   assert.equal(selected, "10.0.0.2:4341");
   assert.equal(document.querySelector("textarea") === null, true, "the textarea is gone again");
   assert.equal(document.activeElement, named("Copy"));
@@ -355,7 +355,7 @@ test("a Toaster given toastOptions keeps its own toast class next to the page's"
 });
 
 test("a Toaster's toasts stay usable over a modal dialog, and a press on one leaves the dialog open", async () => {
-  const onOpenChange = mock.fn();
+  const onOpenChange = vi.fn();
   await mount(
     <>
       <div id="page">
@@ -376,7 +376,7 @@ test("a Toaster's toasts stay usable over a modal dialog, and a press on one lea
   assert.ok(document.querySelector("[inert]"));
   assert.equal(item.closest("[inert]"), null);
   await click(item.querySelector("button")!);
-  assert.equal(onOpenChange.mock.callCount(), 0);
+  assert.equal(onOpenChange.mock.calls.length, 0);
 });
 
 test("the copy button's bubble opens in the top layer, above a modal dialog the button sits in, placed against the button", async () => {
@@ -401,8 +401,8 @@ test("the copy button's bubble opens in the top layer, above a modal dialog the 
 });
 
 test("the copy button tells the page how the copy went, with the text or the error", async () => {
-  const onCopied = mock.fn();
-  const onCopyFailed = mock.fn();
+  const onCopied = vi.fn();
+  const onCopyFailed = vi.fn();
   const failure = new Error("Denied");
   let refuse = false;
   const write = async () => {
@@ -420,10 +420,10 @@ test("the copy button tells the page how the copy went, with the text or the err
     />,
   );
   await click(named("Copy"));
-  assert.deepEqual(onCopied.mock.calls[0]?.arguments, ["hello@example.com"]);
-  assert.equal(onCopyFailed.mock.callCount(), 0);
+  assert.deepEqual(onCopied.mock.calls[0], ["hello@example.com"]);
+  assert.equal(onCopyFailed.mock.calls.length, 0);
   refuse = true;
   await click(named("Copy"));
-  assert.deepEqual(onCopyFailed.mock.calls[0]?.arguments, [failure]);
-  assert.equal(onCopied.mock.callCount(), 1);
+  assert.deepEqual(onCopyFailed.mock.calls[0], [failure]);
+  assert.equal(onCopied.mock.calls.length, 1);
 });

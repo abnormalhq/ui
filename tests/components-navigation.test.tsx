@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, hover, render, unhover } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, test, vi } from "vitest";
 import { act, useRef, useState } from "react";
 import { LanguagePicker } from "@/components/ui/language-picker";
 import { NavTab, NavTabs } from "@/components/ui/nav-tabs";
@@ -34,7 +34,7 @@ const mount = async (ui: React.ReactNode) => {
 };
 afterEach(async () => {
   for (const view of mounted.splice(0)) await view.unmount();
-  mock.restoreAll();
+  vi.restoreAllMocks();
 });
 
 /**
@@ -42,7 +42,7 @@ afterEach(async () => {
  * the method is replaced on their prototype; afterEach restores it.
  */
 const cssSupports = (answer: (property: string, value?: string) => boolean) =>
-  mock.method(Object.getPrototypeOf(CSS) as { supports: typeof CSS.supports }, "supports", answer);
+  vi.spyOn(Object.getPrototypeOf(CSS) as { supports: typeof CSS.supports }, "supports").mockImplementation(answer);
 /** The script's fade, as in a browser without scroll-driven animations; the theme draws it where they exist. */
 const scriptedFade = () => cssSupports(() => false);
 
@@ -127,7 +127,7 @@ test("a Sidebar row keeps what the project adds after its count and dot", async 
 });
 
 test("the Sidebar toggle collapses it to a rail, keeps every row's name, and writes the cookie it is given", async () => {
-  const onCollapsedChange = mock.fn();
+  const onCollapsedChange = vi.fn();
   document.cookie = "sidebar=; max-age=0; path=/";
   await mount(sidebar({ cookieName: "sidebar", onCollapsedChange }));
   // Nothing is written before a change: the server already rendered the state it read.
@@ -135,7 +135,7 @@ test("the Sidebar toggle collapses it to a rail, keeps every row's name, and wri
 
   await click(named("Collapse sidebar"));
   assert.equal(column().dataset.collapsed, "");
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.slice(0, 1), [true]);
   assert.match(document.cookie, /sidebar=collapsed/);
   // The name moves out of sight but stays in the row's name, and the count's reading with it.
   assert.equal(label("Inbox").className, "sr-only");
@@ -161,7 +161,7 @@ test("the Sidebar moves its own width as it folds, while the page beside it keep
       : element.id === "page"
         ? 1440 - (open() ? 248 : 64)
         : 0;
-  mock.method(Element.prototype, "getBoundingClientRect", function (this: Element) {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     return DOMRect.fromRect({ width: width(this), height: 600 });
   });
   type Motion = EventTarget & { keyframes: Keyframe[]; playState: string; cancel: () => void };
@@ -315,10 +315,10 @@ test("the Sidebar shortcut toggles it from the page, but not while typing in a f
 });
 
 test("a controlled Sidebar waits for its owner, and a SidebarProvider shares its state with rows outside", async () => {
-  const onCollapsedChange = mock.fn();
+  const onCollapsedChange = vi.fn();
   await mount(sidebar({ collapsed: false, onCollapsedChange }));
   await click(named("Collapse sidebar"));
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.slice(0, 1), [true]);
   assert.equal(column().dataset.collapsed, undefined);
   await mounted.pop()!.unmount();
 
@@ -378,7 +378,7 @@ test("NavTabs bring the current tab into view when it changes, and only when it 
   );
   const { rerender } = await mount(tabs("7d"));
   const list = document.querySelector<HTMLElement>('[data-slot="nav-tabs-list"]')!;
-  const scrollTo = mock.fn();
+  const scrollTo = vi.fn();
   Object.assign(list, { scrollTo });
   Object.defineProperty(list, "clientWidth", { configurable: true, value: 100 });
   const rect = (left: number, width: number) => () => ({ left, width, right: left + width }) as DOMRect;
@@ -387,7 +387,7 @@ test("NavTabs bring the current tab into view when it changes, and only when it 
 
   await rerender(tabs("90d"));
   await tick();
-  assert.deepEqual(scrollTo.mock.calls[0]?.arguments, [{ left: 150, behavior: "smooth" }]);
+  assert.deepEqual(scrollTo.mock.calls[0], [{ left: 150, behavior: "smooth" }]);
 
   // A tab in view stays where it is.
   const row = document.createElement("div");
@@ -395,10 +395,10 @@ test("NavTabs bring the current tab into view when it changes, and only when it 
   Object.defineProperty(row, "clientWidth", { value: 100 });
   row.getBoundingClientRect = rect(0, 100);
   item.getBoundingClientRect = rect(20, 40);
-  const still = mock.fn();
+  const still = vi.fn();
   Object.assign(row, { scrollTo: still });
   scrollIntoRow(row, item);
-  assert.equal(still.mock.callCount(), 0);
+  assert.equal(still.mock.calls.length, 0);
 });
 
 test("a Toolbar is one named tab stop, with arrow keys, Home and End reaching a disabled control too", async () => {
@@ -443,9 +443,9 @@ test("a Toolbar is one named tab stop, with arrow keys, Home and End reaching a 
 });
 
 test("a ResizeHandle is a named separator that the arrows, Home and End resize within its limits", async () => {
-  const onValueChange = mock.fn();
-  const onValueCommit = mock.fn();
-  const onReset = mock.fn();
+  const onValueChange = vi.fn();
+  const onValueCommit = vi.fn();
+  const onReset = vi.fn();
   const { rerender } = await mount(
     <ResizeHandle
       label="Resize the list"
@@ -466,19 +466,19 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
   assert.equal(handle.tabIndex, 0);
 
   assert.equal(await press(handle, "ArrowRight"), true);
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [316]);
-  assert.deepEqual(onValueCommit.mock.calls.at(-1)?.arguments.slice(0, 1), [316]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [316]);
+  assert.deepEqual(onValueCommit.mock.calls.at(-1)?.slice(0, 1), [316]);
   await press(handle, "ArrowLeft");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [284]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [284]);
   await press(handle, "Home");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [200]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [200]);
   await press(handle, "End");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [360]);
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [360]);
   // Up and down belong to a horizontal handle.
   assert.equal(await press(handle, "ArrowDown"), false);
 
   await act(async () => void handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
-  assert.equal(onReset.mock.callCount(), 1);
+  assert.equal(onReset.mock.calls.length, 1);
 
   // A handle on the far side of its pane, and a height the layout decides, measured when the key comes.
   await rerender(
@@ -493,12 +493,61 @@ test("a ResizeHandle is a named separator that the arrows, Home and End resize w
       onValueChange={onValueChange}
     />,
   );
-  assert.equal(handle.hasAttribute("aria-valuenow"), false);
+  // Measured for assistive technology, in the next frame, while the layout decides the size.
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "240");
   assert.equal(handle.hasAttribute("aria-valuemax"), false);
-  await press(handle, "ArrowDown");
-  assert.deepEqual(onValueChange.mock.calls.at(-1)?.arguments.slice(0, 1), [216]);
+  // The layout changes the size behind the same callback: the next render measures again.
+  const sized = { height: 240 };
+  const measureSized = () => sized.height;
+  const sizedHandle = () => (
+    <ResizeHandle
+      label="Resize the body"
+      orientation="horizontal"
+      reverse
+      value={null}
+      min={120}
+      measure={measureSized}
+      step={24}
+      onValueChange={onValueChange}
+    />
+  );
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  sized.height = 320;
+  await rerender(sizedHandle());
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  assert.equal(handle.getAttribute("aria-valuenow"), "320");
+  // A resize of the element the handle sits in, which renders nothing, is measured too.
+  const observed: { callback?: () => void; target?: Element } = {};
+  const original = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class {
+    constructor(callback: () => void) {
+      observed.callback = callback;
+    }
+    observe(target: Element) {
+      observed.target = target;
+    }
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  try {
+    // Wrapped, the handle mounts afresh and observes its new container.
+    await rerender(<div data-testid="container">{sizedHandle()}</div>);
+    const wrapped = document.querySelector<HTMLElement>('[role="separator"]')!;
+    assert.ok(observed.target === document.querySelector('[data-testid="container"]'));
+    sized.height = 280;
+    await act(async () => observed.callback?.());
+    assert.equal(wrapped.getAttribute("aria-valuenow"), "280");
+  } finally {
+    globalThis.ResizeObserver = original;
+  }
+  sized.height = 240;
+  const current = document.querySelector<HTMLElement>('[role="separator"]')!;
+  await press(current, "ArrowDown");
+  assert.deepEqual(onValueChange.mock.calls.at(-1)?.slice(0, 1), [216]);
   // No limit, so End has nowhere to go.
-  assert.equal(await press(handle, "End"), false);
+  assert.equal(await press(current, "End"), false);
 });
 
 test("a ResizeHandle follows a drag from where it started, and commits once at the end", async () => {
@@ -517,8 +566,8 @@ test("a ResizeHandle follows a drag from where it started, and commits once at t
       />
     );
   }
-  const commit = mock.fn();
-  const dragging = mock.fn();
+  const commit = vi.fn();
+  const dragging = vi.fn();
   await mount(<Pane />);
   const handle = document.querySelector<HTMLElement>('[role="separator"]')!;
   const pointer = (type: string, clientX: number) =>
@@ -529,23 +578,23 @@ test("a ResizeHandle follows a drag from where it started, and commits once at t
     });
   await pointer("pointerdown", 500);
   assert.equal(handle.dataset.dragging, "");
-  assert.deepEqual(dragging.mock.calls[0]?.arguments, [true]);
+  assert.deepEqual(dragging.mock.calls[0], [true]);
   await pointer("pointermove", 530);
   assert.equal(handle.getAttribute("aria-valuenow"), "280");
   await pointer("pointermove", 900);
   assert.equal(handle.getAttribute("aria-valuenow"), "400", "stops at max");
-  assert.equal(commit.mock.callCount(), 0);
+  assert.equal(commit.mock.calls.length, 0);
   await pointer("pointerup", 900);
   assert.equal(handle.hasAttribute("data-dragging"), false);
   assert.deepEqual(
-    commit.mock.calls.map(({ arguments: [value] }) => value),
+    commit.mock.calls.map(([value]) => value),
     [400],
   );
-  assert.deepEqual(dragging.mock.calls.at(-1)?.arguments, [false]);
+  assert.deepEqual(dragging.mock.calls.at(-1), [false]);
 });
 
 test("a Toc marks the section being read with aria-current=location as the page scrolls", async () => {
-  const onCurrentChange = mock.fn();
+  const onCurrentChange = vi.fn();
   const tops: Record<string, number> = { setup: 500, records: 900, verify: 1400 };
   const page = document.documentElement;
   Object.defineProperty(page, "scrollHeight", { configurable: true, value: 5000 });
@@ -580,7 +629,7 @@ test("a Toc marks the section being read with aria-current=location as the page 
   await act(async () => void window.dispatchEvent(new Event("scroll")));
   await tick(30);
   assert.equal(current(), "Records");
-  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["records"]);
+  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.slice(0, 1), ["records"]);
 
   // At the very bottom the last section is current, even though its heading never reached the top.
   Object.defineProperty(page, "scrollHeight", { configurable: true, value: 700 });
@@ -591,7 +640,7 @@ test("a Toc marks the section being read with aria-current=location as the page 
 });
 
 test("a LanguagePicker opens the languages with the current one checked, each in its own language", async () => {
-  const onValueChange = mock.fn();
+  const onValueChange = vi.fn();
   await mount(
     <LanguagePicker
       label="Language: English"
@@ -619,7 +668,7 @@ test("a LanguagePicker opens the languages with the current one checked, each in
     ],
   );
   await click(items[2]!);
-  assert.deepEqual(onValueChange.mock.calls[0]?.arguments.slice(0, 1), ["zh"]);
+  assert.deepEqual(onValueChange.mock.calls[0]?.slice(0, 1), ["zh"]);
 });
 
 test("a LanguagePicker with a page per language offers links with hreflang, the current one marked", async () => {
@@ -802,7 +851,7 @@ test("a ScrollArea strip turns a wheel that counts lines or pages into pixels", 
 test("scrollIntoRow centres a tab measured on screen, so a right-to-left row scrolls the right way", () => {
   const row = document.createElement("div");
   const item = document.createElement("a");
-  const scrollTo = mock.fn();
+  const scrollTo = vi.fn();
   Object.defineProperty(row, "clientWidth", { value: 100 });
   Object.defineProperty(row, "scrollLeft", { value: -50 });
   Object.assign(row, { scrollTo });
@@ -810,11 +859,11 @@ test("scrollIntoRow centres a tab measured on screen, so a right-to-left row scr
   // A tab past the left edge of a row scrolled 50px from its start on the right.
   item.getBoundingClientRect = () => ({ left: -60, width: 40, right: -20 }) as DOMRect;
   scrollIntoRow(row, item);
-  assert.deepEqual(scrollTo.mock.calls[0]?.arguments, [{ left: -140, behavior: "auto" }]);
+  assert.deepEqual(scrollTo.mock.calls[0], [{ left: -140, behavior: "auto" }]);
 });
 
 test("a Toc that stays mounted follows the links of the next document rendered into it", async () => {
-  const onCurrentChange = mock.fn();
+  const onCurrentChange = vi.fn();
   const page = document.documentElement;
   Object.defineProperty(page, "scrollHeight", { configurable: true, value: 5000 });
   const placed = (top: number) => (node: HTMLElement | null) =>
@@ -842,7 +891,7 @@ test("a Toc that stays mounted follows the links of the next document rendered i
   await rerender(doc(["pricing", "billing"]));
   await tick(30);
   assert.equal(current(), "pricing");
-  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.arguments.slice(0, 1), ["pricing"]);
+  assert.deepEqual(onCurrentChange.mock.calls.at(-1)?.slice(0, 1), ["pricing"]);
   delete (page as { scrollHeight?: number }).scrollHeight;
 });
 
@@ -1026,7 +1075,7 @@ const sidePane = (props: Partial<React.ComponentProps<typeof SidePane>> = {}) =>
 );
 
 test("a SidePane folds to a rail and opens again, keeping what it holds, and writes the cookie it is given", async () => {
-  const onCollapsedChange = mock.fn();
+  const onCollapsedChange = vi.fn();
   document.cookie = "pane=; max-age=0; path=/";
   await mount(sidePane({ cookieName: "pane", onCollapsedChange }));
   const pane = document.querySelector<HTMLElement>('[data-slot="side-pane"]')!;
@@ -1043,7 +1092,7 @@ test("a SidePane folds to a rail and opens again, keeping what it holds, and wri
   assert.equal(pane.dataset.collapsed, "");
   assert.match(pane.className, /w-10!/);
   assert.equal(content.hidden, true);
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.slice(0, 1), [true]);
   assert.match(document.cookie, /pane=collapsed/);
   const show = document.querySelector<HTMLButtonElement>('button[aria-label="Show filters"]')!;
   assert.equal(show.getAttribute("aria-expanded"), "false");
@@ -1056,10 +1105,10 @@ test("a SidePane folds to a rail and opens again, keeping what it holds, and wri
 });
 
 test("a controlled SidePane waits for its owner, and starts folded from defaultCollapsed", async () => {
-  const onCollapsedChange = mock.fn();
+  const onCollapsedChange = vi.fn();
   await mount(sidePane({ collapsed: false, onCollapsedChange }));
   await click(document.querySelector('button[aria-label="Hide filters"]')!);
-  assert.deepEqual(onCollapsedChange.mock.calls[0]?.arguments.slice(0, 1), [true]);
+  assert.deepEqual(onCollapsedChange.mock.calls[0]?.slice(0, 1), [true]);
   assert.equal(document.querySelector<HTMLElement>('[data-slot="side-pane"]')!.dataset.collapsed, undefined);
   for (const view of mounted.splice(0)) await view.unmount();
 
@@ -1068,4 +1117,33 @@ test("a controlled SidePane waits for its owner, and starts folded from defaultC
   assert.equal(pane.dataset.collapsed, "");
   assert.equal(pane.dataset.side, "end");
   assert.ok(document.querySelector('button[aria-label="Show filters"]'));
+});
+
+test("the sidebar passes its element to the caller's ref and runs the cleanup that ref returned", async () => {
+  const seen: (HTMLElement | null)[] = [];
+  const cleanup = vi.fn();
+  const withCleanup = await render(
+    sidebar({
+      ref: (node: HTMLElement | null) => {
+        seen.push(node);
+        return cleanup;
+      },
+    }),
+  );
+  assert.equal(seen[0], column());
+  await withCleanup.unmount();
+  assert.equal(cleanup.mock.calls.length, 1);
+  assert.deepEqual(seen.length, 1, "a ref that returned a cleanup is not called with null");
+
+  const plain: (HTMLElement | null)[] = [];
+  const withoutCleanup = await render(sidebar({ ref: (node: HTMLElement | null) => void plain.push(node) }));
+  await withoutCleanup.unmount();
+  assert.equal(plain.length, 2);
+  assert.equal(plain[1], null);
+
+  const object = { current: null as HTMLElement | null };
+  const withObject = await render(sidebar({ ref: object }));
+  assert.equal(object.current, column());
+  await withObject.unmount();
+  assert.equal(object.current, null);
 });

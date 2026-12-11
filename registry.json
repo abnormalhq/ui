@@ -90,7 +90,7 @@
       "name": "eslint-plugin",
       "type": "registry:item",
       "title": "ESLint Plugin",
-      "description": "Lint rules, for Oxlint or ESLint, that keep hand-picked colors, font sizes, spacing, radii, shadows and layers out of classes and CSS, pointing at the theme's names instead; every hint in the theme's tooltip: no native title, and a name shown on hover for every icon button; and module paths on the project's ~ alias instead of ../.",
+      "description": "Lint rules, for Oxlint or ESLint, that keep hand-picked colors, font sizes, spacing, radii, shadows and layers out of classes and CSS, pointing at the theme's names instead; every hint in the theme's tooltip: no native title, and a name shown on hover for every icon button; and module paths on the project's ~ alias instead of ../. With it comes the Oxlint config a Next.js project extends: the rules eslint-config-next turns on.",
       "devDependencies": ["@eslint/css@^2.0.1", "tailwind-csstree@^0.4.2"],
       "files": [
         {
@@ -102,6 +102,11 @@
           "path": "registry/lib/lint-css.mjs",
           "type": "registry:file",
           "target": "eslint/lint-css.mjs"
+        },
+        {
+          "path": "registry/lib/oxlint-next.mjs",
+          "type": "registry:file",
+          "target": "eslint/oxlint-next.mjs"
         }
       ]
     },
@@ -1163,7 +1168,8 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "A small ring that spins in the current text color.",
+      "description": "A small ring that spins in the current text color, and LoadingState: the ring and a line, centered in the region it stands in for.",
+      "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
