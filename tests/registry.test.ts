@@ -688,6 +688,7 @@ test("forced colors keep every state a background or shadow draws, outside any l
   // The option the arrow keys are on, a chosen day, a pressed toggle, the open tab and the current page: the system's selection pair.
   const selection = block.slice(0, block.indexOf("}"));
   const selectedStates = [
+    '[data-slot="command-item"][data-highlighted]',
     '[data-slot="command-item"][data-active]',
     '[data-slot="time-picker-option"][data-active]',
     '[data-slot="calendar-day"][data-selected]',

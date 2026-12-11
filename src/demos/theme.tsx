@@ -1,4 +1,8 @@
 /* Every token group of abnormal.css, drawn from the variables themselves, so this page always shows what ships. */
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 
 const surfaces = [
   ["background", "pageSurface"],
@@ -45,11 +49,13 @@ const categories = ["gray", "red", "orange", "yellow", "green", "teal", "blue", 
 const radii = [
   ["rounded-chip", "chipRadius"],
   ["rounded-control", "controlRadius"],
+  ["rounded-button", "buttonRadius"],
   ["rounded-mark", "markRadius"],
   ["rounded-panel", "panelRadius"],
   ["rounded-dialog", "dialogRadius"],
 ] as const;
 const shadows = [
+  ["shadow-control", "controlShadow"],
   ["shadow-panel", "panelShadow"],
   ["shadow-popover", "popoverShadow"],
 ] as const;
@@ -95,7 +101,7 @@ export const defaultCopy = {
   hairlines: "Hairlines between things.",
   strongHairlines: "A hovered card or an empty-state outline.",
   inputBorders: "Input borders and the scrollbar.",
-  inputHoverBorders: "An input's border on hover and focus.",
+  inputHoverBorders: "An input's border on hover.",
   dialogOverlay: "The dim behind a dialog or sheet.",
   primaryAction: "The primary action: ink in light, paper in dark.",
   chromaticBrand: "The loud brand color: the one new or actionable thing on a screen, and the mark on a selected row.",
@@ -113,16 +119,18 @@ export const defaultCopy = {
   sageRole: "A calm counterweight in illustrations.",
   sageSoftRole: "A quiet band behind a section.",
   dotsProgress: "Dots, progress and numbering: ink in light, yellow in dark.",
-  focusOutline: "The keyboard focus outline.",
+  focusOutline: "Keyboard focus and the text caret.",
   enabledSent: "Enabled, sent, connected.",
   errors: "Errors and what cannot be undone.",
   pendingProgress: "Pending and in progress.",
   secondaryText: "Secondary text, 6.9:1 on the page.",
   chipRadius: "4px: badges",
-  controlRadius: "6px: buttons and inputs",
+  controlRadius: "8px: inputs",
+  buttonRadius: "Pill buttons",
   markRadius: "8px: menus and popovers",
   panelRadius: "12px: cards and sheets",
   dialogRadius: "12px: dialogs",
+  controlShadow: "Raised buttons and switch thumbs.",
   panelShadow: "Panels: none, layering comes from borders.",
   popoverShadow: "Floating surfaces.",
   surfaces: "Surfaces",
@@ -149,9 +157,13 @@ export const defaultCopy = {
   codeFont: "IBM Plex Mono for code, identifiers and time codes",
   pangram: "The quick brown fox",
   motion: "Motion",
+  trySwitch: "Try the switch",
+  previewPopover: "Open popover",
+  timing: "Opens in 150 ms and closes in 100 ms. Press Esc to dismiss.",
+  close: "Close",
   motionStart: "Enter and exit animations run on ",
   motionMiddle: ", so they never override a centered dialog's ",
-  motionEnd: ". Under reduced motion only the spinner keeps turning.",
+  motionEnd: ". With reduced motion, controls switch instantly and loading indicators slow down.",
 };
 
 function Swatches({
@@ -289,6 +301,20 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
 
       <div className="grid gap-3">
         <h3 className="text-sm font-medium">{copy.motion}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-border p-4">
+          <div className="flex items-center gap-3">
+            <Switch id="theme-motion-switch" />
+            <Label htmlFor="theme-motion-switch">{copy.trySwitch}</Label>
+          </div>
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>{copy.previewPopover}</PopoverTrigger>
+            <PopoverContent align="end" aria-label={copy.motion} className="grid w-60 max-w-[calc(100vw-2rem)] gap-3">
+              <code className="font-mono text-xs">ease-settle</code>
+              <p className="text-sm text-muted-foreground">{copy.timing}</p>
+              <PopoverClose render={<Button size="sm" className="justify-self-end" />}>{copy.close}</PopoverClose>
+            </PopoverContent>
+          </Popover>
+        </div>
         <p className="text-xs text-muted-foreground">
           {copy.motionStart}
           <code>transform</code>

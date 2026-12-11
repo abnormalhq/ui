@@ -20,11 +20,11 @@ const navTabVariants = cva(
     variants: {
       variant: {
         underline:
-          "h-9 px-2.5 text-base font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-signal after:opacity-0 after:transition-opacity after:duration-100 aria-[current]:text-foreground aria-[current]:after:opacity-100",
+          "h-9 px-2.5 text-base font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-signal after:opacity-0 after:transition-[opacity,scale] after:duration-150 after:ease-settle motion-safe:after:scale-x-60 aria-[current]:text-foreground aria-[current]:after:opacity-100 motion-safe:aria-[current]:after:scale-x-100",
         // The keyboard outline sits inside the tab: on the current pill it takes the pill's text color (see TabsTrigger).
         pill: "h-8 rounded-button px-3 text-base font-semibold aria-[current]:bg-primary aria-[current]:text-primary-foreground aria-[current]:hover:text-primary-foreground aria-[current]:focus-visible:outline-primary-foreground",
         segmented:
-          "h-7 rounded-button px-3 text-sm aria-[current]:bg-[color:var(--segment,var(--popover))] aria-[current]:font-medium aria-[current]:text-foreground aria-[current]:shadow-control",
+          "h-7 rounded-button px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 ease-settle active:bg-control active:duration-75 aria-[current]:bg-[color:var(--segment,var(--popover))] aria-[current]:text-foreground aria-[current]:shadow-control",
       },
     },
     defaultVariants: { variant: "underline" },

@@ -33,15 +33,15 @@ const TabsListContext = React.createContext<TabsVariant>("underline");
 
 const TABS_LIST_VARIANTS = {
   underline:
-    "data-[orientation=horizontal]:items-end data-[orientation=horizontal]:gap-1 data-[orientation=horizontal]:border-b data-[orientation=horizontal]:border-border data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-border",
+    "relative data-[orientation=horizontal]:items-end data-[orientation=horizontal]:gap-1 data-[orientation=horizontal]:border-b data-[orientation=horizontal]:border-border data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-border",
   pill: "gap-2 data-[orientation=horizontal]:items-center data-[orientation=horizontal]:py-0.5 data-[orientation=vertical]:gap-0.5",
   chip: "gap-1 data-[orientation=horizontal]:items-center data-[orientation=vertical]:gap-0.5",
 };
 
 const TABS_TRIGGER_VARIANTS = {
-  // The bar is the trigger's own edge laid over the list's hairline, so nothing moves when the tab changes.
+  // The selected tab paints its own line until the list has measured it, including before hydration.
   underline:
-    "h-9 px-2.5 font-medium after:absolute after:bg-signal after:opacity-0 after:transition-opacity after:duration-100 data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5 data-selected:after:opacity-100",
+    "h-9 px-2.5 font-medium after:absolute data-selected:after:bg-signal data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5",
   // The keyboard outline sits inside the tab, so on the active pill it takes the pill's own text color: indigo on the
   // dark theme's paper pill would be 2:1.
   pill: "h-8 rounded-button px-3 font-semibold data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:text-primary-foreground data-selected:focus-visible:outline-primary-foreground",
@@ -127,6 +127,12 @@ function TabsList({
       {...props}
     >
       <TabsListContext.Provider value={variant}>{children}</TabsListContext.Provider>
+      {variant === "underline" && (
+        <TabsPrimitive.TabsIndicator
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 hidden bg-signal transition-[translate,width,height] duration-200 ease-settle data-[activation-direction=none]:transition-none data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left) data-[orientation=vertical]:top-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top) data-visible:block"
+        />
+      )}
     </TabsPrimitive.TabsList>
   );
 }

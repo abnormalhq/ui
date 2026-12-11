@@ -40,7 +40,7 @@ export async function SiteLayout({ locale, children }: { locale: Locale; childre
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <SiteHeader groups={groups} locale={locale} />
           <div className="mx-auto flex w-full max-w-[1400px]">
-            <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 overflow-y-auto border-r border-border px-3 py-6 lg:block">
+            <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 border-r border-border px-3 pt-6 lg:block">
               <SiteNav groups={groups} locale={locale} shortcut />
             </aside>
             <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-10 outline-none md:px-10 md:py-12">

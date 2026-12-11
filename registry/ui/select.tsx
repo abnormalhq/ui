@@ -36,13 +36,16 @@ function SelectTrigger({
     <SelectPrimitive.SelectTrigger
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-popover text-foreground whitespace-nowrap shadow-control transition-[border-color,background-color,box-shadow] duration-100 select-none hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=default]:pr-3 data-[size=default]:pl-3 data-[size=default]:text-base data-[size=sm]:h-7 data-[size=sm]:pr-1.5 data-[size=sm]:pl-2 data-[size=sm]:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "group/select flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-popover text-foreground whitespace-nowrap shadow-control transition-[border-color,background-color,box-shadow] duration-150 ease-settle select-none enabled:hover:bg-accent enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:border-input-hover aria-expanded:shadow-none aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=default]:pr-3 data-[size=default]:pl-3 data-[size=default]:text-base data-[size=sm]:h-7 data-[size=sm]:pr-1.5 data-[size=sm]:pl-2 data-[size=sm]:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronDownIcon aria-hidden="true" className="pointer-events-none size-3.5 text-muted-foreground" />
+      <ChevronDownIcon
+        aria-hidden="true"
+        className="pointer-events-none size-3.5 text-muted-foreground transition-[rotate,color] duration-150 ease-settle group-aria-expanded/select:rotate-180 group-aria-expanded/select:text-foreground"
+      />
     </SelectPrimitive.SelectTrigger>
   );
 }
@@ -56,7 +59,7 @@ function SelectContent({
   return (
     <SelectPrimitive.SelectContent
       className={cn(
-        "relative max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave",
+        "relative max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave",
         className,
       )}
       align={align}
@@ -105,7 +108,7 @@ function SelectItem({
       aria-labelledby={hasMark ? textId : undefined}
       aria-describedby={hasMark ? [describedBy, markId].filter(Boolean).join(" ") : describedBy}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 min-h-7 rounded-chip py-1 pr-8 pl-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "relative flex w-full cursor-default items-center gap-2 min-h-7 rounded-chip py-1 pr-8 pl-2 text-sm outline-hidden select-none active:bg-selected data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:active:bg-selected data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}

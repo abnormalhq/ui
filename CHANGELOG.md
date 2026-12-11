@@ -13,6 +13,9 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- `theme`: floating surfaces open from the side of their anchor, with a closer contact shadow, and close in 100ms. `ease-settle` is the curve for short, interruptible transitions. Reduced motion also covers native backdrops, and forced colors now show the keyboard highlight in `command`.
+- `button`, `toggle`, `toggle-group`, `switch`, `checkbox`, `radio-group`, `tabs`, `nav-tabs`: presses respond sooner than releases, the marks follow the choice and the tab underline travels between measured positions. The underline is visible before hydration. Reinstall these items with `theme`.
+- `input`, `textarea`, `input-group`, `native-select`, `search-input`, `select`, `command`, `dropdown-menu`: clearer focus and error states, and taller touch options that scroll independently. Reinstall these items with `theme`.
 - `empty-state`: the `default` variant takes the height left in a flex column (`flex-1`) and centers its content in it (`justify-center`), the same place a `LoadingState` sits, so a list that turns out empty does not jump from the middle to the top. In a block parent it looks as before. In a flex row it now also grows across the row's free width, and in a box taller than its content (a stretched grid cell, a flex row's item) its content now sits in the middle instead of at the top; pass `className="flex-none justify-start"` to keep the old layout there. Reinstall `empty-state`.
 
 ### Fixed
