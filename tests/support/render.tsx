@@ -1,6 +1,7 @@
 import "./dom.ts";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { afterEach, vi } from "vitest";
 
 /** Mounts a tree into document.body; unmount it at the end of the test so portals and timers go away with it. */
 export async function render(ui: ReactNode) {
@@ -16,6 +17,25 @@ export async function render(ui: ReactNode) {
       container.remove();
     },
   };
+}
+
+/**
+ * A `render` whose trees are unmounted after each test of the file, which also restores its mocks. Call it once at the
+ * top of a test file: `const { mount } = mountPerTest();`.
+ */
+export function mountPerTest() {
+  const mounted: { unmount: () => Promise<void> }[] = [];
+  afterEach(async () => {
+    for (const view of mounted.splice(0)) await view.unmount();
+    vi.restoreAllMocks();
+  });
+  const mount = async (ui: ReactNode) => {
+    const view = await render(ui);
+    mounted.push(view);
+    return view;
+  };
+  // `mounted` is there for a test that unmounts a tree itself before the end.
+  return { mount, mounted };
 }
 
 /** A real click: React listens on the root, so the event has to bubble. */

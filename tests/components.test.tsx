@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, render } from "./support/render.tsx";
+import { click, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import { act, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,16 +20,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useOpenCount } from "@/components/ui/use-open-count";
 import { CopyButton } from "@/components/ui/copy-button";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 const button = (name: string) => {
   const match = [...document.querySelectorAll("button")].find(

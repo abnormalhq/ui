@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, render } from "./support/render.tsx";
+import { click, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import { act, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -10,16 +10,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 const press = async (element: Element, key: string) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });

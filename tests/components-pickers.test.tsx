@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, render } from "./support/render.tsx";
+import { click, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { Calendar } from "@/components/ui/calendar";
@@ -23,16 +23,7 @@ import { InputOTP } from "@/components/ui/input-otp";
 import { Slider } from "@/components/ui/slider";
 import { TimePicker } from "@/components/ui/time-picker";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 /** A key the way a keyboard sends it to the focused element; returns whether the component took it. */
 const press = async (element: Element, key: string, init: KeyboardEventInit = {}) => {

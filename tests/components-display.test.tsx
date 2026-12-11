@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
-import { click, hover as pointerOver, render, unhover } from "./support/render.tsx";
+import { click, hover as pointerOver, unhover, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { afterEach, test, vi } from "vitest";
+import { test, vi } from "vitest";
 import * as React from "react";
 import { act, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -35,16 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const mounted: { unmount: () => Promise<void> }[] = [];
-const mount = async (ui: React.ReactNode) => {
-  const view = await render(ui);
-  mounted.push(view);
-  return view;
-};
-afterEach(async () => {
-  for (const view of mounted.splice(0)) await view.unmount();
-  vi.restoreAllMocks();
-});
+const { mount, mounted } = mountPerTest();
 
 const button = (name: string) => {
   const match = [...document.querySelectorAll("button")].find(
