@@ -91,7 +91,7 @@ test("a named Switch renders the checkbox a form submits while it is on", () => 
     html,
     /^<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*><span[^>]*><\/span><\/button><input data-slot="switch-input" type="checkbox"[^>]*aria-hidden="true" tabindex="-1"[^>]*name="digest" checked="" value="on"\/>$/,
   );
-  assert.match(html, /<button[^>]*class="peer /);
+  assert.match(html, /<button[^>]*class="(?:[^"]* )?peer(?: |")/);
   // No name, off, or disabled: nothing is submitted, as with a native checkbox.
   assert.doesNotMatch(renderToStaticMarkup(<Switch defaultChecked aria-label="No name" />), /name=/);
   assert.doesNotMatch(renderToStaticMarkup(<Switch name="digest" aria-label="Off" />), /\schecked=""/);

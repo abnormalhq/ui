@@ -149,7 +149,7 @@ export const implementationRules = [
   ],
   [
     "Corners and depth",
-    "Keep the existing 4px chip, 6px control, 8px popover and 12px panel radii. Use shadows for floating overlays, not for every work surface.",
+    "Use 4px corners for chips, 8px for inputs and popovers, 12px for panels and pills for buttons. Use shadows for overlays and raised buttons, borders for panels.",
   ],
   [
     "Narrow screens",

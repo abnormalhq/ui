@@ -19,12 +19,12 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
   return (
     <RadioPrimitive.Radio
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/70 bg-popover transition-[border-color] duration-100 after:absolute after:-inset-x-3 after:-inset-y-2 hover:border-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive data-checked:border-foreground",
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/70 bg-popover transition-[border-color,background-color] duration-100 ease-settle after:absolute after:-inset-x-3 after:-inset-y-2 enabled:hover:border-foreground enabled:active:bg-selected data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive data-checked:border-foreground",
         className,
       )}
       {...props}
     >
-      <RadioPrimitive.RadioIndicator className="grid place-content-center">
+      <RadioPrimitive.RadioIndicator className="grid place-content-center transition-[scale,opacity] duration-150 ease-settle data-ending-style:opacity-0 data-ending-style:duration-75 motion-safe:data-starting-style:scale-25 motion-safe:data-ending-style:scale-50">
         <span className="block size-2 rounded-full bg-foreground" />
       </RadioPrimitive.RadioIndicator>
     </RadioPrimitive.Radio>

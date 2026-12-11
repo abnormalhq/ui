@@ -881,7 +881,7 @@
       "buttonsInputs": "按钮和输入框：半透明墨色，可用于任何表面。",
       "hairlines": "元素之间的细分隔线。",
       "strongHairlines": "悬停的卡片或空状态的轮廓。",
-      "inputHoverBorders": "输入框悬停和聚焦时的边框。",
+      "inputHoverBorders": "指针悬停时的输入框边框。",
       "dialogOverlay": "对话框和抽屉背后的遮罩。",
       "inputBorders": "输入框边框与滚动条。",
       "primaryAction": "主要操作：浅色模式用墨色，深色模式用纸色。",
@@ -898,16 +898,18 @@
       "sageRole": "插画里沉静的平衡色。",
       "sageSoftRole": "区块背后安静的色带。",
       "dotsProgress": "点、进度与编号：浅色模式用墨色，深色模式用黄色。",
-      "focusOutline": "键盘焦点轮廓。",
+      "focusOutline": "键盘焦点轮廓与文本插入光标。",
       "enabledSent": "已启用、已发送、已连接。",
       "errors": "错误与不可撤销的操作。",
       "pendingProgress": "待处理与进行中。",
       "secondaryText": "次要文本，在页面上的对比度为 6.9:1。",
       "chipRadius": "4px：徽标",
-      "controlRadius": "6px：按钮和输入框",
+      "controlRadius": "8px：输入框",
+      "buttonRadius": "胶囊形按钮",
       "markRadius": "8px：菜单和弹出层",
       "panelRadius": "12px：卡片和抽屉",
       "dialogRadius": "12px：对话框",
+      "controlShadow": "凸起的按钮和开关滑块。",
       "panelShadow": "面板不使用阴影，层次由边框体现。",
       "popoverShadow": "浮动表面。",
       "surfaces": "表面",
@@ -932,9 +934,13 @@
       "codeFont": "IBM Plex Mono 用于代码、标识符和时间码",
       "pangram": "敏捷的棕色狐狸",
       "motion": "动效",
+      "trySwitch": "试试开关",
+      "previewPopover": "打开弹出层",
+      "timing": "展开用时 150 毫秒，收起用时 100 毫秒。按 Esc 即可关闭。",
+      "close": "关闭",
       "motionStart": "进入和退出动画使用 ",
       "motionMiddle": "，因此不会覆盖居中对话框的 ",
-      "motionEnd": "。减少动态效果时，只有加载指示器会继续旋转。"
+      "motionEnd": "。开启“减少动态效果”后，控件会立即切换，加载指示器会放慢。"
     },
     "timeline": {
       "updates": "更新",
@@ -1321,7 +1327,7 @@
       },
       {
         "title": "圆角与层次",
-        "description": "保留现有的 4px chip、6px control、8px popover 和 12px panel 圆角。阴影用于悬浮层，而不是每个工作表面。"
+        "description": "徽标用 4px 圆角，输入框和弹出层用 8px，面板用 12px，按钮用胶囊形。用阴影突出浮层和按钮，用边框区分面板。"
       },
       {
         "title": "窄屏",

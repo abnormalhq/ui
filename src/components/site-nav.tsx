@@ -42,7 +42,7 @@ function NavLink({
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "block rounded-chip px-2 py-1 text-base transition-colors duration-150",
+        "flex min-h-8 items-center rounded-chip px-2 py-1 text-base transition-colors duration-150 motion-reduce:transition-none pointer-coarse:min-h-11",
         current
           ? "bg-highlight font-medium text-highlight-foreground"
           : "text-muted-foreground hover:bg-control hover:text-foreground",
@@ -71,6 +71,7 @@ export function SiteNav({
   const [query, setQuery] = useState("");
   const resultsId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   // Every word has to appear in the item's name, its group, its description or the words people search it by
   // (src/search.ts), so "menu over" finds the overlay menus and "modal" finds the dialogs.
@@ -106,19 +107,47 @@ export function SiteNav({
   }, [shortcut]);
 
   return (
-    <nav aria-label={t("label")} className="grid gap-6">
-      <div className="grid gap-2">
+    <nav
+      aria-label={t("label")}
+      className="flex h-full flex-col"
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const target = event.target;
+        if (event.key === "Enter" && target === input.current && words.length && count === 1) {
+          event.preventDefault();
+          results.current?.querySelector("a")?.click();
+          return;
+        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        if (target !== input.current && !(target instanceof HTMLAnchorElement)) return;
+        const stops = [input.current, ...(results.current?.querySelectorAll("a") ?? [])];
+        const index = stops.findIndex((stop) => stop === target);
+        const next = stops[index + (event.key === "ArrowDown" ? 1 : -1)];
+        if (next) {
+          event.preventDefault();
+          next.focus();
+        }
+      }}
+    >
+      <div className="grid shrink-0 gap-2 border-b border-border pb-3">
         <SearchInput
           ref={input}
-          size="sm"
-          hint={<Kbd aria-hidden="true">/</Kbd>}
+          size={shortcut ? "sm" : "lg"}
+          hint={
+            <Kbd aria-hidden="true" className="pointer-coarse:hidden">
+              /
+            </Kbd>
+          }
           aria-keyshortcuts="/ Control+K Meta+K"
           aria-label={t("searchLabel")}
           aria-controls={resultsId}
           placeholder={t("searchPlaceholder")}
           clearLabel={t("clear")}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            if (results.current) results.current.scrollTop = 0;
+          }}
           inputClassName="text-sm"
         />
         {words.length > 0 && (
@@ -126,6 +155,12 @@ export function SiteNav({
             {t("results", { count })}
           </p>
         )}
+      </div>
+      <div
+        id={resultsId}
+        ref={results}
+        className="-mx-1 grid min-h-0 content-start gap-6 overflow-y-auto overscroll-contain scroll-py-3 px-1 pt-3 pb-6"
+      >
         {words.length > 0 && count === 0 && (
           // Nothing matched: the names that come closest to what was typed, then the two pages that list everything.
           <div className="grid gap-2 px-2 text-sm">
@@ -171,8 +206,6 @@ export function SiteNav({
             </p>
           </div>
         )}
-      </div>
-      <div id={resultsId} className="grid gap-6">
         {words.length === 0 && (
           <div className="grid gap-1">
             <NavLink href="/" label={t("overview")} locale={locale} onNavigate={onNavigate} />

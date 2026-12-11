@@ -106,14 +106,17 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3"
+      className="group/search flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 transition-colors duration-150 ease-settle focus-within:border-input-hover"
     >
-      <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <SearchIcon
+        className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 ease-settle group-focus-within/search:text-foreground"
+        aria-hidden="true"
+      />
       <CommandPrimitive.CommandInput
         aria-label={label}
         // 16px on phones, as the theme does for Input, so iOS does not zoom the page on focus.
         className={cn(
-          "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 max-sm:text-lg",
+          "h-full min-w-0 flex-1 bg-transparent text-base text-foreground caret-ring outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 max-sm:text-lg",
           className,
         )}
         {...props}
@@ -127,7 +130,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.CommandList
       className={cn(
-        "max-h-72 min-h-0 scroll-py-1 overflow-x-hidden overflow-y-auto p-1 not-has-[[role=option]:not([hidden])]:hidden",
+        "max-h-72 min-h-0 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain p-1 not-has-[[role=option]:not([hidden])]:hidden",
         className,
       )}
       {...props}
@@ -212,7 +215,7 @@ function CommandItem({
       disabled={disabled}
       onSelect={() => onSelect?.(value)}
       className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm select-none active:bg-selected data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:active:bg-selected pointer-coarse:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}

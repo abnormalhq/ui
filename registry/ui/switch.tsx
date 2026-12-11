@@ -24,12 +24,13 @@ function Switch({ className, onKeyDown, ...props }: React.ComponentProps<typeof 
         if (!event.repeat) event.currentTarget.click();
       }}
       className={cn(
-        "peer relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border border-input bg-muted p-0.5 transition-colors duration-100 after:absolute after:-inset-x-1 after:-inset-y-2 hover:border-muted-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:border-foreground data-checked:bg-foreground",
+        "group/switch peer relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border border-input bg-muted p-0.5 transition-colors duration-150 ease-settle after:absolute after:-inset-x-1 after:-inset-y-2 enabled:hover:border-muted-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:border-foreground data-checked:bg-foreground",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.SwitchThumb className="pointer-events-none block size-4.5 translate-x-0 rounded-full bg-muted-foreground shadow-control transition-transform duration-100 data-checked:translate-x-4 data-checked:bg-background rtl:data-checked:-translate-x-4" />
+      {/* The thumb stretches toward the free end on press. Its outside edge stays pinned in either direction. */}
+      <SwitchPrimitive.SwitchThumb className="pointer-events-none block aspect-square h-full origin-left translate-x-0 rounded-full bg-muted-foreground shadow-control transition-[translate,scale] duration-200 ease-settle motion-safe:group-[:enabled:active]/switch:scale-x-115 motion-safe:group-[:enabled:active]/switch:duration-75 data-checked:origin-right data-checked:translate-x-4 data-checked:bg-background rtl:origin-right rtl:data-checked:origin-left rtl:data-checked:-translate-x-4" />
     </SwitchPrimitive.Switch>
   );
 }
