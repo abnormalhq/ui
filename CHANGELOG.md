@@ -20,6 +20,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- `tabs`: keep the underline on the selected tab when a breakpoint changes the gap without resizing the list or its tabs. Reinstall `tabs`.
 - `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.
 - `sidebar`: a callback ref passed to `Sidebar` that returns a cleanup function (React 19) now has that cleanup run when the sidebar unmounts. The sidebar wrapped the caller's ref and dropped what it returned, so the caller's ref was called with `null` instead and its cleanup never ran. Reinstall `sidebar`.
 - `eslint-plugin`: `no-deprecated-colors` reads a string for what it stands for, so a `\n` or `\t` escape between two classes separates them and both are reported (it read the escape as part of one class and reported neither). Inside an arbitrary value a quoted `(` or `[` is content (`before:content-['(']`), so it no longer swallows the classes after it. Reinstall `eslint-plugin`.
