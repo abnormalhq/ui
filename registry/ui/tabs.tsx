@@ -33,7 +33,7 @@ const TabsListContext = React.createContext<TabsVariant>("underline");
 
 const TABS_LIST_VARIANTS = {
   underline:
-    "relative data-[orientation=horizontal]:items-end data-[orientation=horizontal]:gap-1 data-[orientation=horizontal]:border-b data-[orientation=horizontal]:border-border data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-border",
+    "relative [anchor-scope:--selected-tab] data-[orientation=horizontal]:items-end data-[orientation=horizontal]:gap-1 data-[orientation=horizontal]:border-b data-[orientation=horizontal]:border-border data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-border",
   pill: "gap-2 data-[orientation=horizontal]:items-center data-[orientation=horizontal]:py-0.5 data-[orientation=vertical]:gap-0.5",
   chip: "gap-1 data-[orientation=horizontal]:items-center data-[orientation=vertical]:gap-0.5",
 };
@@ -41,7 +41,7 @@ const TABS_LIST_VARIANTS = {
 const TABS_TRIGGER_VARIANTS = {
   // The selected tab paints its own line until the list has measured it, including before hydration.
   underline:
-    "h-9 px-2.5 font-medium after:absolute data-selected:after:bg-signal data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5",
+    "h-9 px-2.5 font-medium after:absolute data-selected:[anchor-name:--selected-tab] data-selected:after:bg-signal data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5",
   // The keyboard outline sits inside the tab, so on the active pill it takes the pill's own text color: indigo on the
   // dark theme's paper pill would be 2:1.
   pill: "h-8 rounded-button px-3 font-semibold data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:text-primary-foreground data-selected:focus-visible:outline-primary-foreground",
@@ -130,7 +130,13 @@ function TabsList({
       {variant === "underline" && (
         <TabsPrimitive.TabsIndicator
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 hidden bg-signal transition-[translate,width,height] duration-200 ease-settle data-[activation-direction=none]:transition-none data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left) data-[orientation=vertical]:top-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top) data-visible:block"
+          // A responsive gap can move the tab without resizing it or its list. Follow the tab itself where
+          // anchors can be scoped to one list, and use UI SDK's measured position elsewhere.
+          className={cn(
+            "pointer-events-none absolute hidden bg-signal transition-[left,top,width,height] duration-200 ease-settle data-[activation-direction=none]:transition-none data-visible:block",
+            "data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-(--active-tab-left) data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:supports-[anchor-scope:--selected-tab]:left-[anchor(--selected-tab_left)]",
+            "data-[orientation=vertical]:top-(--active-tab-top) data-[orientation=vertical]:left-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:supports-[anchor-scope:--selected-tab]:top-[anchor(--selected-tab_top)]",
+          )}
         />
       )}
     </TabsPrimitive.TabsList>
