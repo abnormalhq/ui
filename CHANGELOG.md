@@ -28,6 +28,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- Reinstall `date-time-picker` so read-only time segments ignore key presses and pastes. Making the field read-only or disabled now discards unfinished date and time edits before they can change the submitted value on Enter or blur.
 - `tabs`: keep the underline on the selected tab when a breakpoint changes the gap without resizing the list or its tabs. Reinstall `tabs`.
 - `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.
 - `sidebar`: a callback ref passed to `Sidebar` that returns a cleanup function (React 19) now has that cleanup run when the sidebar unmounts. The sidebar wrapped the caller's ref and dropped what it returned, so the caller's ref was called with `null` instead and its cleanup never ran. Reinstall `sidebar`.

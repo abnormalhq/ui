@@ -92,7 +92,30 @@ function DateTimePicker({
     if (valueProp === undefined) setParts(split(defaultValue));
   });
 
+  // UI SDK commits a typed date or a partial hour on Enter or blur, even after the field becomes read-only.
+  // Start both controls again from the committed parts when editability changes. Keep focus on the same
+  // input or calendar button when it can still take focus, even if the locale reordered the segments.
+  const locked = disabled || props.readOnly;
+  const focusedPart = React.useRef<string | undefined>(undefined);
+  const attachRoot = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    root.current = node;
+    const part = (element: HTMLElement) => element.dataset.type ?? element.dataset.slot;
+    if (focusedPart.current) {
+      const controls = node.querySelectorAll<HTMLElement>("input:not([disabled]), button:not([disabled])");
+      Array.from(controls)
+        .find((element) => part(element) === focusedPart.current)
+        ?.focus({ preventScroll: true });
+    }
+    return () => {
+      const active = node.ownerDocument.activeElement;
+      focusedPart.current = active instanceof HTMLElement && node.contains(active) ? part(active) : undefined;
+      root.current = null;
+    };
+  }, []);
+
   const change = (next: Parts) => {
+    if (locked) return;
     const before = join(parts);
     const after = join(next);
     setParts(next);
@@ -103,7 +126,12 @@ function DateTimePicker({
   const low = split(min);
   const high = split(max);
   return (
-    <div ref={root} data-slot="date-time-picker" className={cn("flex min-w-0 items-center gap-2", className)}>
+    <div
+      key={locked ? "locked" : "editable"}
+      ref={attachRoot}
+      data-slot="date-time-picker"
+      className={cn("flex min-w-0 items-center gap-2", className)}
+    >
       <DatePicker
         locale={locale}
         value={parts.date || null}

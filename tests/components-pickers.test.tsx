@@ -1338,7 +1338,7 @@ test("a TimePicker keeps a bound when the other is empty, or both are one time w
   assert.equal(one('[role="group"]', equal.container).hasAttribute("data-invalid"), true, "only 09:00 is allowed");
 });
 
-test("a read-only DateTimePicker keeps its submitted time when a segment is stepped", async () => {
+test("a read-only DateTimePicker keeps its submitted time on arrow keys and paste", async () => {
   const onValueChange = vi.fn();
   const value = "2026-11-10T09:30";
   const { container } = await mount(
@@ -1357,9 +1357,73 @@ test("a read-only DateTimePicker keeps its submitted time when a segment is step
   const form = one<HTMLFormElement>("form", container);
   await press(one<HTMLInputElement>('input[data-type="hour"]'), "ArrowUp");
   await press(one<HTMLInputElement>('input[data-type="minute"]'), "ArrowDown");
+  const paste = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(paste, "clipboardData", { value: { getData: () => "12:55" } });
+  await act(async () => void one<HTMLInputElement>('input[data-type="hour"]').dispatchEvent(paste));
   assert.equal(new FormData(form).get("start"), value);
   assert.equal(onValueChange.mock.calls.length, 0);
 });
+
+test.each(["date", "hour"])(
+  "making a DateTimePicker read-only drops an uncommitted %s and keeps focus",
+  async (part) => {
+    const onValueChange = vi.fn();
+    const value = "2026-11-10T09:30";
+    const view = (readOnly: boolean, disabled = false) => (
+      <form>
+        <DateTimePicker
+          {...datePickerProps}
+          name="start"
+          readOnly={readOnly}
+          disabled={disabled}
+          defaultValue={value}
+          timeLabel="Time"
+          aria-label="Start"
+          onValueChange={onValueChange}
+        />
+      </form>
+    );
+    const { container, rerender } = await mount(view(false));
+    const form = one<HTMLFormElement>("form", container);
+    const input = () => (part === "date" ? dateInput() : one<HTMLInputElement>('input[data-type="hour"]', container));
+    const edit = async () => {
+      await act(async () => input().focus());
+      if (part === "date") await type(input(), "16/11/2026");
+      else {
+        const event = new InputEvent("beforeinput", {
+          data: "1",
+          inputType: "insertText",
+          bubbles: true,
+          cancelable: true,
+        });
+        await act(async () => void input().dispatchEvent(event));
+      }
+      assert.equal(input().value, part === "date" ? "16/11/2026" : "1");
+      assert.equal(new FormData(form).get("start"), value);
+    };
+    await edit();
+    await rerender(view(true));
+    assert.equal(document.activeElement === input(), true);
+    await press(input(), "Enter");
+    await act(async () => input().blur());
+    assert.equal(input().value, part === "date" ? "10/11/2026" : "09");
+    assert.deepEqual(new FormData(form).getAll("start"), [value]);
+    await rerender(view(false));
+    await edit();
+    await rerender(view(false, true));
+    assert.equal(input().disabled, true);
+    assert.equal(document.activeElement === input(), false);
+    await press(input(), "ArrowUp");
+    assert.equal(new FormData(form).has("start"), false);
+    await rerender(view(false));
+    assert.equal(input().value, part === "date" ? "10/11/2026" : "09");
+    assert.deepEqual(new FormData(form).getAll("start"), [value]);
+    assert.equal(onValueChange.mock.calls.length, 0);
+    await press(one<HTMLInputElement>('input[data-type="hour"]', container), "ArrowUp");
+    assert.deepEqual(new FormData(form).getAll("start"), ["2026-11-10T10:30"]);
+    assert.deepEqual(onValueChange.mock.calls, [["2026-11-10T10:30"]]);
+  },
+);
 
 test("a required DateTimePicker asks for the time as well as the day", async () => {
   const { container } = await mount(
