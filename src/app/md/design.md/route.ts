@@ -3,6 +3,6 @@ import { markdownResponse } from "~/markdown";
 
 export const dynamic = "force-static";
 
-export function GET() {
-  return markdownResponse(designMarkdown());
+export async function GET() {
+  return markdownResponse(await designMarkdown());
 }

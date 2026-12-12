@@ -8,10 +8,14 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Added
 
+- `coast-art` provides the decorative `FlyingLetter` and `PostageStamp` SVGs. Choose a letter, lighthouse, terminal, desktop, coin or lock. Both components render on the server and accept a sizing class.
+
 - `spinner`: `LoadingState`, the stand-in for a list, panel, dialog or page while its content loads: the spinner and one line, centered in the region (`default`, stacked, filling a flex column with a 160px floor) or in one centered row (`compact`, for a popover list or a card's body). It is a polite live region and fades in after 200ms, so a fast load never flashes it. The item now depends on `class-variance-authority`. Reinstall `spinner`.
 - `eslint-plugin`: `eslint/oxlint-next.mjs`, the Oxlint config of the rules `eslint-config-next` core-web-vitals and TypeScript turn on (React, its hooks and compiler rules, jsx-a11y, Next.js, typescript-eslint's recommended set). A project's `oxlint.config.ts` lists it under `extends` and keeps only its own rules, instead of a copy of those 76. Reinstall `eslint-plugin`.
 
 ### Changed
+
+- Reinstall `theme`, `theme-script` (where used) and `brand-mark` together for the new coast palette, rounded controls and display type. Regenerate installed product icons. The family guide now reads both sets of swatches from the theme. Run `pnpm check:family` with local product paths to compare the installed files, artwork and native colors.
 
 - `theme`: floating surfaces open from the side of their anchor, with a closer contact shadow, and close in 100ms. `ease-settle` is the curve for short, interruptible transitions. Reduced motion also covers native backdrops, and forced colors now show the keyboard highlight in `command`.
 - `button`, `toggle`, `toggle-group`, `switch`, `checkbox`, `radio-group`, `tabs`, `nav-tabs`: presses respond sooner than releases, the marks follow the choice and the tab underline travels between measured positions. The underline is visible before hydration. Reinstall these items with `theme`.

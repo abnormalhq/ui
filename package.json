@@ -14,6 +14,7 @@
     "test": "pnpm build && vitest run",
     "knip": "knip",
     "check": "pnpm lint && pnpm format:check && pnpm knip && pnpm typecheck && pnpm test",
+    "check:family": "node scripts/check-family.mjs",
     "cf:build": "pnpm check && wrangler deploy --dry-run --outdir .wrangler/dry-run",
     "cf:deploy": "wrangler deploy",
     "format": "oxfmt",

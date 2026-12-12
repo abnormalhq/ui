@@ -1,12 +1,14 @@
+import { galleryTokens } from "~/gallery";
+
 /** The family contract, shared by the HTML guide and its Markdown alternate. Colors stay in abnormal.css. */
 export const principles = [
   {
-    title: "Paper, ink, one highlighter",
-    text: "Keep the warm paper and ink palette. Selection is ink: a selected row takes a quiet ink tint, and the current navigation item the paper on the canvas. Yellow appears about once a screen, for the one new or actionable thing and the 2px mark on the selected row. Indigo, clay and sage support it for meaning and storytelling. Primary actions remain ink on paper, or paper on ink.",
+    title: "The coast at the door",
+    text: "An open sky, a pixel scene and one yellow action welcome people in. Let the scene recede as soon as the work begins. Navy text, pale blue selection and clear paper surfaces carry the family resemblance inside.",
   },
   {
-    title: "Few sizes, far apart",
-    text: "Text is 14px (13px compact) and meta text 12px; a lead or card title is 16px and titles are 20, 24 and 32px. Tell secondary text apart by color and place, not by a size one pixel smaller. Headings in a product are Manrope; the titles of the public pages (website, developer site, status page) are the editorial serif, Newsreader with Noto Serif SC; Bricolage Grotesque is kept for the wordmark; monospace is for code, identifiers and time codes only.",
+    title: "Titles that guide the eye",
+    text: "Set public titles in Bricolage Grotesque with system CJK fallbacks. Use Manrope for everyday reading and controls. Set code and time codes in IBM Plex Mono. Keep metadata at 12px or larger.",
   },
   {
     title: "One surface per task",
@@ -17,73 +19,73 @@ export const principles = [
     text: 'Use compact spacing for lists and operational metadata, comfortable spacing for reading and decisions. A product people work in for hours opts into data-ui-density="compact" on the root html element: it tightens spacing first and steps interface type down about a pixel, and only for a mouse or trackpad, so touch targets keep their size. Message bodies and long-form copy keep their reading size.',
   },
   {
-    title: "Status is not branding",
+    title: "Status has its own colors",
     text: "Success stays green, warning stays amber (orange in the dark theme) and failure stays red, always with a word or icon. Where many spans of time are shown at once, as in an uptime strip, only trouble takes a color: a healthy span is a quiet ink tint and a span with no data a hollow frame, so the one bad day stands out. Brand yellow is never a substitute for service health, unread content, keyboard focus or destructive intent.",
   },
 ] as const;
 
-export const palette = [
+const swatches = [
   {
     token: "background",
-    value: "#f9f8f5",
     className: "bg-background",
     role: "Paper: the page and work surfaces; follows the page theme.",
   },
   {
     token: "foreground",
-    value: "#111111",
     className: "bg-foreground",
     role: "Ink: text and primary actions; follows the page theme.",
   },
   {
     token: "ink",
-    value: "#111111",
     className: "bg-ink",
     role: "The frame, permanently ink; one step darker than the dark page.",
   },
   {
     token: "highlight",
-    value: "#ffe14d",
     className: "bg-highlight",
     role: "The one new or actionable thing on a screen, and the 2px mark on a selected row; always use highlight-foreground text.",
   },
   {
     token: "selected",
-    value: "#eae8e5",
     className: "bg-selected",
     role: "Selected rows, pressed toggles and the current page of a pager; an ink tint a step deeper than hover. The current navigation item takes the paper (sidebar-accent).",
   },
   {
     token: "highlight-muted",
-    value: "#fbf0c0",
     className: "bg-highlight-muted",
     role: "Something turned on or matched, such as a search hit; uses foreground text.",
   },
   {
     token: "indigo",
-    value: "#12549d",
     className: "bg-indigo",
     role: "Supporting: information, links in reading text and the keyboard focus.",
   },
   {
     token: "clay",
-    value: "#b0502a",
     className: "bg-clay",
     role: "Supporting: an editorial accent for marketing pages and illustrations.",
   },
   {
     token: "sage",
-    value: "#47735a",
     className: "bg-sage",
     role: "Supporting: a calm counterweight for illustrations and bands.",
   },
   {
     token: "border",
-    value: "#dddddd",
     className: "bg-border",
     role: "Quiet hairlines instead of repeated cards and shadows.",
   },
 ] as const;
+
+/** Resolve both swatches and values from the registry, including aliases such as background. */
+export async function familyPalette() {
+  const { colors } = await galleryTokens();
+  return swatches.map((entry) => {
+    const color = colors.find(({ name }) => name === entry.token);
+    if (!color) throw new Error(`Missing theme swatch ${entry.token}`);
+    return { ...entry, light: color.light, dark: color.dark };
+  });
+}
 
 export const typography = [
   [
@@ -99,8 +101,8 @@ export const typography = [
   ],
   [
     "Marketing display",
-    "font-serif · 34px / 40px / 56px",
-    "Newsreader and Noto Serif SC at weight 500 on public pages (site, developer site, status), not in app panes; Bricolage stays for the wordmark.",
+    "font-heading · 34px / 40px / 56px",
+    "Bricolage Grotesque at weight 700 with a system fallback for Chinese titles.",
   ],
   [
     "Data",
@@ -112,8 +114,8 @@ export const typography = [
 export const productGuidance = [
   [
     "Website",
-    "Expressive, editorial",
-    "Keep its current offer and positioning. Use a clear title, a single marked phrase and deliberate product hierarchy; do not turn every section into a dashboard.",
+    "A view of the coast",
+    "Let the landscape fill the first screen. Keep the headline and actions in live text above the horizon. Use a portrait scene on phones.",
   ],
   [
     "Mail",
@@ -133,12 +135,22 @@ export const productGuidance = [
   [
     "Developer site",
     "Reference, read closely",
-    "Guides and the API reference for developers outside the team. Serif page titles like the other public pages, Manrope text at a reading measure, monospace only for code and identifiers; navigation and search must work on a phone too.",
+    "Use a terminal stamp above the guide. Give code samples a readable width and keep navigation and search within reach on a phone.",
   ],
   [
     "Component library",
     "The rules, shown working",
-    "ui.abnormalhq.com shows every item live beside its source. It follows the family rules it publishes (serif titles, one highlighter, quiet hairlines), so a rule on this page is demonstrated by the components rather than only written down.",
+    "Keep each component next to its source. Show both themes and let readers copy the same tokens they see in use.",
+  ],
+  [
+    "Creative tools",
+    "Room for the work",
+    "Mark an empty preview or a first-run guide with a small pixel illustration. Clear it as soon as a frame loads. Preserve the colors of the work itself.",
+  ],
+  [
+    "Local tools",
+    "A clear route",
+    "Use a small route or window illustration at the entrance. Keep identifiers, active rows and connection state distinct in the workspace.",
   ],
 ] as const;
 
@@ -149,7 +161,7 @@ export const implementationRules = [
   ],
   [
     "Corners and depth",
-    "Use 4px corners for chips, 8px for inputs and popovers, 12px for panels and pills for buttons. Use shadows for overlays and raised buttons, borders for panels.",
+    "Round chips by 6px, fields by 8px, buttons by 11px and panels by 16px. Keep hard shadows for prominent welcome actions and soft shadows for overlays.",
   ],
   [
     "Narrow screens",
@@ -165,17 +177,18 @@ export const implementationRules = [
   ],
 ] as const;
 
-export function designMarkdown() {
+export async function designMarkdown() {
+  const palette = await familyPalette();
   const list = (rows: readonly (readonly string[])[]) =>
     rows.map(([title, ...rest]) => `- **${title}:** ${rest.join(" — ")}`).join("\n");
   return [
-    "# Family style: paper-like tool minimalism",
-    "Warm paper, ink structure and a restrained yellow highlighter. Shared vocabulary, not one compulsory product layout. This is an additive foundation; existing colors and component defaults are preserved.",
+    "# The Abnormal coast",
+    "Welcome people with a glimpse of the coast. Bring the same navy, sky blue and signal yellow into the tools they use every day.",
     "## Principles",
     ...principles.map(({ title, text }) => `### ${title}\n\n${text}`),
     "## Palette",
-    "Values below are the existing light-theme reference. The same semantic tokens resolve to dark values when the theme changes.",
-    ...palette.map(({ token, value, role }) => `- \`${token}\` (${value}): ${role}`),
+    "The values show day and night side by side. Use the named tokens in product code.",
+    ...palette.map(({ token, light, dark, role }) => `- \`${token}\` (${light} / ${dark}) ${role}`),
     "## Type",
     list(typography),
     "## Product character",
@@ -183,7 +196,7 @@ export function designMarkdown() {
     "## Implementation rules",
     list(implementationRules),
     "## Adopt the foundation",
-    "1. Keep the existing theme and fonts; install `@abnormal/workspace` for ink / paper compositions and reinstall `@abnormal/item-list` to opt into compact rows and muted selection.",
+    "1. Install `@abnormal/theme` and `@abnormal/brand-mark`. Use `@abnormal/coast-art` for decorative artwork and `@abnormal/workspace` for the navigation and panes.",
     "2. Keep `WorkspaceNavigation` and `WorkspacePane` as siblings. A pane's `padding` is local (`none`, `compact`, `comfortable`); the page owns dimensions, navigation and scrolling.",
     '3. `ItemListRow` accepts `density="compact"` and `selected`. Selection is visual: the product supplies appropriate `aria-current` or `aria-pressed` semantics, not an unrelated ARIA role.',
     "4. Validate real flows in light and dark, wide and narrow, with keyboard and touch before product rollout. The guide's examples are sample data, not product integrations.",

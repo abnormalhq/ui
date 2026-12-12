@@ -1,7 +1,7 @@
 /** The sidebar and overview groups. tests/site.test.ts checks that every registry item is in exactly one. */
 export const groups = [
   { title: "Foundation", items: ["theme", "fonts", "utils", "template", "eslint-plugin", "workspace", "app-frame"] },
-  { title: "Brand", items: ["brand-mark", "marker"] },
+  { title: "Brand", items: ["brand-mark", "coast-art", "marker"] },
   {
     title: "Controls",
     items: [

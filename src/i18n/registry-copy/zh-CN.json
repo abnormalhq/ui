@@ -31,6 +31,10 @@
     "title": "品牌标记",
     "description": "Abnormal 方块、文字标志、各产品图标，以及外链箭头。"
   },
+  "coast-art": {
+    "title": "海岸插图",
+    "description": "一封飞信和六枚像素邮票，用于欢迎页、空状态和页首。"
+  },
   "marker": {
     "title": "标记",
     "description": "为数字或单个词语添加荧光笔效果的强调笔画。"

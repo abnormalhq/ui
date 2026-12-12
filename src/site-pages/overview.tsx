@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { PostageStamp } from "@/components/ui/coast-art";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eyebrow, HeadingMark, SectionTitle } from "@/components/ui/section-heading";
 import type { Locale } from "~/i18n/locales";
@@ -13,22 +14,28 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
   const catalogT = await getTranslations({ locale, namespace: "Catalog" });
   return (
     <div className="mx-auto grid max-w-4xl gap-14">
-      <header>
-        <Eyebrow>{t("items", { count: items.length })}</Eyebrow>
-        <SectionTitle className="mt-3" render={<h1 />}>
+      <header className="ui-coast relative rounded-tile p-6 sm:p-8 lg:pr-56">
+        <div className="flex items-center justify-between gap-3">
+          <Eyebrow>{t("items", { count: items.length })}</Eyebrow>
+          <PostageStamp
+            className="w-20 shrink-0 lg:absolute lg:top-1/2 lg:right-8 lg:w-44 lg:-translate-y-1/2"
+            motif="desktop"
+          />
+        </div>
+        <SectionTitle className="mt-3 font-heading font-bold" render={<h1 />}>
           Abnormal UI<HeadingMark>.</HeadingMark>
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
         <Link
           href={localeHref(locale, "/gallery")}
-          className="mt-4 inline-block rounded-control font-medium underline underline-offset-4"
+          className="ui-action mt-6 inline-flex rounded-button bg-highlight px-5 py-3 font-bold text-highlight-foreground hover:bg-highlight/80"
         >
           {t("browseGallery")}
         </Link>
       </header>
 
       <section aria-labelledby="family-style" className="grid gap-3 border-y border-border py-6">
-        <h2 id="family-style" className="font-serif text-2xl font-medium tracking-heading">
+        <h2 id="family-style" className="font-heading text-2xl font-bold tracking-heading">
           {t("familyHeading")}
         </h2>
         <p className="max-w-2xl text-muted-foreground">{t("familyDescription")}</p>
@@ -41,7 +48,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
       </section>
 
       <section aria-labelledby="start" className="grid gap-5">
-        <h2 id="start" className="font-serif text-2xl font-medium tracking-heading">
+        <h2 id="start" className="font-heading text-2xl font-bold tracking-heading">
           {t("getStarted")}
         </h2>
         <ol className="grid gap-5">
@@ -58,7 +65,7 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
 
       {catalog.map((group, index) => (
         <section key={group.title} className="grid gap-4">
-          <h2 className="font-serif text-2xl font-medium tracking-heading">{catalogT(`groups.${index}`)}</h2>
+          <h2 className="font-heading text-2xl font-bold tracking-heading">{catalogT(`groups.${index}`)}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {group.items.map((item) => (
               <Card

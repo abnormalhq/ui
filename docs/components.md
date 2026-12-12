@@ -24,7 +24,7 @@ Patterns are the pieces the projects kept rewriting: they hold no product state 
 
 ## Family style and workspace compositions
 
-The family direction is **paper-like tool minimalism**: warm paper, ink structure and a restrained yellow highlighter. Keep the existing palette and type; share visual rules without forcing the website, Mail, the console and Status into the same layout. The [family guide](https://ui.abnormalhq.com/design) contains the palette's roles, type hierarchy, density and responsive rules, and working composition examples. Agents can read the same contract at [/md/design.md](https://ui.abnormalhq.com/md/design.md).
+Use sky, a pixel motif and a single yellow action on the way in. Inside a workspace, carry the navy text, blue selection and paper surfaces through the lists, reader and controls. Service health and destructive actions keep their semantic colors. The [family guide](https://ui.abnormalhq.com/design) contains the palette's roles, type hierarchy, density and responsive rules, and working composition examples. Agents can read the same contract at [/md/design.md](https://ui.abnormalhq.com/md/design.md).
 
 `workspace` supplies the ink frame and paper surfaces without adding product state:
 
@@ -43,3 +43,11 @@ The navigation and panes must be siblings: only the navigation carries `ink`, so
 `WorkspacePane` padding is local (`none`, `compact`, `comfortable`, default `comfortable`). A compact list can sit beside a comfortable reader without shrinking either one's controls. `ItemListRow` separately accepts `density="compact"` (default `comfortable`, unchanged spacing) and `selected` for the muted-highlight row. Supply the matching semantics on the child: `aria-current` for a current link or `aria-pressed` for a toggle button. Saturated `highlight` remains for the current navigation item or a new signal; success / warning / failure keep their semantic colors and visible words.
 
 Install `@abnormal/workspace` and reinstall `@abnormal/item-list` only where these new opt-in pieces are needed, using the [update procedure](../README.md#versions-and-updates). The theme and existing component defaults do not need to change. The site examples use sample data; they do not connect to or replace any product's screens.
+
+## Carrying the coast into a product
+
+Install `@abnormal/theme` for both appearances and `@abnormal/brand-mark` for identity. `@abnormal/coast-art` supplies a decorative `FlyingLetter` and six `PostageStamp` motifs (`letter`, `lighthouse`, `coin`, `lock`, `desktop` and `terminal`). Pass a `className` to size each one. Keep the page title, field labels and actions outside the SVG. A landscape belongs to its product and can disappear completely on a small screen. Respect reduced motion when animating the wings.
+
+Pick one motif tied to the task. A status page can use the lighthouse near the heading and leave uptime bars unobstructed. A reader can show the flying letter at sign-in and remove it when the inbox opens. In a native client, preserve the platform's text sizes, focus and accessibility settings.
+
+After changing the registry, rebuild it and refresh the installed files. Run `pnpm check:family ../abnormalhq ../mail ../status` with any local product checkouts to compare the installed theme, theme script, marks and illustrations against the registry. It compares both native Rust palettes with the CSS tokens and checks that copies of the day and night WebP landscapes match across the supplied checkouts. Include the website to compare against the originals. This local check only reads files and skips optional components that are absent. The regular test suite checks text contrast in both appearances without needing sibling repositories.

@@ -50,3 +50,13 @@
 .sk-constant {
   color: var(--shiki-token-constant);
 }
+
+@layer components {
+  .ui-coast {
+    background: var(--sky-soft);
+  }
+  .ui-action {
+    border: 2px solid var(--navy);
+    box-shadow: var(--lift);
+  }
+}

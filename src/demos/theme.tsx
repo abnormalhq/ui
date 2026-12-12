@@ -91,7 +91,7 @@ const animations = [
 ];
 
 export const defaultCopy = {
-  pageSurface: "The page: warm paper, or the ink itself in dark mode.",
+  pageSurface: "The page uses white paper by day and deep blue at night.",
   codeChipsFills: "Code, chips and quiet fills.",
   menusDialogsSheets: "Menus, dialogs and sheets.",
   navigationColumn: "The navigation column.",
@@ -126,7 +126,7 @@ export const defaultCopy = {
   secondaryText: "Secondary text, 6.9:1 on the page.",
   chipRadius: "4px: badges",
   controlRadius: "8px: inputs",
-  buttonRadius: "Pill buttons",
+  buttonRadius: "Rounded buttons",
   markRadius: "8px: menus and popovers",
   panelRadius: "12px: cards and sheets",
   dialogRadius: "12px: dialogs",
@@ -152,7 +152,7 @@ export const defaultCopy = {
   radii: "Radii",
   shadows: "Shadows",
   type: "Type",
-  headingFont: "Newsreader and Noto Serif SC for the titles of the public pages",
+  headingFont: "Bricolage Grotesque for public titles and the wordmark",
   interfaceFont: "Manrope for everything you read in a product, headings included, with Chinese fallbacks chained in.",
   codeFont: "IBM Plex Mono for code, identifiers and time codes",
   pangram: "The quick brown fox",
@@ -283,14 +283,14 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
 
       <div className="grid gap-3">
         <h3 className="text-sm font-medium">{copy.type}</h3>
-        <p className="font-serif text-2xl font-medium">{copy.headingFont}</p>
+        <p className="font-heading text-2xl font-bold">{copy.headingFont}</p>
         <p className="font-sans">{copy.interfaceFont}</p>
         <p className="font-mono text-sm">{copy.codeFont}</p>
         <div className="grid gap-1 pt-2">
           {sizes.map((size) => (
             <p
               key={size}
-              className={`${size} flex items-baseline gap-3 ${size.startsWith("text-display") ? "font-serif font-medium" : ""}`}
+              className={`${size} flex items-baseline gap-3 ${size.startsWith("text-display") ? "font-heading font-bold" : ""}`}
             >
               <code className="w-16 shrink-0 font-mono text-xs text-muted-foreground">{size}</code>
               {copy.pangram}

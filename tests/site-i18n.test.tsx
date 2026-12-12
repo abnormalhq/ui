@@ -43,7 +43,14 @@ test("static pages render their locale, page metadata and translated copy", () =
   const chineseDesign = readFileSync("out/zh/design.html", "utf8");
   assert.match(englishDesign, /<title>Family style · Abnormal UI<\/title>/);
   assert.match(chineseDesign, /<title>家族风格 · Abnormal UI<\/title>/);
-  assert.match(chineseDesign, /纸色、墨色与一抹荧光/);
+  assert.match(chineseDesign, /纸白、海蓝和/);
+  assert.match(chineseDesign, /一抹黄/);
+  assert.ok(chineseDesign.includes('href="/zh/components/coast-art"'));
+  assert.ok(englishDesign.includes('href="/components/coast-art"'));
+  for (const page of [englishDesign, chineseDesign]) {
+    assert.match(page, /#ffdf4a/i);
+    assert.match(page, /#0b192c/i);
+  }
   assert.match(chineseDesign, /所有系统运行正常/);
 
   const englishButton = readFileSync("out/components/button.html", "utf8");

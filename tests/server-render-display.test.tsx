@@ -705,7 +705,7 @@ test("a product's favicon is its ProductMark on a light tab strip and the glyph 
     const mark = renderToStaticMarkup(<ProductMark product={product} />);
     assert.deepEqual(paths(light), paths(mark), product);
     assert.deepEqual(group(light), group(mark), product);
-    assert.match(light, /^<circle cx="24" cy="24" r="24" fill="#141412"\/>/);
+    assert.match(light, /^<circle cx="24" cy="24" r="24" fill="#0f233d"\/>/);
     // The dark drawing has no tile, the same paths, and spans 44 of the 48px on its long side, stroke included.
     assert.doesNotMatch(dark, /<circle|<rect/);
     assert.deepEqual(paths(dark), paths(mark), product);

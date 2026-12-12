@@ -6,7 +6,7 @@
   },
   "PageMetadata": {
     "designTitle": "家族风格",
-    "designDescription": "纸感工具极简风格：Abnormal 家族共用的视觉规范与组合示例。",
+    "designDescription": "Abnormal 产品共用的海岸配色、像素插图和工作区设计。",
     "galleryTitle": "组件画廊",
     "galleryDescription": "探索 Abnormal UI 组件变体，复制可用的 TSX 示例，并查看注册表中的颜色与字体排版令牌。"
   },
@@ -38,8 +38,8 @@
     "items": "{count} 个条目",
     "description": "Abnormal 家族共用的设计令牌、基础组件与品牌元素。每个条目都会以源代码形式安装到项目中。",
     "browseGallery": "浏览组件画廊",
-    "familyHeading": "纸张、墨色与明确用途。",
-    "familyDescription": "为网站、Mail、管理后台和 Status 共用的视觉规范：温暖的纸色、墨色结构，以及克制的荧光黄。同属一个家族，各有不同布局。",
+    "familyHeading": "从海岸到工作区",
+    "familyDescription": "入口用像素画迎接访客，工作区留给手头的事。看看同一套配色、字体和选中样式如何贯穿不同产品。",
     "exploreFamily": "探索家族风格与组合示例",
     "getStarted": "开始使用"
   },
@@ -872,7 +872,7 @@
       "notKnownYet": "尚未知晓"
     },
     "theme": {
-      "pageSurface": "页面：暖纸色，或深色模式下的墨色本身。",
+      "pageSurface": "日间使用纸白，夜间使用深蓝。",
       "codeChipsFills": "代码、标签与低调的填充区域。",
       "menusDialogsSheets": "菜单、对话框与抽屉。",
       "navigationColumn": "导航栏。",
@@ -905,7 +905,7 @@
       "secondaryText": "次要文本，在页面上的对比度为 6.9:1。",
       "chipRadius": "4px：徽标",
       "controlRadius": "8px：输入框",
-      "buttonRadius": "胶囊形按钮",
+      "buttonRadius": "圆角按钮",
       "markRadius": "8px：菜单和弹出层",
       "panelRadius": "12px：卡片和抽屉",
       "dialogRadius": "12px：对话框",
@@ -929,7 +929,7 @@
       "radii": "圆角",
       "shadows": "阴影",
       "type": "字体",
-      "headingFont": "Newsreader 与 Noto Serif SC 用于对外页面的标题",
+      "headingFont": "公开页面标题和字标使用 Bricolage Grotesque",
       "interfaceFont": "Manrope 用于产品里的所有文字（包括标题），并为中文配置了后备字体。",
       "codeFont": "IBM Plex Mono 用于代码、标识符和时间码",
       "pangram": "敏捷的棕色狐狸",
@@ -1194,9 +1194,9 @@
   },
   "DesignPage": {
     "eyebrow": "Abnormal 家族",
-    "title": "纸张、墨色与<marker>明确用途</marker>。",
-    "description": "纸感工具极简风格。共用一套视觉语言，而非强制使用一种布局。让网站保留个性，让工作区保持安静。",
-    "examplesNotice": "保留现有色板与组件默认值。这些基础规范用于指导各产品按需采用；下方示例使用样例数据，并非产品集成。",
+    "title": "纸白、海蓝和<marker>一抹黄</marker>",
+    "description": "从像素海岸出发，走进清晰的工作区。深蓝文字、浅蓝选区和一抹醒目的黄贯穿每个界面。",
+    "examplesNotice": "下面的收件箱、任务列表和服务历史使用示例数据，可以直接体验。",
     "sectionsLabel": "风格指南分区",
     "principlesNav": "原则",
     "paletteNav": "色板",
@@ -1205,8 +1205,8 @@
     "productsNav": "产品",
     "adoptNav": "采用",
     "principlesTitle": "共用的视觉规范",
-    "paletteTitle": "保留色板，明确用途。",
-    "paletteDescription": "色板随当前主题变化；十六进制值是现有浅色主题的参考。产品代码应使用语义令牌，而不是这些十六进制值。",
+    "paletteTitle": "随日夜切换的配色",
+    "paletteDescription": "切换主题即可查看当前色值。产品代码使用下方的颜色名称。",
     "success": "成功",
     "warning": "警告 / 进行中",
     "failure": "失败",
@@ -1222,11 +1222,11 @@
     "healthComposition": "不强制使用墨色外壳。健康状态与历史记录决定信息层级：正常的日子用安静的墨色浅底，没有数据的日子画成空心框，只有出问题时才用琥珀色或红色，绝不用品牌黄色。",
     "productsTitle": "同一家族，不同个性",
     "implementationTitle": "确保实际使用时依然可靠",
-    "adoptTitle": "按需采用，无需强制重新设计",
-    "adoptTheme": "保留现有<theme>主题</theme>与字体。仅在需要新的可选行样式时重新安装 item-list；其默认间距保持不变。",
+    "adoptTitle": "在产品中使用这套设计",
+    "adoptTheme": "安装<theme>主题</theme>与品牌标志。在欢迎页或空状态中使用 <art>coast-art</art> 提供的插图。",
     "adoptWorkspace": "将<navigation>WorkspaceNavigation</navigation>和<pane>WorkspacePane</pane>并列放置。面板内边距由组件自身决定；产品自行决定导航、面板宽度与滚动方式。",
     "adoptSelection": "使用<density>density=\"compact\"</density>设置列表间距，并用<selected>selected</selected>呈现柔和的行高亮。产品应提供相应的 aria-current 或 aria-pressed 语义。",
-    "adoptValidation": "上线前，请在明暗主题、窄宽屏幕以及键盘和触控流程中验证真实使用场景。本指南不代表这些集成已经完成。",
+    "adoptValidation": "使用键盘和触屏在窄屏和宽屏下操作，分别检查日间与夜间主题。",
     "workspaceSource": "Workspace 源码与用法",
     "listSource": "List 源码与用法",
     "markdownGuide": "Markdown 指南"
@@ -1234,12 +1234,12 @@
   "DesignData": {
     "principles": [
       {
-        "title": "纸色、墨色与一抹荧光",
-        "text": "保留温暖的纸色与墨色。选中用墨色：选中行是一层淡墨色，当前导航项是画布上的一块纸色。黄色每屏大约只出现一次，标记唯一新出现或需要处理的东西，以及选中行开头 2px 的记号。靛、赭、苔三种辅助色用于表达含义和讲故事。主要操作保持墨色落在纸色上，或纸色落在墨色上。"
+        "title": "入口看见海岸",
+        "text": "开阔的天空、像素画和一个黄色主操作迎接访客。进入工作区后，让插画退场，保留深蓝字、浅蓝选区和清晰的页面层次。"
       },
       {
-        "title": "字号少而拉开",
-        "text": "正文 14px（紧凑密度 13px），元信息 12px；导语或卡片标题 16px，标题 20、24、32px。次要文字靠颜色和位置区分，而不是小一像素。产品里的标题用 Manrope；对外页面（官网、开发者站、状态页）的标题用编辑排版的衬线字体 Newsreader 与 Noto Serif SC；Bricolage Grotesque 只留给字标；等宽字体只用于代码、标识符和时间码。"
+        "title": "用标题带路",
+        "text": "公开页面的标题使用 Bricolage Grotesque，中文回退到系统字体。控件和正文使用 Manrope，代码和时间码用 IBM Plex Mono。辅助信息至少采用 12px。"
       },
       {
         "title": "每项任务对应一个表面",
@@ -1281,7 +1281,7 @@
       },
       {
         "title": "营销展示",
-        "description": "公共页面（网站、开发者站点、状态页）使用 Newsreader 与 Noto Serif SC，500 字重；应用面板不用。Bricolage 仍只用于字标。"
+        "description": "公开页面的标题使用 700 字重的 Bricolage Grotesque，中文使用系统字体。"
       },
       {
         "title": "数据",
@@ -1291,8 +1291,8 @@
     "products": [
       {
         "title": "网站",
-        "tone": "鲜明、编辑式",
-        "description": "保持现有的产品主张与定位。使用清晰标题、一处重点标记和明确的产品层级；不要把每个区块都做成仪表盘。"
+        "tone": "开阔的海岸",
+        "description": "首屏铺满风景。把可选中的文字和操作按钮放在地平线上方，手机使用单独的竖版构图。"
       },
       {
         "title": "Mail",
@@ -1312,12 +1312,22 @@
       {
         "title": "开发者站",
         "tone": "供人细读的参考资料",
-        "description": "面向团队之外开发者的指南与 API 参考。页面标题与其他公开页面一样用衬线体，正文用 Manrope 并保持适合阅读的行宽，等宽字体只用于代码和标识符；导航和搜索在手机上也必须可用。"
+        "description": "用终端邮票点缀页首，为代码示例保留足够宽度。手机上也能方便地访问导航和搜索。"
       },
       {
         "title": "组件库",
         "tone": "把规则做出来给人看",
-        "description": "ui.abnormalhq.com 把每个条目和它的源码并排实时展示。它遵守自己发布的家族规则（衬线标题、一支荧光笔、安静的细线），所以这一页上的每条规则都由组件演示出来，而不只是写在文字里。"
+        "description": "让组件和源码并排展示。切换主题可以检查实际颜色，直接复制需要的变量。"
+      },
+      {
+        "title": "创作工具",
+        "tone": "给作品留出空间",
+        "description": "像素插图只出现在初次使用引导和空预览中。画面载入后隐藏插图，保留作品的原色。"
+      },
+      {
+        "title": "本地工具",
+        "tone": "路径清楚",
+        "description": "用小幅路线或窗口插图标记入口。在工作区里，标识符、选中行和连接状态应能轻松区分。"
       }
     ],
     "implementationRules": [
@@ -1327,7 +1337,7 @@
       },
       {
         "title": "圆角与层次",
-        "description": "徽标用 4px 圆角，输入框和弹出层用 8px，面板用 12px，按钮用胶囊形。用阴影突出浮层和按钮，用边框区分面板。"
+        "description": "标签圆角 6px，输入框 8px，按钮 11px，面板 16px。入口主操作用硬阴影，浮层用柔和阴影。"
       },
       {
         "title": "窄屏",

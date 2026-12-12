@@ -61,7 +61,7 @@ async function CopyToken({ value }: { value: string }) {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-serif text-3xl font-medium tracking-heading">
+      <h2 id={`${id}-title`} className="font-heading text-3xl font-bold tracking-heading">
         {title}
       </h2>
       {children}
@@ -106,7 +106,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
       <header className="grid gap-6 border-b border-border pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <Eyebrow>Abnormal UI</Eyebrow>
-          <SectionTitle className="mt-3 md:text-display lg:text-display-lg" render={<h1 />}>
+          <SectionTitle className="mt-3 font-heading font-bold md:text-display lg:text-display-lg" render={<h1 />}>
             {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
           </SectionTitle>
           <p className="mt-3 max-w-md text-lg text-muted-foreground">{t("description")}</p>
@@ -239,7 +239,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
               </div>
               <p
                 style={{ fontSize: size, lineHeight: leading }}
-                className={`col-start-1 row-start-2 break-words sm:col-start-2 sm:row-start-1 ${name.startsWith("text-display") ? "font-serif font-medium" : "font-sans"}`}
+                className={`col-start-1 row-start-2 break-words sm:col-start-2 sm:row-start-1 ${name.startsWith("text-display") ? "font-heading font-bold" : "font-sans"}`}
               >
                 Abnormal UI
               </p>

@@ -29,7 +29,7 @@ export async function componentMetadata(locale: Locale, name: string): Promise<M
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-3">
-      <h2 className="font-serif text-xl font-medium tracking-heading">{title}</h2>
+      <h2 className="font-heading text-xl font-bold tracking-heading">{title}</h2>
       {children}
     </section>
   );
@@ -81,7 +81,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
     <article className="mx-auto grid max-w-4xl gap-10">
       <header>
         <Eyebrow>{catalogT(`groups.${groupIndex}`)}</Eyebrow>
-        <SectionTitle className="mt-3" render={<h1 />}>
+        <SectionTitle className="mt-3 font-heading font-bold" render={<h1 />}>
           {registryCopy(locale, item).title}
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{registryCopy(locale, item).description}</p>
@@ -159,7 +159,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
         {sources.map(({ path, code }) => (
           <Disclosure key={path}>
             <DisclosureTrigger>
-              <span className="min-w-0 flex-1 font-serif text-xl font-medium tracking-heading">
+              <span className="min-w-0 flex-1 font-heading text-xl font-bold tracking-heading">
                 {sources.length > 1 ? t("sourceFile", { filename: basename(path) }) : t("source")}
               </span>
             </DisclosureTrigger>

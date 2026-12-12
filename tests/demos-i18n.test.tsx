@@ -42,7 +42,7 @@ import SwitchDemo, { defaultCopy as switchCopy } from "~/demos/switch";
 const registry = JSON.parse(readFileSync("registry.json", "utf8")) as { items: { name: string }[] };
 const demoMessages = JSON.parse(readFileSync("src/i18n/messages/zh-CN.json", "utf8")).Demos;
 // These demos contain only icons or loading placeholders and have no user-facing copy.
-const wordlessDemos = ["icon-tile", "skeleton"] as const;
+const wordlessDemos = ["coast-art", "icon-tile", "skeleton"] as const;
 // These show structured data or utility code verbatim; the examples stay English.
 const referenceCodeDemos = ["json-ld", "utils"] as const;
 const defaults: Record<string, Record<string, string>> = {

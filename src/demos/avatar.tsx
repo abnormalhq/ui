@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/u
 
 /* A picture made here, so the demo fetches nothing: a project passes the URL of a real one. */
 const picture = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ffe14d"/><circle cx="20" cy="16" r="7" fill="#141412"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#141412"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ffdf4a"/><circle cx="20" cy="16" r="7" fill="#0f233d"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#0f233d"/></svg>',
 )}`;
 
 export const defaultCopy = {

@@ -17,6 +17,11 @@
     "The slot names a Template type declares.": "Template 类型声明的插槽名称。",
     "Fills a copy template, swapping each {name} (letters, digits, _ and -) for the given part (a string, or a link or any other node). Spacing and word order stay in each language's copy, so components add no spaces of their own. A name the template uses but the caller does not pass throws: in a server component that fails the prerender, but in a client-only string it would only throw in the browser, which is why the Template type checks the names before anything renders.": "填充文案模板：将每个 {name}（支持字母、数字、_ 和 -）替换为传入的字符串、链接或其他节点。空格和语序由各语言文案决定，组件不自行添加空格。模板使用但调用者未提供的名称会抛错：服务器组件因此无法预渲染，而纯客户端文案只会在浏览器中报错，所以 Template 类型会提前检查名称。"
   },
+  "coast-art": {
+    "One wing reflected across the envelope. All the edges land on the same pixel grid.": "两只翅膀镜像对称，轮廓都贴合像素网格。",
+    "Tiny prints on the same seascape. The sky, ink and paper are part of the drawing in both themes.": "同一片海岸上的不同图案。两种主题下，插画中的天空、油墨和纸张保留原色。",
+    "A postage stamp with the nine-square mark in its cancellation. The viewBox includes the ink on its left.": "邮戳中有九宫格标志。左侧的印迹也在画框里。"
+  },
   "brand-mark": {
     "The mark's nine squares in its 48×48 grid: three rows of three, 7px squares 3px apart, except the top right one, which has stepped 3px up and 3px right, out of line. The drawing is centered on the tile, and its corners stay inside a 22px radius of the center, so circular crops (avatars, BIMI) keep it whole.": "标志的九个方块，画在 48×48 网格中：三行三列、边长 7px、间隔 3px，只有右上那一块向上、向右各挪了 3px，出了列。整幅图形在底砖上居中，四角都在距中心 22px 的半径内，因此头像、BIMI 等圆形裁切也能完整保留。",
     "The arrow that ends an outbound link, in a 48×48 grid: square caps and a mitered corner, unlike the round-capped interface icons.": "外链末尾的箭头，绘制在 48×48 网格中；采用方形端点与斜接转角，不同于界面图标的圆形端点。",

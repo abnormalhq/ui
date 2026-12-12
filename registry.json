@@ -124,6 +124,14 @@
       ]
     },
     {
+      "name": "coast-art",
+      "type": "registry:ui",
+      "title": "Coast Art",
+      "description": "A winged envelope and six pixel-art postage stamps for welcome screens, empty states and page titles.",
+      "registryDependencies": ["@abnormal/utils"],
+      "files": [{ "path": "registry/brand/coast-art.tsx", "type": "registry:ui" }]
+    },
+    {
       "name": "marker",
       "type": "registry:ui",
       "title": "Marker",

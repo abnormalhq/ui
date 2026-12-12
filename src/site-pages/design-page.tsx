@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { FlyingLetter } from "@/components/ui/coast-art";
 import { Marker } from "@/components/ui/marker";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
 import { StatusLabel } from "@/components/ui/status-label";
@@ -10,12 +11,12 @@ import { installCommand } from "~/catalog";
 import { CodeBlock } from "~/components/code-block";
 import { DataPreview, StatusPreview } from "~/components/pattern-previews";
 import { ReadingPreview } from "~/components/reading-preview";
-import { implementationRules, palette, principles, productGuidance, typography } from "~/design";
+import { implementationRules, familyPalette, principles, productGuidance, typography } from "~/design";
 
 function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-serif text-2xl font-medium tracking-heading">
+      <h2 id={`${id}-title`} className="font-heading text-2xl font-bold tracking-heading">
         {title}
       </h2>
       {children}
@@ -50,7 +51,7 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
         text: dataT("principles." + index + ".text"),
       }))
     : principles;
-  const paletteContent = palette.map((entry) => ({
+  const paletteContent = (await familyPalette()).map((entry) => ({
     ...entry,
     role: dataT ? dataT("paletteRoles." + entry.token) : entry.role,
   }));
@@ -81,9 +82,12 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
     : implementationRules;
   return (
     <article className="mx-auto grid max-w-4xl gap-12">
-      <header>
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <SectionTitle className="mt-3" render={<h1 />}>
+      <header className="relative lg:pr-32">
+        <div className="flex items-center justify-between gap-3">
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <FlyingLetter className="w-16 shrink-0 lg:absolute lg:top-0 lg:right-0 lg:w-28" />
+        </div>
+        <SectionTitle className="mt-3 font-heading font-bold" render={<h1 />}>
           {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
         </SectionTitle>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
@@ -121,12 +125,15 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
       <GuideSection id="palette" title={t("paletteTitle")}>
         <p className="text-muted-foreground">{t("paletteDescription")}</p>
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-          {paletteContent.map(({ token, value, className, role }) => (
+          {paletteContent.map(({ token, light, dark, className, role }) => (
             <div key={token} className="grid content-start gap-2">
               <div aria-hidden="true" className={`h-14 rounded-control border border-border ${className}`} />
               <p className="flex flex-wrap justify-between gap-2 font-mono text-xs">
                 <span>{token}</span>
-                <span className="text-muted-foreground">{value}</span>
+                <span className="text-muted-foreground">
+                  <span className="dark:hidden">{light}</span>
+                  <span className="hidden dark:inline">{dark}</span>
+                </span>
               </p>
               <p className="text-sm text-muted-foreground">{role}</p>
             </div>
@@ -171,10 +178,18 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
         <Rules rows={implementationRulesContent} />
       </GuideSection>
       <GuideSection id="adopt" title={t("adoptTitle")}>
-        <CodeBlock code={installCommand("workspace", "item-list")} lang="bash" />
+        <CodeBlock code={installCommand("theme", "brand-mark", "coast-art", "workspace", "item-list")} lang="bash" />
         <ol className="grid list-decimal gap-3 pl-5 text-muted-foreground">
           <li>
             {t.rich("adoptTheme", {
+              art: (chunks) => (
+                <Link
+                  href={localeHref(locale, "/components/coast-art")}
+                  className="text-foreground underline underline-offset-4"
+                >
+                  {chunks}
+                </Link>
+              ),
               theme: (chunks) => (
                 <Link
                   href={localeHref(locale, "/components/theme")}
