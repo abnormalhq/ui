@@ -251,6 +251,67 @@ test("useTurnstile renders the widget once, in the page's theme, and holds a for
   delete (window as { turnstile?: unknown }).turnstile;
 });
 
+test("Turnstile fits its mount and only replaces the check across the 300px boundary", async () => {
+  const { api, widgets } = fakeTurnstile();
+  let width = 246;
+  let resize: () => void = () => assert.fail("missing resize observer");
+  const disconnect = vi.fn();
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 0, width, 0));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(notify: () => void) {
+        resize = notify;
+      }
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+  const read = vi.fn();
+  function Form({ size }: { size?: "normal" | "compact" | "flexible" }) {
+    const { mount, waiting, token } = useTurnstile({ siteKey: "site-key", size });
+    return (
+      <>
+        <div ref={mount} />
+        <button disabled={waiting} onClick={() => read(token())} />
+      </>
+    );
+  }
+  try {
+    const { rerender } = await mount(<Form />);
+    await settle();
+    assert.equal(widgets[0]!.options.size, "compact");
+    await act(async () => void widgets[0]!.options.callback!("first"));
+    width = 299;
+    await act(async () => resize());
+    assert.equal(api.render.mock.calls.length, 1);
+    assert.equal(one<HTMLButtonElement>("button").disabled, false);
+    width = 300;
+    await act(async () => resize());
+    assert.deepEqual(api.remove.mock.calls, [["widget-1"]]);
+    assert.equal(widgets[1]!.options.size, "flexible");
+    assert.equal(one<HTMLButtonElement>("button").disabled, true);
+    await act(async () => void widgets[1]!.options.callback!("current"));
+    await act(async () => void widgets[0]!.options.callback!("stale"));
+    await click(one("button"));
+    assert.deepEqual(read.mock.calls, [["current"]]);
+    width = 410;
+    await act(async () => resize());
+    assert.equal(api.render.mock.calls.length, 2);
+    width = 250;
+    await act(async () => resize());
+    assert.equal(widgets[2]!.options.size, "compact");
+    await rerender(<Form size="normal" />);
+    assert.equal(widgets[3]!.options.size, "normal");
+    assert.ok(disconnect.mock.calls.length);
+    await rerender(<Form size="flexible" />);
+    assert.equal(widgets[4]!.options.size, "flexible");
+  } finally {
+    vi.unstubAllGlobals();
+    delete (window as { turnstile?: unknown }).turnstile;
+  }
+});
+
 test("useTurnstile forgets a removed widget's token, so the same widget rendered again waits for its own", async () => {
   const { api, widgets } = fakeTurnstile();
   const submitted = vi.fn();

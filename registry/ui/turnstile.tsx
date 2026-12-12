@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { useTurnstile, type TurnstileOptions } from "@/components/ui/use-turnstile";
+import { turnstileClassName, useTurnstile, type TurnstileOptions } from "@/components/ui/use-turnstile";
 
 /**
  * Cloudflare Turnstile inside a form: the widget, which writes its token into a hidden field ("cf-turnstile-response"
  * unless `fieldName` says otherwise) that submits with the form. It shows by default, so a visitor sees the check
  * run, pass, or fail in Cloudflare's own words; `appearance="interaction-only"` keeps it out of sight until Cloudflare
- * asks for a click. It fills the form's width like the fields beside it (`size="normal"` keeps Cloudflare's fixed 300px box),
+ * asks for a click. It fills the form and switches to compact below 300px unless you specify a `size`,
  * follows the page's theme, and its words are Cloudflare's, in `language`.
  * A token is good for one submission: change `resetKey` (to the state the server returned) for a fresh one.
  * `onStatusChange` tells the form whether a token is ready, so its button can wait; when the script cannot load it
@@ -55,7 +55,7 @@ function Turnstile({
   }, [resetKey, reset]);
 
   if (!siteKey) return null;
-  return <div ref={mount} data-slot="turnstile" className={cn("max-w-full", className)} {...props} />;
+  return <div ref={mount} data-slot="turnstile" className={cn(turnstileClassName, className)} {...props} />;
 }
 
 export { Turnstile };

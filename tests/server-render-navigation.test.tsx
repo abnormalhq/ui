@@ -137,7 +137,7 @@ test("the form fields render the inputs a form submits before any script runs", 
   assert.equal(renderToStaticMarkup(<Turnstile siteKey={null} />), "");
   assert.equal(
     renderToStaticMarkup(<Turnstile siteKey="key" />),
-    '<div data-slot="turnstile" class="max-w-full"></div>',
+    '<div data-slot="turnstile" class="w-full min-w-0 text-center leading-0"></div>',
   );
 });
 
