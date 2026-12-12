@@ -91,7 +91,7 @@ const animations = [
 ];
 
 export const defaultCopy = {
-  pageSurface: "The page uses white paper by day and deep blue at night.",
+  pageSurface: "The page uses warm white by day and near-black at night.",
   codeChipsFills: "Code, chips and quiet fills.",
   menusDialogsSheets: "Menus, dialogs and sheets.",
   navigationColumn: "The navigation column.",

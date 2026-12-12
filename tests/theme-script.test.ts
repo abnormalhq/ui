@@ -27,6 +27,7 @@ function initializeTheme({
   failWrite = false,
   denyStorageAccess = false,
   source = script,
+  tags = [{ content: "", media: "" }],
 }: {
   dark?: boolean;
   stored?: string;
@@ -34,6 +35,7 @@ function initializeTheme({
   failWrite?: boolean;
   denyStorageAccess?: boolean;
   source?: string;
+  tags?: { content: string; media: string }[];
 } = {}) {
   const values = new Map<string, string>();
   if (stored !== undefined) values.set(storageKey, stored);
@@ -43,13 +45,6 @@ function initializeTheme({
   const root = {
     dataset: {} as Record<string, string>,
     style: { colorScheme: "" },
-  };
-  const meta = {
-    content: "",
-    setAttribute(name: string, value: string) {
-      assert.equal(name, "content");
-      this.content = value;
-    },
   };
   const storage = {
     getItem(key: string) {
@@ -77,9 +72,9 @@ function initializeTheme({
   };
   const document = {
     documentElement: root,
-    querySelector(selector: string) {
+    querySelectorAll(selector: string) {
       assert.match(selector, /^meta\[name=['"]?theme-color['"]?\]$/);
-      return meta;
+      return tags;
     },
   };
   const window = {
@@ -120,7 +115,7 @@ function initializeTheme({
   return {
     api,
     root,
-    meta,
+    meta: tags[0]!,
     values,
     dispatched,
     changeSystem(nextDark: boolean) {
@@ -279,4 +274,21 @@ test("the theme-color of each theme is that theme's --bg", () => {
   const dark = initializeTheme({ dark: true });
   assert.equal(light.meta.content, bg(":root {"));
   assert.equal(dark.meta.content, bg(':root[data-theme="dark"]'));
+});
+
+test("the pre-paint script switches the matching tag without changing the content React hydrates", () => {
+  const light = initializeTheme().meta.content;
+  const dark = initializeTheme({ dark: true }).meta.content;
+  const tags = [light, dark].map((content) => ({ content, media: "" }));
+  const state = initializeTheme({ dark: true, tags });
+  const active = () => tags.filter((tag) => tag.media === "all").map((tag) => tag.content);
+  assert.deepEqual(active(), [dark]);
+  state.api.setPreference("light");
+  assert.deepEqual(active(), [light]);
+  state.api.setPreference("system");
+  assert.deepEqual(active(), [dark]);
+  assert.deepEqual(
+    tags.map((tag) => tag.content),
+    [light, dark],
+  );
 });

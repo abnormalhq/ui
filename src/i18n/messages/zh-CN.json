@@ -872,7 +872,7 @@
       "notKnownYet": "尚未知晓"
     },
     "theme": {
-      "pageSurface": "日间使用纸白，夜间使用深蓝。",
+      "pageSurface": "日间使用暖白，夜间使用近黑色。",
       "codeChipsFills": "代码、标签与低调的填充区域。",
       "menusDialogsSheets": "菜单、对话框与抽屉。",
       "navigationColumn": "导航栏。",
@@ -1195,7 +1195,7 @@
   "DesignPage": {
     "eyebrow": "Abnormal 家族",
     "title": "纸白、海蓝和<marker>一抹黄</marker>",
-    "description": "从像素海岸出发，走进清晰的工作区。深蓝文字、浅蓝选区和一抹醒目的黄贯穿每个界面。",
+    "description": "从像素海岸出发，走进清晰的工作区。日间暖白，夜间近黑，主要操作始终用黄色标出。",
     "examplesNotice": "下面的收件箱、任务列表和服务历史使用示例数据，可以直接体验。",
     "sectionsLabel": "风格指南分区",
     "principlesNav": "原则",
@@ -1235,7 +1235,7 @@
     "principles": [
       {
         "title": "入口看见海岸",
-        "text": "开阔的天空、像素画和一个黄色主操作迎接访客。进入工作区后，让插画退场，保留深蓝字、浅蓝选区和清晰的页面层次。"
+        "text": "开阔的天空、像素画和一个黄色主操作迎接访客。进入工作区后收起插画。日间在暖白底上使用深蓝文字，夜间用中性灰区分近黑背景上的不同层次。"
       },
       {
         "title": "用标题带路",

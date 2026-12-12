@@ -4,7 +4,7 @@ import { galleryTokens } from "~/gallery";
 export const principles = [
   {
     title: "The coast at the door",
-    text: "An open sky, a pixel scene and one yellow action welcome people in. Let the scene recede as soon as the work begins. Navy text, pale blue selection and clear paper surfaces carry the family resemblance inside.",
+    text: "An open sky, a pixel scene and one yellow action welcome people in. Let the scene recede as soon as the work begins. Use navy text on warm white by day. At night, separate near-black surfaces with neutral grays.",
   },
   {
     title: "Titles that guide the eye",
@@ -183,7 +183,7 @@ export async function designMarkdown() {
     rows.map(([title, ...rest]) => `- **${title}:** ${rest.join(" — ")}`).join("\n");
   return [
     "# The Abnormal coast",
-    "Welcome people with a glimpse of the coast. Bring the same navy, sky blue and signal yellow into the tools they use every day.",
+    "Welcome people with a glimpse of the coast. Pair warm white by day and near-black by night with the same yellow for primary actions.",
     "## Principles",
     ...principles.map(({ title, text }) => `### ${title}\n\n${text}`),
     "## Palette",

@@ -49,7 +49,7 @@ test("static pages render their locale, page metadata and translated copy", () =
   assert.ok(englishDesign.includes('href="/components/coast-art"'));
   for (const page of [englishDesign, chineseDesign]) {
     assert.match(page, /#ffdf4a/i);
-    assert.match(page, /#0b192c/i);
+    assert.match(page, /#101010/i);
   }
   assert.match(chineseDesign, /所有系统运行正常/);
 

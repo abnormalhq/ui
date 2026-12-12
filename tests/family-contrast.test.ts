@@ -29,3 +29,17 @@ for (const mode of ["light", "dark"] as const) {
     check("primary-foreground", "primary");
   });
 }
+
+test("dark work surfaces stay neutral and distinct from the canvas to the selected row", async () => {
+  const { colors } = await galleryTokens();
+  const palette = new Map(colors.map(({ name, dark }) => [name, dark]));
+  const gray = (name: string) => {
+    const hex = palette.get(name)!;
+    assert.match(hex, /^#([0-9a-f]{2})\1\1$/i, name + " should be neutral");
+    return parseInt(hex.slice(1, 3), 16);
+  };
+  const tones = ["canvas", "sidebar", "background", "card", "accent", "popover", "muted", "selected"].map(gray);
+  assert.ok(gray("background") <= 20, "keep the page near black");
+  assert.ok(tones.every((value, i) => !i || value > tones[i - 1]!));
+  for (const name of ["border", "input", "foreground", "muted-foreground", "sidebar-accent"]) gray(name);
+});

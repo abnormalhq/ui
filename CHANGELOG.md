@@ -15,6 +15,8 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- Reinstall `theme` and `theme-script` together for neutral near-black pages, charcoal panels and matching browser chrome in dark mode. Daylight colors and the yellow primary action stay the same.
+
 - Reinstall `turnstile` to fit narrow forms. The widget switches to compact below 300px of available space unless you set `size`. Custom hook users can apply `turnstileClassName` to the mount element.
 
 - Reinstall `theme`, `theme-script` (where used) and `brand-mark` together for the new coast palette, rounded controls and display type. Regenerate installed product icons. The family guide now reads both sets of swatches from the theme. Run `pnpm check:family` with local product paths to compare the installed files, artwork and native colors.
