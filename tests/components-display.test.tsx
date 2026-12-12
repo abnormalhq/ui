@@ -1,7 +1,7 @@
 // The browser environment has to come first: see support/dom.ts.
 import { click, hover as pointerOver, unhover, mountPerTest } from "./support/render.tsx";
 import assert from "node:assert/strict";
-import { test, vi } from "vitest";
+import { onTestFinished, test, vi } from "vitest";
 import * as React from "react";
 import { act, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -428,24 +428,42 @@ test("an ExpandableText offers its button only when the text runs past its lines
   }
 });
 
-test("a TruncatedText shows its tooltip only when the text was cut", async () => {
-  const hoverFor = async (element: Element) => {
+// Both the tooltip and UI SDK compare performance.now() with the last close across mounts. Start each test
+// past that 400 ms window so it exercises the normal delay even if the previous test just closed a tooltip.
+let lastTooltipTime = 0;
+function tooltipClock() {
+  const start = Math.max(lastTooltipTime, performance.now());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  onTestFinished(() => {
+    lastTooltipTime = performance.now();
+    vi.useRealTimers();
+  });
+  vi.advanceTimersByTime(Math.ceil(start) + 500);
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  const hover = async (element: Element) => {
     await pointerOver(element);
-    // The tooltip opens after its delay.
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+    await wait(300);
   };
+  return { wait, hover };
+}
+
+test("a TruncatedText shows its tooltip only when the text was cut", async () => {
+  const { hover } = tooltipClock();
   const tooltip = () => document.querySelector('[data-slot="tooltip-content"]:not([hidden])');
 
   overflowing("width", false);
   const fits = await mount(<TruncatedText text="Short subject" />);
-  await hoverFor(fits.container.querySelector('[data-slot="truncated-text"]')!);
+  await hover(fits.container.querySelector('[data-slot="truncated-text"]')!);
   assert.equal(tooltip() === null, true);
   await mounted.pop()!.unmount();
   vi.restoreAllMocks();
 
   overflowing("width", true);
   const cut = await mount(<TruncatedText text="A subject far too long for its column" />);
-  await hoverFor(cut.container.querySelector('[data-slot="truncated-text"]')!);
+  await hover(cut.container.querySelector('[data-slot="truncated-text"]')!);
   assert.equal(tooltip()?.textContent?.includes("A subject far too long for its column"), true);
 });
 
@@ -466,6 +484,7 @@ test("a TruncatedText leaves its span plain text, with nothing of a tooltip trig
 });
 
 test("a HoverTooltip opens over plain words on a resting mouse and closes as it leaves, but not for a touch", async () => {
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <HoverTooltip label="42% · fetched 5 minutes ago">
       <span data-testid="usage">120 MB / 1 GB</span>
@@ -474,23 +493,50 @@ test("a HoverTooltip opens over plain words on a resting mouse and closes as it 
   const words = container.querySelector('[data-testid="usage"]')!;
   const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]');
   await act(async () => {
+    // React synthesizes onPointerEnter from a bubbling pointerover.
+    words.dispatchEvent(new PointerEvent("pointerover", { pointerType: "touch", bubbles: true }));
     words.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "touch" }));
-    await new Promise((resolve) => setTimeout(resolve, 350));
   });
+  await wait(300);
   assert.equal(open(), null);
   await pointerOver(words);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+  await wait(299);
+  assert.equal(open(), null);
+  await wait(1);
   assert.equal(open()?.textContent, "42% · fetched 5 minutes ago");
   assert.equal(words.hasAttribute("aria-describedby"), false);
   await unhover(words);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 200)));
+  await wait(119);
+  assert.equal(open()?.textContent, "42% · fetched 5 minutes ago");
+  await wait(1);
   assert.equal(open(), null);
+});
+
+test("leaving before a HoverTooltip opens cancels the pending delay and starts a fresh one on return", async () => {
+  const { wait } = tooltipClock();
+  const { container } = await mount(
+    <HoverTooltip label="Full address" delay={200}>
+      <span>Address</span>
+    </HoverTooltip>,
+  );
+  const words = container.querySelector("span")!;
+  const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null;
+  await pointerOver(words);
+  await wait(150);
+  await unhover(words);
+  await wait(200);
+  assert.equal(open(), null);
+  await pointerOver(words);
+  await wait(199);
+  assert.equal(open(), null);
+  await wait(1);
+  assert.equal(open(), "Full address");
 });
 
 // As on a trigger's tooltip, the hint can be reached with the pointer, to read or select it: it closes only once the
 // pointer has left the words and the hint for a moment, not as it crosses the gap between them.
 test("a HoverTooltip stays open while the pointer moves from its words onto the hint, and closes once it leaves both", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <HoverTooltip label="42% · fetched 5 minutes ago">
       <span data-testid="usage">120 MB / 1 GB</span>
@@ -521,18 +567,8 @@ test("a HoverTooltip stays open while the pointer moves from its words onto the 
 
 // Stacked cut-off lines, such as a code's redemptions: moving up from the lower line to its hint crosses the upper line,
 // which must not take the hint over on the way, though resting on it opens its own.
-test("a HoverTooltip the pointer crosses on the way to another's hint does not take it over, but opens once it rests", async ({
-  onTestFinished,
-}) => {
-  // A 30 ms pointer crossing must stay inside the 120 ms grace period on busy runners too.
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
-  const wait = (ms: number) =>
-    act(async () => {
-      await vi.advanceTimersByTimeAsync(ms);
-    });
+test("a HoverTooltip the pointer crosses on the way to another's hint does not take it over, but opens once it rests", async () => {
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div>
       {["upper@example.com", "lower@example.com"].map((address) => (
@@ -564,7 +600,7 @@ test("a HoverTooltip the pointer crosses on the way to another's hint does not t
 });
 
 test("a scroll around a HoverTooltip's words hides it at once, and a hover while it scrolls opens none", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       {["120 MB", "80 MB"].map((usage) => (
@@ -649,10 +685,7 @@ test("a SelectionBar without onSelectAll has no checkbox, and keeps its count, a
 });
 
 test("an IconButton shows its label as the theme's tooltip, in the top layer, without repeating it as a description", async () => {
-  const hover = async (element: Element) => {
-    await pointerOver(element);
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
-  };
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <IconButton label="Archive" onClick={() => {}}>
       <svg aria-hidden="true" />
@@ -670,7 +703,16 @@ test("an IconButton shows its label as the theme's tooltip, in the top layer, wi
   assert.equal(button.hasAttribute("aria-describedby"), false);
 });
 
+// The document remembers the last input type, including a key pressed by a previous test.
+async function focusAfterPress(element: HTMLElement) {
+  await act(async () => {
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+    element.focus();
+  });
+}
+
 test("a LabelTooltip describes its child when it adds words, and does not open on a script's focus", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <LabelTooltip label="Archive (E)">
       <button type="button" aria-label="Archive">
@@ -681,21 +723,15 @@ test("a LabelTooltip describes its child when it adds words, and does not open o
   const button = container.querySelector("button")!;
   const content = () => document.querySelector('[data-slot="tooltip-content"]:not([hidden])');
   // Focus a script moves after a press, as a dialog does when it opens or a menu when it closes, opens nothing.
-  await act(async () => {
-    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
-    button.focus();
-  });
+  await focusAfterPress(button);
   assert.equal(content() === null, true);
-  // A Tab opens it in a browser; UI SDK only believes the person's own keys, which a test cannot send. The hover
-  // shows the same words, and they describe the button whether the tooltip is open or not.
-  await pointerOver(button);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+  await hover(button);
   assert.equal(content()?.textContent?.includes("Archive (E)"), true);
   assert.equal(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent, "Archive (E)");
 });
 
 test("a scroll around a hovered tooltip's trigger hides it at once, and a hover while it scrolls opens none", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <>
       <div data-testid="list">
@@ -738,7 +774,7 @@ test("a scroll around a hovered tooltip's trigger hides it at once, and a hover 
 });
 
 test("a hovered tooltip whose trigger then gets keyboard focus stays through a scroll", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       <IconButton label="Mailboxes">
@@ -789,7 +825,7 @@ test("a controlled tooltip a keyboard-focused control around its trigger opened 
 });
 
 test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewhere open", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <>
       <InfoHint label="About quotas">Resets on the 1st</InfoHint>
@@ -805,9 +841,11 @@ test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewh
   const open = () =>
     [...document.querySelectorAll('[data-slot="tooltip-content"][data-open]')].map((element) => element.textContent);
 
-  // A Tab onto the hint, then Enter: its note opens on keyboard focus.
-  await act(async () => hint.focus());
-  await click(hint);
+  // Tab sets the input modality. The test DOM needs us to move focus ourselves.
+  await act(async () => {
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    hint.focus();
+  });
   assert.deepEqual(open(), ["Resets on the 1st"]);
   // The list scrolls a button under the resting pointer. The note is warm, so the button's tooltip would open at once
   // and take over; the hover is turned down before it can close the note.
@@ -819,7 +857,7 @@ test("a hover a scroll turns down leaves a tooltip open on keyboard focus elsewh
 });
 
 test("a press gives the pointer's position, so a trigger a scroll carries under it opens nothing", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       <IconButton label="Mailboxes">
@@ -847,8 +885,28 @@ test("a press gives the pointer's position, so a trigger a scroll carries under 
   assert.equal(open(), null);
 });
 
+test.each([
+  { elapsed: 149, expected: null },
+  { elapsed: 150, expected: "Mailboxes" },
+])("a resting pointer $elapsed ms after the last scroll shows $expected", async ({ elapsed, expected }) => {
+  const { wait, hover } = tooltipClock();
+  const { container } = await mount(
+    <IconButton label="Mailboxes">
+      <svg aria-hidden="true" />
+    </IconButton>,
+  );
+  const scroll = () => act(async () => container.dispatchEvent(new Event("scroll")));
+  await act(async () => document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true })));
+  await scroll();
+  await wait(100);
+  await scroll();
+  await wait(elapsed);
+  await hover(button("Mailboxes"));
+  assert.equal(document.querySelector('[data-slot="tooltip-content"][data-open]')?.textContent ?? null, expected);
+});
+
 test("a pointer that moves onto a trigger just after a scroll still opens its tooltip", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       <IconButton label="Mailboxes">
@@ -873,7 +931,7 @@ test("a pointer that moves onto a trigger just after a scroll still opens its to
 });
 
 test("a hovered tooltip in a keyboard-focused table closes when the page around the table scrolls", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="page">
       <div data-testid="table" tabIndex={0}>
@@ -897,7 +955,7 @@ test("a hovered tooltip in a keyboard-focused table closes when the page around 
 });
 
 test("a hovered tooltip closes when the list it sits in scrolls, though the list has keyboard focus", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list" role="listbox" tabIndex={0}>
       <LabelTooltip label="@a.example">
@@ -919,7 +977,7 @@ test("a hovered tooltip closes when the list it sits in scrolls, though the list
 });
 
 test("a tooltip whose trigger took focus from the pointer closes on a scroll, though a later key makes it focus-visible", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       <InfoHint label="About quotas">Resets on the 1st</InfoHint>
@@ -944,7 +1002,7 @@ test("a tooltip whose trigger took focus from the pointer closes on a scroll, th
   assert.equal(open(), false);
 });
 
-test("an InfoHint reopened by keyboard before any tooltip opened stays through a scroll while focus is on it", async () => {
+test("an InfoHint opened by keyboard after focus was restored stays through a scroll while focus is on it", async () => {
   const { container } = await mount(
     <div data-testid="list">
       <InfoHint label="About quotas">Resets on the 1st</InfoHint>
@@ -954,8 +1012,9 @@ test("an InfoHint reopened by keyboard before any tooltip opened stays through a
   const hint = button("About quotas");
   const open = () => document.querySelector('[data-slot="tooltip-content"][data-open]') !== null;
 
-  // A Tab onto the button, then Enter, which arrives as a click with no press behind it.
-  await act(async () => hint.focus());
+  // Focus restored after a press keeps the note closed. Enter then clicks without a pointer press.
+  await focusAfterPress(hint);
+  assert.equal(open(), false);
   await click(hint);
   assert.equal(open(), true);
   await act(async () => list.dispatchEvent(new Event("scroll")));
@@ -963,7 +1022,7 @@ test("an InfoHint reopened by keyboard before any tooltip opened stays through a
 });
 
 test("a controlled tooltip that takes every change it is asked for stays shut while its list scrolls", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   function Controlled() {
     // As a sidebar row does: whatever the tooltip asks for becomes its open state.
     const [open, setOpen] = useState(false);
@@ -997,7 +1056,7 @@ test("a controlled tooltip that takes every change it is asked for stays shut wh
 });
 
 test("an InfoHint a scroll closed shows again on a press, and a scroll closes the pressed note too", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const { wait } = tooltipClock();
   const { container } = await mount(
     <div data-testid="list">
       <InfoHint label="About quotas">Resets on the 1st</InfoHint>
@@ -1044,6 +1103,7 @@ test("a LabelTooltip with no label, or inside a TooltipTrigger, adds nothing", a
 });
 
 test("a LabelTooltip around a disabled button still opens, from a box around it", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <LabelTooltip label="Generate the shots first">
       <button type="button" disabled>
@@ -1053,8 +1113,7 @@ test("a LabelTooltip around a disabled button still opens, from a box around it"
   );
   const box = container.querySelector('[data-slot="tooltip-disabled-trigger"]')!;
   assert.ok(box.contains(container.querySelector("button")));
-  await pointerOver(box);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+  await hover(box);
   assert.equal(
     document
       .querySelector('[data-slot="tooltip-content"]:not([hidden])')
@@ -1091,12 +1150,8 @@ test("a LabelTooltip as a trigger's render passes the trigger's click and ref on
   assert.equal(document.activeElement, button);
 });
 
-const hover = async (element: Element) => {
-  await pointerOver(element);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
-};
-
 test("a disabled child's tooltip describes the child, not the box it listens on, unless told not to", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <>
       <LabelTooltip label="Generate the shots first">
@@ -1123,6 +1178,7 @@ test("a disabled child's tooltip describes the child, not the box it listens on,
 });
 
 test("a LabelTooltip that repeats the name keeps an aria-describedby passed to it", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <LabelTooltip label="Archive" aria-describedby="shortcut">
       <button type="button" aria-label="Archive">
@@ -1136,6 +1192,7 @@ test("a LabelTooltip that repeats the name keeps an aria-describedby passed to i
 });
 
 test("an icon-sized ToolbarButton and a SortableHead show their words in the theme's tooltip, not a native title", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <>
       <Toolbar label="Formatting">
@@ -1174,6 +1231,7 @@ test("an icon-sized ToolbarButton and a SortableHead show their words in the the
 });
 
 test("a LabelTooltip leaves the child's own state and data-slot alone", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <>
       <LabelTooltip label="Bold (Ctrl+B)">
@@ -1214,6 +1272,7 @@ test("a LabelTooltip leaves the child's own state and data-slot alone", async ()
 });
 
 test("a click on a tooltip does not reach what its trigger sits in", async () => {
+  const { hover } = tooltipClock();
   const onRowClick = vi.fn();
   const { container } = await mount(
     <div role="presentation" onClick={onRowClick}>
@@ -1253,6 +1312,7 @@ test("a LabelTooltip whose label starts repeating the name keeps the same child 
 });
 
 test("a ToolbarButton's tooltip can say more than its name, such as the shortcut", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <Toolbar label="Formatting">
       <ToolbarButton aria-label="Bold" tooltip="Bold (Ctrl+B)">
@@ -1303,6 +1363,7 @@ test("a LabelTooltip reads through a lazy reference that resolves to another one
 });
 
 test("a disabled child stays the same element as its tooltip opens", async () => {
+  const { hover } = tooltipClock();
   const { container } = await mount(
     <LabelTooltip label="Generate the shots first">
       <button type="button" disabled>

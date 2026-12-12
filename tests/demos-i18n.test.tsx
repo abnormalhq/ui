@@ -1,43 +1,43 @@
 import { click, render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import { act } from "react";
-import AccordionDemo, { defaultCopy as accordionCopy } from "~/demos/accordion";
-import AlertDialogDemo, { defaultCopy as alertDialogCopy } from "~/demos/alert-dialog";
-import AlertDemo, { defaultCopy as alertCopy } from "~/demos/alert";
-import AvatarDemo, { defaultCopy as avatarCopy } from "~/demos/avatar";
-import BannerDemo, { defaultCopy as bannerCopy } from "~/demos/banner";
-import BreadcrumbDemo, { defaultCopy as breadcrumbCopy } from "~/demos/breadcrumb";
-import CardDemo, { defaultCopy as cardCopy } from "~/demos/card";
-import CheckboxDemo, { defaultCopy as checkboxCopy } from "~/demos/checkbox";
-import CollapsibleDemo, { defaultCopy as collapsibleCopy } from "~/demos/collapsible";
-import ComboboxDemo, { defaultCopy as comboboxCopy } from "~/demos/combobox";
-import ButtonDemo, { defaultCopy as buttonCopy } from "~/demos/button";
-import CalendarDemo, { defaultCopy as calendarCopy } from "~/demos/calendar";
-import CommandDemo, { defaultCopy as commandCopy } from "~/demos/command";
-import ConfirmDialogDemo, { defaultCopy as confirmCopy } from "~/demos/confirm-dialog";
-import ContextMenuDemo, { defaultCopy as contextMenuCopy } from "~/demos/context-menu";
-import CopyButtonDemo, { defaultCopy as copyButtonCopy } from "~/demos/copy-button";
-import DatePickerDemo, { defaultCopy as datePickerCopy } from "~/demos/date-picker";
-import DateRangePickerDemo, { defaultCopy as dateRangeCopy } from "~/demos/date-range-picker";
-import DateTimePickerDemo, { defaultCopy as dateTimeCopy } from "~/demos/date-time-picker";
-import TimePickerDemo, { defaultCopy as timeCopy } from "~/demos/time-picker";
-import DescriptionListDemo, { defaultCopy as descriptionListCopy } from "~/demos/description-list";
-import DisclosureDemo, { defaultCopy as disclosureCopy } from "~/demos/disclosure";
-import DialogDemo, { defaultCopy as dialogCopy } from "~/demos/dialog";
-import DropdownMenuDemo, { defaultCopy as dropdownMenuCopy } from "~/demos/dropdown-menu";
-import EmptyStateDemo, { defaultCopy as emptyStateCopy } from "~/demos/empty-state";
-import ExpandableTextDemo, { defaultCopy as expandableTextCopy } from "~/demos/expandable-text";
-import ButtonGroupDemo, { defaultCopy as buttonGroupCopy } from "~/demos/button-group";
-import DefaultMarkDemo, { defaultCopy as defaultMarkCopy } from "~/demos/default-mark";
-import FieldDemo, { defaultCopy as fieldCopy } from "~/demos/field";
-import FieldMessageDemo, { defaultCopy as fieldMessageCopy } from "~/demos/field-message";
+import AccordionDemo from "~/demos/accordion";
+import AlertDialogDemo from "~/demos/alert-dialog";
+import AlertDemo from "~/demos/alert";
+import AvatarDemo from "~/demos/avatar";
+import BannerDemo from "~/demos/banner";
+import BreadcrumbDemo from "~/demos/breadcrumb";
+import CardDemo from "~/demos/card";
+import CheckboxDemo from "~/demos/checkbox";
+import CollapsibleDemo from "~/demos/collapsible";
+import ComboboxDemo from "~/demos/combobox";
+import ButtonDemo from "~/demos/button";
+import CalendarDemo from "~/demos/calendar";
+import CommandDemo from "~/demos/command";
+import ConfirmDialogDemo from "~/demos/confirm-dialog";
+import ContextMenuDemo from "~/demos/context-menu";
+import CopyButtonDemo from "~/demos/copy-button";
+import DatePickerDemo from "~/demos/date-picker";
+import DateRangePickerDemo from "~/demos/date-range-picker";
+import DateTimePickerDemo from "~/demos/date-time-picker";
+import TimePickerDemo from "~/demos/time-picker";
+import DescriptionListDemo from "~/demos/description-list";
+import DisclosureDemo from "~/demos/disclosure";
+import DialogDemo from "~/demos/dialog";
+import DropdownMenuDemo from "~/demos/dropdown-menu";
+import EmptyStateDemo from "~/demos/empty-state";
+import ExpandableTextDemo from "~/demos/expandable-text";
+import ButtonGroupDemo from "~/demos/button-group";
+import DefaultMarkDemo from "~/demos/default-mark";
+import FieldDemo from "~/demos/field";
+import FieldMessageDemo from "~/demos/field-message";
 import LinkRowDemo from "~/demos/link-row";
-import SonnerDemo, { defaultCopy as sonnerCopy } from "~/demos/sonner";
-import TableDemo, { defaultCopy as tableCopy } from "~/demos/table";
-import BadgeDemo, { defaultCopy as badgeCopy } from "~/demos/badge";
-import SwitchDemo, { defaultCopy as switchCopy } from "~/demos/switch";
+import SonnerDemo from "~/demos/sonner";
+import TableDemo from "~/demos/table";
+import BadgeDemo from "~/demos/badge";
+import SwitchDemo from "~/demos/switch";
 
 const registry = JSON.parse(readFileSync("registry.json", "utf8")) as { items: { name: string }[] };
 const demoMessages = JSON.parse(readFileSync("src/i18n/messages/zh-CN.json", "utf8")).Demos;
@@ -45,42 +45,6 @@ const demoMessages = JSON.parse(readFileSync("src/i18n/messages/zh-CN.json", "ut
 const wordlessDemos = ["coast-art", "icon-tile", "skeleton"] as const;
 // These show structured data or utility code verbatim; the examples stay English.
 const referenceCodeDemos = ["json-ld", "utils"] as const;
-const defaults: Record<string, Record<string, string>> = {
-  accordion: accordionCopy,
-  "alert-dialog": alertDialogCopy,
-  alert: alertCopy,
-  avatar: avatarCopy,
-  banner: bannerCopy,
-  breadcrumb: breadcrumbCopy,
-  card: cardCopy,
-  checkbox: checkboxCopy,
-  collapsible: collapsibleCopy,
-  combobox: comboboxCopy,
-  button: buttonCopy,
-  calendar: calendarCopy,
-  "confirm-dialog": confirmCopy,
-  command: commandCopy,
-  "context-menu": contextMenuCopy,
-  "copy-button": copyButtonCopy,
-  "date-picker": datePickerCopy,
-  "date-range-picker": dateRangeCopy,
-  "date-time-picker": dateTimeCopy,
-  "time-picker": timeCopy,
-  dialog: dialogCopy,
-  "description-list": descriptionListCopy,
-  disclosure: disclosureCopy,
-  "dropdown-menu": dropdownMenuCopy,
-  "empty-state": emptyStateCopy,
-  "expandable-text": expandableTextCopy,
-  "button-group": buttonGroupCopy,
-  "default-mark": defaultMarkCopy,
-  field: fieldCopy,
-  "field-message": fieldMessageCopy,
-  sonner: sonnerCopy,
-  table: tableCopy,
-  badge: badgeCopy,
-  switch: switchCopy,
-};
 
 const typeInput = async (input: HTMLInputElement, value: string) => {
   await act(async () => {
@@ -133,54 +97,33 @@ test("LinkRow demo keeps English defaults and prefixes both row and nested link 
   }
 });
 
-test("every localized demo copy key matches and is used by its standalone demo", async () => {
-  for (const [name, copy] of Object.entries<Record<string, string>>(demoMessages)) {
+test.each(Object.entries<Record<string, string>>(demoMessages))(
+  "%s has matching localized copy and uses each key in the standalone demo",
+  async (name, copy) => {
     const source = readFileSync("src/demos/" + name + ".tsx", "utf8");
-    const exported = defaults[name] ?? (await import("~/demos/" + name + ".tsx")).defaultCopy;
+    const exported = (await import("~/demos/" + name + ".tsx")).defaultCopy;
     assert.ok(exported, name + " exports defaultCopy");
     assert.deepEqual(Object.keys(copy).toSorted(), Object.keys(exported).toSorted(), name);
     for (const key of Object.keys(copy)) {
+      assert.equal(typeof exported[key], "string", key + " default");
+      assert.equal(typeof copy[key], "string", key + " translation");
       assert.ok(
         source.includes("copy." + key) ||
           (source.includes("copy[") && (source.includes('"' + key + '"') || source.includes("'" + key + "'"))),
         name + " uses " + key,
       );
     }
-  }
-});
+  },
+);
 
-test("translated demos show Chinese button, dialog, calendar, table, confirm and toast labels", async () => {
+test("translated demos show Chinese labels and descriptions", async () => {
   const view = await render(
     <div>
       <section data-demo="button">
         <ButtonDemo copy={demoMessages.button} />
       </section>
-      <section data-demo="dialog">
-        <DialogDemo copy={demoMessages.dialog} />
-      </section>
-      <section data-demo="calendar">
-        <CalendarDemo copy={demoMessages.calendar} locale="zh-CN" />
-      </section>
-      <section data-demo="date-picker">
-        <DatePickerDemo copy={demoMessages["date-picker"]} locale="zh-CN" />
-      </section>
-      <section data-demo="date-range">
-        <DateRangePickerDemo copy={demoMessages["date-range-picker"]} locale="zh-CN" />
-      </section>
-      <section data-demo="date-time">
-        <DateTimePickerDemo copy={demoMessages["date-time-picker"]} locale="zh-CN" />
-      </section>
-      <section data-demo="time">
-        <TimePickerDemo copy={demoMessages["time-picker"]} locale="zh-CN" />
-      </section>
       <section data-demo="table">
         <TableDemo copy={demoMessages.table} />
-      </section>
-      <section data-demo="confirm">
-        <ConfirmDialogDemo copy={demoMessages["confirm-dialog"]} />
-      </section>
-      <section data-demo="toast">
-        <SonnerDemo copy={demoMessages.sonner} />
       </section>
       <section data-demo="badge">
         <BadgeDemo copy={demoMessages.badge} />
@@ -190,9 +133,6 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
       </section>
       <section data-demo="accordion">
         <AccordionDemo copy={demoMessages.accordion} />
-      </section>
-      <section data-demo="alert-dialog">
-        <AlertDialogDemo copy={demoMessages["alert-dialog"]} />
       </section>
       <section data-demo="alert">
         <AlertDemo copy={demoMessages.alert} />
@@ -215,12 +155,6 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
       <section data-demo="collapsible">
         <CollapsibleDemo copy={demoMessages.collapsible} />
       </section>
-      <section data-demo="combobox">
-        <ComboboxDemo copy={demoMessages.combobox} />
-      </section>
-      <section data-demo="command">
-        <CommandDemo copy={demoMessages.command} />
-      </section>
       <section data-demo="context-menu">
         <ContextMenuDemo copy={demoMessages["context-menu"]} />
       </section>
@@ -232,9 +166,6 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
       </section>
       <section data-demo="disclosure">
         <DisclosureDemo copy={demoMessages.disclosure} />
-      </section>
-      <section data-demo="dropdown-menu">
-        <DropdownMenuDemo copy={demoMessages["dropdown-menu"]} />
       </section>
       <section data-demo="empty-state">
         <EmptyStateDemo copy={demoMessages["empty-state"]} />
@@ -257,14 +188,13 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     </div>,
   );
   try {
-    assert.ok(view.container.textContent?.includes("保存"));
+    assert.ok(view.container.querySelector('[data-demo="button"]')?.textContent?.includes("保存"));
     assert.equal(
       view.container.querySelector('[data-demo="button"] button[aria-label="添加"]')?.getAttribute("aria-label"),
       "添加",
     );
     assert.ok(view.container.querySelector('[data-demo="table"]')?.textContent?.includes("已启用"));
     assert.ok(view.container.querySelector('[data-demo="table"]')?.textContent?.includes("状态"));
-    assert.ok(view.container.querySelector('[data-demo="calendar"]')?.querySelector('button[aria-label="上个月"]'));
     assert.ok(
       view.container
         .querySelector('[data-demo="accordion"]')
@@ -279,6 +209,73 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     assert.ok(view.container.querySelector('[data-demo="card"]')?.textContent?.includes("存储空间"));
     assert.ok(view.container.querySelector('[data-demo="checkbox"]')?.textContent?.includes("未选中"));
     assert.ok(view.container.querySelector('[data-demo="collapsible"]')?.textContent?.includes("邮件服务器"));
+    assert.ok(view.container.querySelector('[data-demo="context-menu"]')?.textContent?.includes("在此处单击鼠标右键"));
+    assert.ok(view.container.querySelector('[data-demo="copy-button"]')?.textContent?.includes("复制链接"));
+    assert.ok(view.container.querySelector('[data-demo="description-list"]')?.textContent?.includes("已连接"));
+    assert.ok(view.container.querySelector('[data-demo="description-list"]')?.textContent?.includes("合计"));
+    assert.ok(view.container.querySelector('[data-demo="disclosure"]')?.textContent?.includes("之后可以更改套餐吗？"));
+    assert.ok(view.container.querySelector('[data-demo="empty-state"]')?.textContent?.includes("还没有邮箱"));
+    assert.ok(
+      view.container.querySelector('[data-demo="expandable-text"]')?.textContent?.includes("邮箱迁移已于昨夜完成"),
+    );
+    assert.ok(view.container.querySelector('[data-demo="field"]')?.textContent?.includes("显示名称"));
+    assert.ok(view.container.querySelector('[data-demo="field-message"]')?.textContent?.includes("正在检查此地址。"));
+    assert.ok(view.container.querySelector('[data-demo="default-mark"]')?.textContent?.includes("默认关闭"));
+    assert.ok(view.container.querySelector('[data-demo="button-group"]')?.textContent?.includes("快速启动"));
+    assert.ok(view.container.querySelector('[data-demo="banner"] button[aria-label="关闭通知"]'));
+    assert.ok(view.container.querySelector('[data-demo="badge"]')?.textContent?.includes("描边"));
+    assert.ok(view.container.querySelector('[data-demo="switch"]')?.textContent?.includes("邮件通知"));
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("calendar and picker demos have Chinese navigation, labels and hints", async () => {
+  const view = await render(
+    <div>
+      <section data-demo="calendar">
+        <CalendarDemo copy={demoMessages.calendar} locale="zh-CN" />
+      </section>
+      <section data-demo="date-picker">
+        <DatePickerDemo copy={demoMessages["date-picker"]} locale="zh-CN" />
+      </section>
+      <section data-demo="date-range">
+        <DateRangePickerDemo copy={demoMessages["date-range-picker"]} locale="zh-CN" />
+      </section>
+      <section data-demo="date-time">
+        <DateTimePickerDemo copy={demoMessages["date-time-picker"]} locale="zh-CN" />
+      </section>
+      <section data-demo="time">
+        <TimePickerDemo copy={demoMessages["time-picker"]} locale="zh-CN" />
+      </section>
+    </div>,
+  );
+  try {
+    assert.ok(view.container.querySelector('[data-demo="calendar"]')?.querySelector('button[aria-label="上个月"]'));
+    const label = (id: string) => view.container.querySelector(`label[for="${id}"]`)?.textContent;
+    assert.equal(label("date-picker-renewal"), "续费日期");
+    assert.equal(label("date-range-picker-period"), "日期范围");
+    assert.equal(label("date-time-picker-start"), "维护开始时间");
+    assert.equal(label("time-picker-quiet"), "免打扰开始时间");
+    assert.equal(view.container.querySelector("#date-time-picker-zone")?.textContent, "时间采用 Europe/London 时区。");
+    assert.equal(view.container.querySelector("#time-picker-quiet-hint")?.textContent, "从这个时间到 08:00 暂停通知。");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("command and combobox demos match Chinese and English searches with Chinese results", async () => {
+  const view = await render(
+    <div>
+      <section data-demo="command">
+        <CommandDemo copy={demoMessages.command} />
+      </section>
+      <section data-demo="combobox">
+        <ComboboxDemo copy={demoMessages.combobox} />
+      </section>
+    </div>,
+  );
+  try {
     assert.ok(view.container.querySelector('[data-demo="combobox"]')?.textContent?.includes("法兰克福"));
     assert.ok(view.container.querySelector('[data-demo="command"]')?.textContent?.includes("撰写"));
     const commandInput = view.container.querySelector<HTMLInputElement>(
@@ -317,29 +314,39 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     assert.equal(regionMatches().length, 1);
     assert.ok(regionMatches()[0]?.textContent?.includes("法兰克福"));
     await typeInput(regionSearch, "");
-    assert.ok(view.container.querySelector('[data-demo="context-menu"]')?.textContent?.includes("在此处单击鼠标右键"));
-    assert.ok(view.container.querySelector('[data-demo="copy-button"]')?.textContent?.includes("复制链接"));
-    assert.ok(view.container.querySelector('[data-demo="description-list"]')?.textContent?.includes("已连接"));
-    assert.ok(view.container.querySelector('[data-demo="description-list"]')?.textContent?.includes("合计"));
-    assert.ok(view.container.querySelector('[data-demo="disclosure"]')?.textContent?.includes("之后可以更改套餐吗？"));
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("dialog, menu and toast demos show Chinese labels when opened", async () => {
+  const view = await render(
+    <div>
+      <section data-demo="dialog">
+        <DialogDemo copy={demoMessages.dialog} />
+      </section>
+      <section data-demo="confirm">
+        <ConfirmDialogDemo copy={demoMessages["confirm-dialog"]} />
+      </section>
+      <section data-demo="alert-dialog">
+        <AlertDialogDemo copy={demoMessages["alert-dialog"]} />
+      </section>
+      <section data-demo="dropdown-menu">
+        <DropdownMenuDemo copy={demoMessages["dropdown-menu"]} />
+      </section>
+      <section data-demo="toast">
+        <SonnerDemo copy={demoMessages.sonner} />
+      </section>
+    </div>,
+  );
+  try {
     assert.ok(view.container.querySelector('[data-demo="dropdown-menu"]')?.textContent?.includes("选项"));
-    assert.ok(view.container.querySelector('[data-demo="empty-state"]')?.textContent?.includes("还没有邮箱"));
-    assert.ok(
-      view.container.querySelector('[data-demo="expandable-text"]')?.textContent?.includes("邮箱迁移已于昨夜完成"),
-    );
-    assert.ok(view.container.querySelector('[data-demo="field"]')?.textContent?.includes("显示名称"));
-    assert.ok(view.container.querySelector('[data-demo="field-message"]')?.textContent?.includes("正在检查此地址。"));
-    assert.ok(view.container.querySelector('[data-demo="default-mark"]')?.textContent?.includes("默认关闭"));
-    assert.ok(view.container.querySelector('[data-demo="button-group"]')?.textContent?.includes("快速启动"));
-    assert.ok(view.container.querySelector('[data-demo="banner"] button[aria-label="关闭通知"]'));
     assert.ok(document.body.querySelector('[aria-label="通知"]'));
 
     const clickButton = async (scope: ParentNode, text: string) => {
       const button = [...scope.querySelectorAll("button")].find((element) => element.textContent?.trim() === text);
       assert.ok(button, text);
-      await act(async () => {
-        button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-      });
+      await click(button);
     };
     await clickButton(view.container.querySelector('[data-demo="dialog"]')!, "重命名邮箱");
     assert.ok(document.body.textContent?.includes("向旧地址发送邮件的人会收到退信。"));
@@ -358,8 +365,11 @@ test("translated demos show Chinese button, dialog, calendar, table, confirm and
     assert.ok(document.body.textContent?.includes("仅未读"));
 
     await clickButton(view.container.querySelector('[data-demo="toast"]')!, "成功");
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 25)));
-    assert.ok(document.body.textContent?.includes("消息已发送"));
+    await act(async () => {
+      await vi.waitFor(() =>
+        assert.ok(document.querySelector('[aria-label="通知"]')?.textContent?.includes("消息已发送")),
+      );
+    });
   } finally {
     await view.unmount();
   }
