@@ -521,8 +521,18 @@ test("a HoverTooltip stays open while the pointer moves from its words onto the 
 
 // Stacked cut-off lines, such as a code's redemptions: moving up from the lower line to its hint crosses the upper line,
 // which must not take the hint over on the way, though resting on it opens its own.
-test("a HoverTooltip the pointer crosses on the way to another's hint does not take it over, but opens once it rests", async () => {
-  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+test("a HoverTooltip the pointer crosses on the way to another's hint does not take it over, but opens once it rests", async ({
+  onTestFinished,
+}) => {
+  // A 30 ms pointer crossing must stay inside the 120 ms grace period on busy runners too.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
   const { container } = await mount(
     <div>
       {["upper@example.com", "lower@example.com"].map((address) => (

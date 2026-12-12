@@ -1338,6 +1338,29 @@ test("a TimePicker keeps a bound when the other is empty, or both are one time w
   assert.equal(one('[role="group"]', equal.container).hasAttribute("data-invalid"), true, "only 09:00 is allowed");
 });
 
+test("a read-only DateTimePicker keeps its submitted time when a segment is stepped", async () => {
+  const onValueChange = vi.fn();
+  const value = "2026-11-10T09:30";
+  const { container } = await mount(
+    <form>
+      <DateTimePicker
+        {...datePickerProps}
+        name="start"
+        readOnly
+        defaultValue={value}
+        timeLabel="Time"
+        aria-label="Start"
+        onValueChange={onValueChange}
+      />
+    </form>,
+  );
+  const form = one<HTMLFormElement>("form", container);
+  await press(one<HTMLInputElement>('input[data-type="hour"]'), "ArrowUp");
+  await press(one<HTMLInputElement>('input[data-type="minute"]'), "ArrowDown");
+  assert.equal(new FormData(form).get("start"), value);
+  assert.equal(onValueChange.mock.calls.length, 0);
+});
+
 test("a required DateTimePicker asks for the time as well as the day", async () => {
   const { container } = await mount(
     <form>

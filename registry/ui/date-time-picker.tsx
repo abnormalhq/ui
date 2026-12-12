@@ -128,6 +128,7 @@ function DateTimePicker({
         min={parts.date && parts.date === low.date ? low.time : undefined}
         max={parts.date && parts.date === high.date ? high.time : undefined}
         step={step}
+        readOnly={props.readOnly}
         disabled={disabled}
         // The hidden field holds a value only once both halves have one, so each half says when it is missing.
         required={required}
