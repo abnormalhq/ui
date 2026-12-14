@@ -15,6 +15,9 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
+- `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.35.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
+
 - Reinstall `theme` and `theme-script` together for neutral near-black pages, charcoal panels and matching browser chrome in dark mode. Daylight colors and the yellow primary action stay the same.
 
 - Reinstall `turnstile` to fit narrow forms. The widget switches to compact below 300px of available space unless you set `size`. Custom hook users can apply `turnstileClassName` to the mount element.
