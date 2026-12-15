@@ -198,3 +198,23 @@ test("search finds an item by the words people use for it, and offers the closes
   assert.ok(view.container.querySelector('a[href="/components/dialog"]'), "the closest name is offered");
   assert.ok(view.container.querySelector('a[href="/gallery"]'));
 });
+
+test("item navigation, registry JSON and prop documentation use the current language", () => {
+  for (const [path, title, manager] of [
+    ["components", "Declared props", "Package manager"],
+    ["zh/components", "组件属性", "包管理器"],
+  ] as const) {
+    const html = readFileSync(`out/${path}/button.html`, "utf8");
+    assert.ok(html.includes(`aria-label="${manager}"`));
+    assert.ok(html.includes(">pnpm dlx<"), "the static export has a stable default");
+    assert.ok(html.includes(`>${title}<`));
+    for (const anchor of ["install", "usage", "props"]) {
+      assert.ok(html.includes(`href="#${anchor}"`) && html.includes(`id="${anchor}"`));
+    }
+    assert.ok(html.includes('href="/r/button.json"'));
+    assert.match(html, /<code[^>]*>loading<\/code>/);
+    assert.match(html, /<code[^>]*>false<\/code>/);
+  }
+  const markdown = readFileSync("out/md/components/button.md", "utf8");
+  assert.match(markdown, /## Declared props[\s\S]*### Button[\s\S]*loading\?: boolean\s*\/\/ Default false/);
+});

@@ -2,6 +2,15 @@
 
 How a project adds the registry, the theme, the fonts and its first components, and how the interactive items behave.
 
+The overview, design guide and item pages offer install commands for pnpm, npm, modern Yarn (with `yarn dlx`) and Bun.
+Choose one above any command. Copy uses the visible command, including every item in a multi-item install. The site saves
+this choice in local storage when available. The static HTML and Markdown use pnpm by default.
+
+Each item page links to the registry JSON and has direct links to installation and usage. Where a component declares
+props in its source, `#props` lists their types, required or optional status and parameter defaults. Conditional props
+stay together in TypeScript unions. The Markdown includes the same reference. Check the source for inherited props,
+imported aliases, mapped types and runtime behavior.
+
 Add the registry to the project's `components.json`:
 
 ```json

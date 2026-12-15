@@ -11,6 +11,7 @@
     "galleryDescription": "Explore Abnormal UI component variants, copy their TSX and inspect the registry’s color and typography tokens."
   },
   "Common": {
+    "packageManager": "Package manager",
     "copy": "Copy",
     "copyValue": "Copy {value}",
     "copied": "Copied",
@@ -73,6 +74,13 @@
     "back": "Back to the overview"
   },
   "ItemPage": {
+    "onPage": "On this page",
+    "properties": "Declared props",
+    "propertyScope": "These props are declared in this file. See the source for inherited and imported types.",
+    "optional": "Optional",
+    "required": "Required",
+    "defaultValue": "Default",
+    "conditions": "These props depend on each other. Use one of the combinations in each block.",
     "preview": "Preview",
     "designNotes": "Design notes",
     "variants": "Variants",

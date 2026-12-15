@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { catalog, getItem, installCommand, items, type Item, setupSteps, siteUrl } from "~/catalog";
+import { componentProps } from "~/component-props";
 import { designNotes, variantsOf } from "~/notes";
 
 const codeBlock = (code: string, lang: string) => `\`\`\`${lang}\n${code.trimEnd()}\n\`\`\``;
@@ -54,6 +55,7 @@ export async function itemMarkdown(item: Item) {
   const code = sources.filter(({ path }) => /\.tsx?$/.test(path));
   const notes = code.flatMap(({ code: text }) => designNotes(text));
   const variants = code.flatMap(({ code: text }) => variantsOf(text));
+  const props = code.flatMap(({ code: text }) => componentProps(text));
 
   return [
     `# ${item.title}`,
@@ -76,6 +78,29 @@ export async function itemMarkdown(item: Item) {
     ...(brings.length > 0 ? [`Brings in ${brings.join(", ")}.`] : []),
     "## Usage",
     codeBlock(usage, "tsx"),
+    ...(props.length
+      ? [
+          "## Declared props",
+          "See the source for inherited and imported types. A question mark marks an optional prop.",
+          ...props.flatMap(({ component, fields, conditions }) => [
+            `### ${component}`,
+            ...(fields.length
+              ? [
+                  codeBlock(
+                    fields
+                      .map(
+                        ({ name, type, optional, defaultValue }) =>
+                          `${name}${optional ? "?" : ""}: ${type}${defaultValue === undefined ? "" : `  // Default ${defaultValue}`}`,
+                      )
+                      .join("\n"),
+                    "ts",
+                  ),
+                ]
+              : []),
+            ...conditions.map((condition) => codeBlock(condition, "ts")),
+          ]),
+        ]
+      : []),
     // An item can bring several files (table brings table-row.ts), and each one is installed, as on the page.
     ...sources.flatMap(({ path, code }) => [
       sources.length > 1 ? `## Source: ${basename(path)}` : "## Source",
