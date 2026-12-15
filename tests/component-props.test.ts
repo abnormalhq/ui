@@ -42,3 +42,35 @@ test("the registry's required labels, defaults and conditional close buttons app
   assert.ok(!dialog.fields.some(({ name }) => name === "closeLabel"));
   assert.equal(read("icon-button")[0]?.fields.find(({ name }) => name === "label")?.optional, false);
 });
+
+test("calendar keeps single and range values and their callbacks within the corresponding branches", () => {
+  const [calendar] = componentProps(readFileSync("registry/ui/calendar.tsx", "utf8"));
+  assert.ok(calendar);
+  const modes = calendar.conditions.find((condition) => condition.includes("onValueChange"));
+  assert.ok(modes);
+  assert.match(
+    modes,
+    /mode\?: "single";\s*value\?: string \| null;\s*defaultValue\?: string;\s*onValueChange\?: \(value: string\) => void;/,
+  );
+  assert.match(
+    modes,
+    /}\s*\|\s*{\s*mode: "range";\s*value\?: DateRange \| null;\s*defaultValue\?: DateRange;\s*onValueChange\?: \(value: DateRange\) => void;/,
+  );
+  assert.ok(!calendar.fields.some(({ name }) => ["mode", "value", "defaultValue", "onValueChange"].includes(name)));
+});
+
+test("each branch expands shared local interfaces while preserving grouping and external references", () => {
+  const [row] = componentProps(`
+    interface Shared { label: string }
+    type Left = Shared & { mode: "left" };
+    type Right = Shared & { mode: "right" };
+    type Choice = Left | Right;
+    export function Row(props: (Choice & External) | Library.Props) {}
+  `);
+  assert.ok(row);
+  assert.deepEqual(row.fields, []);
+  const [choice] = row.conditions;
+  assert.ok(choice);
+  assert.equal(choice.match(/label: string/g)?.length, 2);
+  assert.match(choice, /mode: "left"[\s\S]*\|[\s\S]*mode: "right";\s*}\)+ & External\) \| Library\.Props/);
+});

@@ -218,3 +218,18 @@ test("item navigation, registry JSON and prop documentation use the current lang
   const markdown = readFileSync("out/md/components/button.md", "utf8");
   assert.match(markdown, /## Declared props[\s\S]*### Button[\s\S]*loading\?: boolean\s*\/\/ Default false/);
 });
+
+test("calendar prop references explain both choices before the component source", () => {
+  const markdown = readFileSync("out/md/components/calendar.md", "utf8");
+  const references = [markdown.split("## Declared props")[1]?.split("## Source")[0]];
+  for (const path of ["components", "zh/components"]) {
+    const html = readFileSync(`out/${path}/calendar.html`, "utf8");
+    references.push(html.split('id="props"')[1]?.split("</section>")[0]);
+  }
+  for (const reference of references) {
+    assert.ok(reference);
+    assert.match(reference, /value\?: string \| null/);
+    assert.match(reference, /value\?: DateRange \| null/);
+    assert.doesNotMatch(reference, /Calendar(Single|Range)Props/);
+  }
+});

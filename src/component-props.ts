@@ -36,6 +36,24 @@ export function componentProps(code: string): ComponentProps[] {
     }
   }
 
+  // Expand only the shape of the props, leaving field types as written. Each branch has its own
+  // ancestry so a shared alias can appear on both sides of a union without following cycles.
+  function expand(node: ts.TypeNode, ancestors: readonly string[] = []): ts.TypeNode {
+    if (ts.isParenthesizedTypeNode(node)) return ts.factory.createParenthesizedType(expand(node.type, ancestors));
+    if (ts.isUnionTypeNode(node))
+      return ts.factory.createUnionTypeNode(node.types.map((type) => expand(type, ancestors)));
+    if (ts.isIntersectionTypeNode(node)) {
+      return ts.factory.createIntersectionTypeNode(node.types.map((type) => expand(type, ancestors)));
+    }
+    if (!ts.isTypeReferenceNode(node) || !ts.isIdentifier(node.typeName)) return node;
+    const name = node.typeName.text;
+    const definition = local.get(name);
+    if (!definition || ancestors.includes(name)) return node;
+    return ts.isInterfaceDeclaration(definition)
+      ? ts.factory.createTypeLiteralNode(definition.members)
+      : expand(definition.type, [...ancestors, name]);
+  }
+
   const result: ComponentProps[] = [];
   for (const statement of file.statements) {
     if (!ts.isFunctionDeclaration(statement) || !statement.name || !statement.body) continue;
@@ -54,20 +72,11 @@ export function componentProps(code: string): ComponentProps[] {
 
     const fields = new Map<string, Field>();
     const conditions: string[] = [];
-    const seen = new Set<string>();
-    function collect(node: ts.TypeNode | ts.InterfaceDeclaration) {
+    function collect(node: ts.TypeNode) {
       if (ts.isParenthesizedTypeNode(node)) collect(node.type);
       if (ts.isIntersectionTypeNode(node)) node.types.forEach(collect);
-      if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
-        const name = node.typeName.text;
-        const definition = local.get(name);
-        if (definition && !seen.has(name)) {
-          seen.add(name);
-          collect(ts.isTypeAliasDeclaration(definition) ? definition.type : definition);
-        }
-      }
       if (ts.isUnionTypeNode(node)) conditions.push(print(node));
-      if (!ts.isTypeLiteralNode(node) && !ts.isInterfaceDeclaration(node)) return;
+      if (!ts.isTypeLiteralNode(node)) return;
       for (const member of node.members) {
         if (!ts.isPropertySignature(member) || !member.type) continue;
         if (!ts.isIdentifier(member.name) && !ts.isStringLiteral(member.name)) continue;
@@ -80,7 +89,7 @@ export function componentProps(code: string): ComponentProps[] {
         });
       }
     }
-    collect(parameter.type);
+    collect(expand(parameter.type));
     if (fields.size || conditions.length) result.push({ component, fields: [...fields.values()], conditions });
   }
   return result;
