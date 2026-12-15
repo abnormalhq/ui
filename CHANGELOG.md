@@ -16,7 +16,7 @@ Each entry names the items it touches, because a project installs items one by o
 ### Changed
 
 - `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
-- `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.35.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
+- `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.37.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
 
 - Reinstall `theme`, `theme-script` and `brand-mark` together. Light mode pairs white content areas with cool gray navigation. Both appearances use blue indicators, aligned field and button corners, and quieter shadows. Manrope now carries headings and Bricolage Grotesque stays on the wordmark. Use the default primary action in sign-in forms and product screens.
 - Reinstall `button`, `sidebar`, `calendar` and `time-picker` for stationary actions and high-contrast counts and selections. The notes for `tabs`, `table`, `card-list`, `progress`, `slider` and `stepper` now describe the new indicators.
