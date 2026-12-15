@@ -13,7 +13,7 @@ export function DataPreview() {
         <div className="flex items-center gap-2 font-semibold">
           <BrandMark className="size-6" /> {t("console")}
         </div>
-        <p className="rounded-control bg-highlight px-2 py-1.5 font-medium text-highlight-foreground">{t("jobs")}</p>
+        <p className="rounded-control bg-sidebar-accent px-2 py-1.5 font-medium text-foreground">{t("jobs")}</p>
         <p className="mt-auto text-xs text-muted-foreground">{t("sampleWorkspace")}</p>
       </WorkspaceNavigation>
       <WorkspacePane padding="compact" className="gap-4">
@@ -88,9 +88,11 @@ export function StatusPreview() {
     <div className="grid gap-5 rounded-panel border border-border p-4 md:p-6">
       <header className="flex items-center gap-2">
         <BrandMark className="size-6" />
-        <h3 className="font-serif text-xl font-medium tracking-heading">{t("serviceStatus")}</h3>
+        <h3 className="font-heading text-xl font-semibold tracking-heading">{t("serviceStatus")}</h3>
       </header>
-      <p className="border-t border-border pt-4 font-serif text-2xl tracking-heading">{t("allOperational")}.</p>
+      <p className="border-t border-border pt-4 font-heading text-2xl font-semibold tracking-heading">
+        {t("allOperational")}
+      </p>
       <div className="divide-y divide-border">
         {(["mail", "console", "website"] as const).map((service, index) => {
           const sample = STATUS_SAMPLE[service];
@@ -98,7 +100,7 @@ export function StatusPreview() {
             <div key={service} className="grid gap-2 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium">{t("services." + service)}</span>
-                <span className="font-serif text-lg tabular-nums">
+                <span className="text-lg tabular-nums">
                   <span className="sr-only">{t("uptimeValue", { value: sample.value })}</span>
                   <span aria-hidden="true">{sample.value}</span>
                 </span>

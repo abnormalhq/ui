@@ -5,9 +5,8 @@ import { cn } from "@/lib/utils";
 /**
  * A list of small cards on the canvas, one per thing, with a little air between them instead of lines: conversations,
  * tickets, tasks. Each card has a first line (who or what, and a time at the end), and under it a line or two in the
- * page's words. The selected card takes the paper of the sheet beside it, with a mark in the signal color at its start
- * (ink in light, yellow in dark): no border and no shadow, so the list stays one quiet column. For rows in a bordered box use ItemList; for columns that
- * line up use Table.
+ * page's words. The selected card matches the sheet beside it, with a blue line along its leading edge.
+ * Use ItemList for rows inside a border and Table for aligned columns.
  */
 function CardList({ className, ...props }: React.ComponentProps<"ul">) {
   // The list has no markers, and Safari stops announcing such a list unless the role says so.

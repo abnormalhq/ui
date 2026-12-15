@@ -1,22 +1,21 @@
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-import { FlyingLetter } from "@/components/ui/coast-art";
-import { Marker } from "@/components/ui/marker";
-import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
+import { Eyebrow } from "@/components/ui/section-heading";
 import { StatusLabel } from "@/components/ui/status-label";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
 import { installCommand } from "~/catalog";
 import { CodeBlock } from "~/components/code-block";
+import { ColorSwatch } from "~/components/color-swatch";
 import { DataPreview, StatusPreview } from "~/components/pattern-previews";
 import { ReadingPreview } from "~/components/reading-preview";
 import { implementationRules, familyPalette, principles, productGuidance, typography } from "~/design";
 
 function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-2xl font-bold tracking-heading">
+    <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
+      <h2 id={`${id}-title`} className="font-heading text-2xl font-semibold tracking-heading">
         {title}
       </h2>
       {children}
@@ -53,7 +52,7 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
     : principles;
   const paletteContent = (await familyPalette()).map((entry) => ({
     ...entry,
-    role: dataT ? dataT("paletteRoles." + entry.token) : entry.role,
+    role: dataT ? dataT("paletteRoles." + entry.name) : entry.role,
   }));
   const typographyContent = dataT
     ? typography.map(
@@ -82,14 +81,9 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
     : implementationRules;
   return (
     <article className="mx-auto grid max-w-4xl gap-12">
-      <header className="relative lg:pr-32">
-        <div className="flex items-center justify-between gap-3">
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <FlyingLetter className="w-16 shrink-0 lg:absolute lg:top-0 lg:right-0 lg:w-28" />
-        </div>
-        <SectionTitle className="mt-3 font-heading font-bold" render={<h1 />}>
-          {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
-        </SectionTitle>
+      <header>
+        <Eyebrow>{t("eyebrow")}</Eyebrow>
+        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-heading">{t("title")}</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("description")}</p>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{t("examplesNotice")}</p>
       </header>
@@ -104,6 +98,7 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
           ["type", t("typeNav")],
           ["patterns", t("patternsNav")],
           ["products", t("productsNav")],
+          ["implementation", t("implementationTitle")],
           ["adopt", t("adoptNav")],
         ].map(([id, title]) => (
           <Link key={id} href={`#${id}`} className="rounded-chip text-muted-foreground hover:text-foreground">
@@ -112,30 +107,15 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
         ))}
       </nav>
       <GuideSection id="principles" title={t("principlesTitle")}>
-        <div className="grid gap-6 sm:grid-cols-2">
-          {principlesContent.map(({ title, text }, index) => (
-            <div key={title}>
-              <p className="mb-2 font-mono text-xs text-muted-foreground">0{index + 1}</p>
-              <h3 className="font-semibold">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </div>
-          ))}
-        </div>
+        <Rules rows={principlesContent.map(({ title, text }) => [title, text])} />
       </GuideSection>
       <GuideSection id="palette" title={t("paletteTitle")}>
         <p className="text-muted-foreground">{t("paletteDescription")}</p>
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-          {paletteContent.map(({ token, light, dark, className, role }) => (
-            <div key={token} className="grid content-start gap-2">
-              <div aria-hidden="true" className={`h-14 rounded-control border border-border ${className}`} />
-              <p className="flex flex-wrap justify-between gap-2 font-mono text-xs">
-                <span>{token}</span>
-                <span className="text-muted-foreground">
-                  <span className="dark:hidden">{light}</span>
-                  <span className="hidden dark:inline">{dark}</span>
-                </span>
-              </p>
-              <p className="text-sm text-muted-foreground">{role}</p>
+          {paletteContent.map((color) => (
+            <div key={color.name} className="grid content-start gap-2">
+              <ColorSwatch color={color} />
+              <p className="text-sm text-muted-foreground">{color.role}</p>
             </div>
           ))}
         </div>
@@ -178,13 +158,13 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
         <Rules rows={implementationRulesContent} />
       </GuideSection>
       <GuideSection id="adopt" title={t("adoptTitle")}>
-        <CodeBlock code={installCommand("theme", "brand-mark", "coast-art", "workspace", "item-list")} lang="bash" />
+        <CodeBlock code={installCommand("theme", "brand-mark", "workspace", "item-list")} lang="bash" />
         <ol className="grid list-decimal gap-3 pl-5 text-muted-foreground">
           <li>
             {t.rich("adoptTheme", {
-              art: (chunks) => (
+              brand: (chunks) => (
                 <Link
-                  href={localeHref(locale, "/components/coast-art")}
+                  href={localeHref(locale, "/components/brand-mark")}
                   className="text-foreground underline underline-offset-4"
                 >
                   {chunks}

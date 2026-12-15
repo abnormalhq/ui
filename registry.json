@@ -127,9 +127,14 @@
       "name": "coast-art",
       "type": "registry:ui",
       "title": "Coast Art",
-      "description": "A winged envelope and six pixel-art postage stamps for welcome screens, empty states and page titles.",
+      "description": "Optional artwork for existing illustrations, including a winged envelope and six postage stamps.",
       "registryDependencies": ["@abnormal/utils"],
-      "files": [{ "path": "registry/brand/coast-art.tsx", "type": "registry:ui" }]
+      "files": [
+        {
+          "path": "registry/brand/coast-art.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "marker",
@@ -1592,7 +1597,7 @@
       "name": "bento",
       "type": "registry:ui",
       "title": "Bento",
-      "description": "A row of feature cards for a landing page: barely off the page, 20px corners, a title, two lines and a lit panel at the foot holding a piece of the product; linked cards lift on hover.",
+      "description": "A row of feature cards with a title, a short description and a product preview.",
       "registryDependencies": ["@abnormal/utils"],
       "files": [
         {
@@ -1647,7 +1652,7 @@
       "name": "text-link",
       "type": "registry:ui",
       "title": "Text Link",
-      "description": "A link in the text color whose underline draws on hover, standing alone or inside a sentence.",
+      "description": "An underlined indigo link that works on its own or within a sentence.",
       "dependencies": ["@ui-sdk/core@0.1.0-beta.25", "@ui-sdk/react@0.1.0-beta.25", "class-variance-authority"],
       "registryDependencies": ["@abnormal/utils"],
       "files": [

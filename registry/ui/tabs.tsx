@@ -6,8 +6,7 @@ import * as TabsPrimitive from "@ui-sdk/react/tabs";
 
 /**
  * Views of one subject that swap in place: the sections of a settings page, the folders of a mailbox. The row is a
- * hairline with the tab names on it, and the current one is marked by a 2px bar in the signal color (ink in light,
- * yellow in dark and in the ink shell), so the mark stays visible on any surface.
+ * hairline with the tab names on it. A 2px blue bar marks the current tab.
  * Arrow keys move between tabs and Home and End jump to the ends; a tab opens as it takes focus. Pass
  * activation="manual" when showing a panel costs a request, so it opens on Enter or Space instead. Give each tab and
  * its panel the same `value`.

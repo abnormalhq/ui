@@ -30,7 +30,8 @@ const componentsJson = `{
   }
 }`;
 
-const cssEntry = `@import "tailwindcss";
+const cssEntry = `@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
 @import "./abnormal.css";`;
 
 export const setupSteps = [

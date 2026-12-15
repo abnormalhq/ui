@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import * as ProgressPrimitive from "@ui-sdk/react/progress";
 
 /**
- * A thin bar in the signal color (ink in light, yellow in dark), so it stays visible on any surface.
+ * A thin bar in the signal color, visible on both light and dark surfaces.
  * value runs from 0 to max (100 unless given). Without one the bar is indeterminate: a third-width sweep runs until a
  * value arrives.
  * Name it with aria-label or aria-labelledby, and pass getValueLabel (or `format`) for a reading other than a percentage.

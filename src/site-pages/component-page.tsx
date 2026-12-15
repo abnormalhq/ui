@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "@/components/ui/disclosure";
-import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
+import { Eyebrow } from "@/components/ui/section-heading";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
 import { catalog, getItem, installCommand } from "~/catalog";
@@ -29,7 +29,7 @@ export async function componentMetadata(locale: Locale, name: string): Promise<M
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-3">
-      <h2 className="font-heading text-xl font-bold tracking-heading">{title}</h2>
+      <h2 className="font-heading text-xl font-semibold tracking-heading">{title}</h2>
       {children}
     </section>
   );
@@ -81,9 +81,9 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
     <article className="mx-auto grid max-w-4xl gap-10">
       <header>
         <Eyebrow>{catalogT(`groups.${groupIndex}`)}</Eyebrow>
-        <SectionTitle className="mt-3 font-heading font-bold" render={<h1 />}>
+        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-heading">
           {registryCopy(locale, item).title}
-        </SectionTitle>
+        </h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{registryCopy(locale, item).description}</p>
       </header>
 
@@ -159,7 +159,7 @@ export default async function ComponentPage({ name, locale }: { name: string; lo
         {sources.map(({ path, code }) => (
           <Disclosure key={path}>
             <DisclosureTrigger>
-              <span className="min-w-0 flex-1 font-heading text-xl font-bold tracking-heading">
+              <span className="min-w-0 flex-1 font-heading text-xl font-semibold tracking-heading">
                 {sources.length > 1 ? t("sourceFile", { filename: basename(path) }) : t("source")}
               </span>
             </DisclosureTrigger>

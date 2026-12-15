@@ -22,10 +22,8 @@ function Bento({ className, render, ...props }: React.ComponentProps<"div"> & { 
 }
 
 /**
- * One card: barely off the page (the popover color, a faint border, no shadow at rest), 20px corners and generous
- * padding, a title, at most two lines of text and a visual at the foot. Its colour lives in the visual, not in the card.
- * A card that is a link (an `a` as `render`) lifts 2px on hover and its border darkens a step; a card without one
- * stays still. A `wide` card takes two columns from `sm` up.
+ * A feature card with a title, short description and a product preview. Linked cards darken their
+ * border on hover. A `wide` card takes two columns from `sm` up.
  */
 function BentoTile({
   className,
@@ -43,9 +41,8 @@ function BentoTile({
       "data-slot": "bento-tile",
       "data-wide": wide || undefined,
       className: cn(
-        "relative flex min-w-0 flex-col overflow-hidden rounded-tile border border-border bg-popover p-6 text-left sm:p-7 lg:p-8 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
-        "[&[href]]:transition-[translate,border-color,box-shadow] [&[href]]:duration-[120ms] [&[href]]:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-        "[@media(hover:hover)_and_(pointer:fine)]:motion-safe:[&[href]]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:[&[href]]:hover:shadow-[0_8px_24px_rgb(20_20_18/0.08)] [&[href]]:hover:border-border-strong [&[href]]:hover:duration-[180ms]",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-tile border border-border bg-popover p-6 text-left sm:p-7 lg:p-8",
+        "[&[href]]:transition-colors [&[href]]:duration-150 [&[href]]:hover:border-border-strong",
         wide && "sm:col-span-2",
         className,
       ),
@@ -80,11 +77,8 @@ function BentoDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 /**
- * The picture at the foot of a card: a lit panel (bg-lit) 32px under the text, its sides on the text's edges, its top
- * corners at 12px, running off the card's bottom edge. On it stands a piece of the product at true size, cut by the
- * panel's edge where it is larger and fading into the ground over the last 64px, a glimpse of something bigger rather
- * than a toy in the middle of a box. Set its height with `h-*` and keep it the same across a row. When it only
- * illustrates what the text already says, mark it `aria-hidden`.
+ * Show the product at its working size on a neutral inset surface. Set the same height across a row
+ * with `h-*`. If the preview repeats the text above it, mark it `aria-hidden`.
  */
 function BentoVisual({ className, children, ...props }: Omit<React.ComponentProps<"div">, "dangerouslySetInnerHTML">) {
   return (
@@ -92,7 +86,7 @@ function BentoVisual({ className, children, ...props }: Omit<React.ComponentProp
       data-slot="bento-visual"
       className={cn(
         "relative -mb-6 mt-8 min-h-48 overflow-hidden rounded-t-panel bg-lit p-6 pb-0 sm:-mb-7 lg:-mb-8 lg:p-8 lg:pb-0",
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-t-panel after:shadow-[inset_0_0_0_1px_rgb(20_20_18/0.06)]",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-t-panel after:border after:border-b-0 after:border-border",
         className,
       )}
       {...props}

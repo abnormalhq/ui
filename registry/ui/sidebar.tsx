@@ -468,7 +468,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
  * One row: an icon, a name, and at the end a count or a dot. `current` marks the page being shown
  * (aria-current="page") with the sidebar's accent (the paper, raised a little off the canvas) and the ink text. A button unless `render`
  * gives another element, such as the router's link: `<SidebarItem render={<Link href="/inbox" />} icon={…} label="Inbox" />`.
- * `count` is a quiet number, or any short text such as "3/10"; with `attention` it is a pill in the highlight color,
+ * `count` is a quiet number, or any short text such as "3/10"; with `attention` it is a compact count in the primary color,
  * for something waiting on the person (unread, pending). `countLabel` is how it is read ("12 unread"), in place of the
  * bare number. `dot` marks the row without a number. On the rail the row is its icon, the name and count move to a
  * tooltip and stay in its accessible name, and `attention` or `dot` shows as a dot on the icon.
@@ -561,7 +561,7 @@ function SidebarItem({
                     ? "hidden"
                     : "sr-only"
                   : attention
-                    ? "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-highlight px-1.5 text-2xs leading-none font-semibold text-highlight-foreground tabular-nums"
+                    ? "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums"
                     : "text-xs text-muted-foreground tabular-nums",
               )}
             >
