@@ -32,6 +32,14 @@ const press = async (element: Element, key: string, init: KeyboardEventInit = {}
   return event.defaultPrevented;
 };
 
+const paste = async (input: HTMLInputElement, text: string) => {
+  const clipboardData = new DataTransfer();
+  clipboardData.setData("text/plain", text);
+  const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData });
+  await act(async () => void input.dispatchEvent(event));
+  return event.defaultPrevented;
+};
+
 /** Typing, the way React hears it: the value set through the element's own setter, then an input event. */
 const type = async (input: HTMLInputElement, value: string) => {
   await act(async () => {
@@ -130,22 +138,16 @@ test("a paste into an InputOTP fills the code and drops the separators", async (
     <InputOTP defaultValue="111111" aria-label="Code" onComplete={onComplete} />,
   );
   let input = one<HTMLInputElement>("input", container);
-  const paste = async (text: string) => {
-    const event = new Event("paste", { bubbles: true, cancelable: true });
-    Object.defineProperty(event, "clipboardData", { value: { getData: () => text } });
-    await act(async () => void input.dispatchEvent(event));
-    return event.defaultPrevented;
-  };
-  assert.equal(await paste("987-654"), true);
+  assert.equal(await paste(input, "987-654"), true);
   assert.equal(input.value, "987654");
   assert.equal(onComplete.mock.calls.length, 1);
   // A shorter paste lands where the caret is, as in any text field: here an empty one.
   await rerender(<InputOTP key="empty" aria-label="Code" />);
   input = one<HTMLInputElement>("input", container);
-  await paste(" 12 34 ");
+  await paste(input, " 12 34 ");
   assert.equal(input.value, "1234");
   // Nothing usable in the clipboard leaves the code alone.
-  await paste("code:");
+  await paste(input, "code:");
   assert.equal(input.value, "1234");
 });
 
@@ -521,6 +523,7 @@ const regions = [
   { value: "sa-east", label: "São Paulo", disabled: true },
 ];
 const comboboxProps = {
+  "aria-label": "Region",
   options: regions,
   placeholder: "Choose a region",
   searchLabel: "Search regions",
@@ -537,6 +540,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
   );
   const form = one<HTMLFormElement>("form", container);
   assert.equal(trigger().id, "region");
+  assert.equal(trigger().getAttribute("aria-label"), "Region");
   // A combobox whose popup is a dialog: its value, the chosen option, is read after its name.
   assert.equal(trigger().getAttribute("role"), "combobox");
   assert.equal(trigger().getAttribute("aria-haspopup"), "dialog");
@@ -573,7 +577,7 @@ test("a Combobox is a button that opens a search field over a listbox, and submi
 test("a Combobox shows its placeholder and empty message, and clears only when clearable", async () => {
   const onValueChange = vi.fn();
   const combobox = (clearable: boolean) => (
-    <Combobox {...comboboxProps} clearable={clearable} onValueChange={onValueChange} aria-label="Region" />
+    <Combobox {...comboboxProps} clearable={clearable} onValueChange={onValueChange} />
   );
   const { rerender } = await mount(combobox(false));
   assert.equal(trigger().textContent, "Choose a region");
@@ -812,9 +816,7 @@ test("a read-only InputOTP ignores a paste, as it ignores typing", async () => {
     <InputOTP defaultValue="111111" readOnly aria-label="Code" onValueChange={onValueChange} onComplete={onComplete} />,
   );
   const input = one<HTMLInputElement>("input", container);
-  const event = new Event("paste", { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "clipboardData", { value: { getData: () => "987654" } });
-  await act(async () => void input.dispatchEvent(event));
+  await paste(input, "987654");
   assert.equal(input.value, "111111");
   assert.equal(onValueChange.mock.calls.length, 0);
   assert.equal(onComplete.mock.calls.length, 0);
@@ -1357,9 +1359,7 @@ test("a read-only DateTimePicker keeps its submitted time on arrow keys and past
   const form = one<HTMLFormElement>("form", container);
   await press(one<HTMLInputElement>('input[data-type="hour"]'), "ArrowUp");
   await press(one<HTMLInputElement>('input[data-type="minute"]'), "ArrowDown");
-  const paste = new Event("paste", { bubbles: true, cancelable: true });
-  Object.defineProperty(paste, "clipboardData", { value: { getData: () => "12:55" } });
-  await act(async () => void one<HTMLInputElement>('input[data-type="hour"]').dispatchEvent(paste));
+  await paste(one<HTMLInputElement>('input[data-type="hour"]'), "12:55");
   assert.equal(new FormData(form).get("start"), value);
   assert.equal(onValueChange.mock.calls.length, 0);
 });
@@ -1459,13 +1459,7 @@ test("a DatePicker that names its form by id is checked with that form", async (
 test("a form reset reaches a Combobox and a DatePicker that have no name, or are disabled", async () => {
   const fields = (disabled: boolean) => (
     <form>
-      <Combobox
-        {...comboboxProps}
-        name={disabled ? "region" : undefined}
-        defaultValue="us-west"
-        disabled={disabled}
-        aria-label="Region"
-      />
+      <Combobox {...comboboxProps} name={disabled ? "region" : undefined} defaultValue="us-west" disabled={disabled} />
       <DatePicker
         {...datePickerProps}
         name={disabled ? "renewal" : undefined}
@@ -1511,7 +1505,7 @@ test("a Combobox and a DatePicker follow the form their form attribute names, an
     <>
       <form id="settings" />
       <form id="other" />
-      <Combobox {...comboboxProps} ref={comboboxRef} form="settings" defaultValue="us-west" aria-label="Region" />
+      <Combobox {...comboboxProps} ref={comboboxRef} form="settings" defaultValue="us-west" />
       <DatePicker {...datePickerProps} ref={dateRef} form="settings" defaultValue="2026-11-18" aria-label="Renewal" />
     </>,
   );
@@ -1537,13 +1531,7 @@ test("a form reset leaves a controlled Combobox and DatePicker to their owner, n
   const onDate = vi.fn();
   const { container } = await mount(
     <form>
-      <Combobox
-        {...comboboxProps}
-        value="us-east"
-        defaultValue="us-west"
-        onValueChange={onRegion}
-        aria-label="Region"
-      />
+      <Combobox {...comboboxProps} value="us-east" defaultValue="us-west" onValueChange={onRegion} />
       <DatePicker
         {...datePickerProps}
         value="2026-11-19"

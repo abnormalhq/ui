@@ -1301,7 +1301,9 @@ test("a click on a tooltip does not reach what its trigger sits in", async () =>
   const { container } = await mount(
     <div role="presentation" onClick={onRowClick}>
       <LabelTooltip label="3 messages">
-        <span data-testid="count">3</span>
+        <button type="button" data-testid="count" aria-label="Inbox">
+          3
+        </button>
       </LabelTooltip>
     </div>,
   );
