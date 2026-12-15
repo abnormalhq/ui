@@ -1,7 +1,7 @@
 import { render } from "./support/render.tsx";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { test } from "vitest";
+import { onTestFinished, test, vi } from "vitest";
 import { act, type ComponentType } from "react";
 import axe from "axe-core";
 
@@ -31,6 +31,20 @@ const demos = readdirSync(new URL("../src/demos/", import.meta.url))
 for (const name of demos) {
   test(`the ${name} demo has no accessibility violations`, async () => {
     const { default: Demo } = (await import(`~/demos/${name}.tsx`)) as { default: ComponentType<object> };
+    if (name === "turnstile") {
+      // Simulate the test key passing without fetching Cloudflare's script in happy-dom.
+      window.turnstile = {
+        render: (_container, { callback }) => {
+          if (typeof callback === "function") callback("demo-token");
+          return "demo";
+        },
+        reset: vi.fn(),
+        remove: vi.fn(),
+      };
+      onTestFinished(() => {
+        delete window.turnstile;
+      });
+    }
     const view = await render(<Demo />);
     // Let what an item measures from the layout after mounting (a resize handle's value) land first.
     await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));

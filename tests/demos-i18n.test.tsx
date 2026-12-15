@@ -411,9 +411,6 @@ test("remaining demos render Chinese copy and stateful labels stay localized", a
           <Demo copy={demoMessages[name]} />
         </section>
       ))}
-      <section data-demo="sidebar-default">
-        <SidebarDemo />
-      </section>
     </div>,
   );
   try {
@@ -428,9 +425,6 @@ test("remaining demos render Chinese copy and stateful labels stay localized", a
     assert.ok(view.container.querySelector('[data-demo="language-picker"]')?.textContent?.includes("跟随浏览器"));
     assert.ok(view.container.querySelector('[data-demo="theme"]')?.textContent?.includes("墨色外壳"));
     assert.ok(view.container.querySelector('[data-demo="workspace"]')?.textContent?.includes("宽敞的阅读区域"));
-    assert.ok(
-      view.container.querySelector('[data-demo="sidebar-default"]')?.textContent?.includes("The page for inbox."),
-    );
     assert.ok(view.container.querySelector('[data-demo="tag"] button[aria-label="移除 example.com"]'));
 
     const removeDomain = view.container.querySelector('[data-demo="tag"] button[aria-label="移除 example.com"]')!;
@@ -440,6 +434,10 @@ test("remaining demos render Chinese copy and stateful labels stay localized", a
       [...domainTags.querySelectorAll("li")].some((item) => item.textContent?.includes("@example.com")),
       false,
     );
+
+    // Only one sidebar at a time can own the keyboard shortcut.
+    await view.rerender(<SidebarDemo />);
+    assert.ok(view.container.textContent?.includes("The page for inbox."));
   } finally {
     await view.unmount();
   }
