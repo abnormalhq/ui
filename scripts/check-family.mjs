@@ -59,7 +59,7 @@ function checkNative(path, rust) {
 const patterns = [...sources.keys()].flatMap((name) =>
   ["abnormal.css", "theme-script.tsx", "brand-mark.tsx"].includes(name)
     ? ["*/" + name]
-    : ["*/components/ui/" + name, "packages/ui/src/components/" + name],
+    : ["components/ui/" + name, "*/components/ui/" + name, "packages/ui/src/components/" + name],
 );
 for (const root of roots) {
   const files = execFileSync(

@@ -49,8 +49,8 @@ export default async function OverviewPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section aria-labelledby="start" className="grid min-w-0 scroll-mt-20 gap-5">
-        <h2 id="start" className="font-heading text-2xl font-semibold tracking-heading">
+      <section aria-labelledby="start" className="grid min-w-0 gap-5">
+        <h2 id="start" className="scroll-mt-20 font-heading text-2xl font-semibold tracking-heading">
           {t("getStarted")}
         </h2>
         <ol className="grid min-w-0 gap-5">

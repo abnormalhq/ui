@@ -38,6 +38,10 @@ test("static pages render their locale, page metadata and translated copy", () =
   assert.match(chinese, /name="description" content="Abnormal 家族共用的设计系统与 shadcn 注册表。"/);
   assert.match(chinese, /Abnormal 家族共用的设计令牌、基础组件与品牌元素/);
   assert.match(chinese, />浏览组件画廊</);
+  for (const page of [english, chinese]) {
+    assert.match(page, /href="#start"/);
+    assert.match(page, /<h2 id="start" class="[^"]*\bscroll-mt-20\b/);
+  }
 
   const englishDesign = readFileSync("out/design.html", "utf8");
   const chineseDesign = readFileSync("out/zh/design.html", "utf8");
