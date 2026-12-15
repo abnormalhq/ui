@@ -11,6 +11,7 @@
     "galleryDescription": "探索 Abnormal UI 组件变体，复制可用的 TSX 示例，并查看注册表中的颜色与字体排版令牌。"
   },
   "Common": {
+    "packageManager": "包管理器",
     "copy": "复制",
     "copyValue": "复制 {value}",
     "copied": "已复制",
@@ -73,6 +74,13 @@
     "back": "返回概览"
   },
   "ItemPage": {
+    "onPage": "本页导航",
+    "properties": "组件属性",
+    "propertyScope": "这里列出当前文件中声明的属性。继承的属性和外部类型请查看源代码。",
+    "optional": "可选",
+    "required": "必填",
+    "defaultValue": "默认值",
+    "conditions": "这些属性需要搭配使用，请从每段声明中选择一种组合。",
     "preview": "预览",
     "designNotes": "设计说明",
     "variants": "变体",
