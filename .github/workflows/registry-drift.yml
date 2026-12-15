@@ -62,9 +62,10 @@ jobs:
         env:
           REGISTRY: ${{ inputs.registry }}
         run: |
-          items=$(curl -fsSL "$REGISTRY" | node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>console.log(JSON.parse(s).items.map(({name})=>`@abnormal/${name}`).join(" ")))')
+          curl -fsSL "$REGISTRY" | jq -e --raw-output0 '.items[].name | "@abnormal/" + .' > "$RUNNER_TEMP/items"
+          mapfile -d '' -t items < "$RUNNER_TEMP/items"
           # A dry run writes nothing; it marks each file of the items as created, identical or to be overwritten.
-          pnpm dlx shadcn@4.23.0 add $items --dry-run | tee "$RUNNER_TEMP/dry-run.txt"
+          pnpm dlx shadcn@4.23.0 add "${items[@]}" --dry-run | tee "$RUNNER_TEMP/dry-run.txt"
           if grep -E '^│ ~ ' "$RUNNER_TEMP/dry-run.txt"; then
             echo "::error::These copies differ from the registry. Reinstall their items with --overwrite and review the diff (README, \"Versions and updates\"); see each difference with: pnpm dlx shadcn add @abnormal/<item> --dry-run --diff <path>"
             exit 1

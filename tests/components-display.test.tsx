@@ -1122,6 +1122,30 @@ test("a LabelTooltip around a disabled button still opens, from a box around it"
   );
 });
 
+test("a disabled or loading button keeps its own description without turning the wrapper into a trigger", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const { container } = await mount(
+    <>
+      <IconButton label="Export" tooltip="Generate the shots first" disabled />
+      <IconButton label="Refresh" tooltip="Checking for changes" loading />
+    </>,
+  );
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  for (const [index, hint] of ["Generate the shots first", "Checking for changes"].entries()) {
+    const button = container.querySelectorAll("button")[index]!;
+    assert.equal(button.disabled, true);
+    const box = button.parentElement!;
+    assert.equal(box.getAttribute("data-slot"), "tooltip-disabled-trigger");
+    for (const name of ["type", "aria-describedby", "aria-labelledby", "tabindex"])
+      assert.equal(box.hasAttribute(name), false, name);
+    assert.equal(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent, hint);
+  }
+  assert.deepEqual(
+    warn.mock.calls.filter(([text]) => String(text).includes("[ui-sdk] tooltip")),
+    [],
+  );
+});
+
 test("a LabelTooltip as a trigger's render passes the trigger's click and ref on to its child", async () => {
   const { container } = await mount(
     <Dialog>
