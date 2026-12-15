@@ -33,6 +33,8 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Fixed
 
+- Reinstall `tooltip` to show hints on disabled and loading controls without making their wrappers keyboard stops. Screen readers can still read the hint on the control itself.
+
 - Reinstall `date-time-picker` so read-only time segments ignore key presses and pastes. Making the field read-only or disabled now discards unfinished date and time edits before they can change the submitted value on Enter or blur.
 - `tabs`: keep the underline on the selected tab when a breakpoint changes the gap without resizing the list or its tabs. Reinstall `tabs`.
 - `resize-handle`: while `value` is null, the separator now carries the size `measure` reads as `aria-valuenow` (after each render and when it takes focus). A focusable separator without a value fails WAI-ARIA, and screen readers announced nothing. Reinstall `resize-handle`.
