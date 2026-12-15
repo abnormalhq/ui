@@ -586,6 +586,20 @@ test("a Marker inside the ink shell takes the soft band, as it does in dark mode
   assert.match(css, /--marker-band: var\(--highlight\);/);
 });
 
+test("clearing a focused time segment keeps its caret and placeholder legible on the primary fill", async () => {
+  const compiler = await compile(`${theme}\n@tailwind utilities;`, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  const classes = read("registry/ui/time-picker.tsx").match(/\[&_\[data-slot=time-input-segment[^\s"]+/g) ?? [];
+  const css = compiler.build(classes);
+  // The empty and focus selectors otherwise have equal specificity, and Tailwind emits the empty rule last.
+  assert.match(css, /\[data-slot=time-input-segment\]:focus \{\s*background-color: var\(--primary\);/);
+  assert.match(css, /\[data-slot=time-input-segment\]:focus \{\s*color: var\(--primary-foreground\);/);
+  assert.match(css, /\[data-empty\]:not\(:focus\) \{\s*color: var\(--muted-foreground\);/);
+  assert.match(css, /\[data-slot=time-input-segment\]::placeholder \{\s*color: currentcolor;/i);
+});
+
 test("a utility on the ink shell's own element overrides its fill and text color", async () => {
   const compiler = await compile(`${theme}\n@tailwind utilities;`, {
     base: process.cwd(),
