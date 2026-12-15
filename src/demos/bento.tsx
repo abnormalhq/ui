@@ -25,7 +25,7 @@ export default function BentoDemo({ copy: overrides = {} }: { copy?: Partial<typ
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <span className="ink inline-flex items-center gap-5 rounded-mark bg-background px-4 py-3 text-base text-foreground shadow-popover">
               {copy.sent}
-              <span className="font-medium text-highlight underline underline-offset-4">{copy.undo}</span>
+              <span className="font-medium text-indigo underline underline-offset-4">{copy.undo}</span>
             </span>
             <span className="rounded-mark bg-popover px-3 py-2 text-sm shadow-control">{copy.scheduled}</span>
           </div>

@@ -44,7 +44,7 @@ function NavLink({
       className={cn(
         "flex min-h-8 items-center rounded-chip px-2 py-1 text-base transition-colors duration-150 motion-reduce:transition-none pointer-coarse:min-h-11",
         current
-          ? "bg-highlight font-medium text-highlight-foreground"
+          ? "bg-selected font-semibold text-foreground"
           : "text-muted-foreground hover:bg-control hover:text-foreground",
       )}
     >

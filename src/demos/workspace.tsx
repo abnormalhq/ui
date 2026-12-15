@@ -21,9 +21,7 @@ export default function Demo({ copy: overrides = {} }: { copy?: Partial<typeof d
         <div className="flex items-center gap-2 font-medium">
           <BrandMark className="size-6" /> {copy.workspace}
         </div>
-        <p className="rounded-control bg-highlight px-3 py-2 font-medium text-highlight-foreground">
-          {copy.currentView}
-        </p>
+        <p className="rounded-control bg-sidebar-accent px-3 py-2 font-medium text-foreground">{copy.currentView}</p>
         <p className="text-xs text-muted-foreground">{copy.inkNavigation}</p>
       </WorkspaceNavigation>
       <WorkspacePane padding="compact" className="gap-2 md:w-40 md:flex-none">

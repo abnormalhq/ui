@@ -91,7 +91,7 @@ const animations = [
 ];
 
 export const defaultCopy = {
-  pageSurface: "The page uses warm white by day and near-black at night.",
+  pageSurface: "The page is white in light mode and near-black in dark mode.",
   codeChipsFills: "Code, chips and quiet fills.",
   menusDialogsSheets: "Menus, dialogs and sheets.",
   navigationColumn: "The navigation column.",
@@ -103,33 +103,33 @@ export const defaultCopy = {
   inputBorders: "Input borders and the scrollbar.",
   inputHoverBorders: "An input's border on hover.",
   dialogOverlay: "The dim behind a dialog or sheet.",
-  primaryAction: "The primary action: ink in light, paper in dark.",
-  chromaticBrand: "The loud brand color: the one new or actionable thing on a screen, and the mark on a selected row.",
-  selectedRows: "Selected rows, a pressed toggle, the current page of a pager: an ink tint a step deeper than hover.",
-  turnedOn: "Something turned on or matched: an enabled mode, a search hit.",
+  primaryAction: "The primary action uses ink in light mode and near-white in dark mode.",
+  chromaticBrand: "Yellow for the brand mark and small accents.",
+  selectedRows: "Selected rows, pressed toggles and the current page have a stronger tint than hovered items.",
+  turnedOn: "A soft background for search matches.",
   supporting: "Supporting colors",
   deprecatedNames:
     "Older names still work but are deprecated: brand is primary, surface and secondary are muted, secondary-foreground is foreground, info is indigo. The ESLint rule abnormal/no-deprecated-colors reports them and names the one to use.",
   supportingDescription:
-    "Toned to the paper, for meaning and for pages that tell a story, not for decorating controls. Each has a -soft fill and an -ink text color for that fill.",
+    "Use supporting colors for callouts or editorial content. Each has a -soft fill and a matching -ink text color.",
   indigoRole: "Information, links in reading text and the keyboard focus.",
   indigoSoftRole: "An information callout or a cool band.",
   clayRole: "An editorial accent on marketing pages and in illustrations.",
   claySoftRole: "A warm band or a quote.",
   sageRole: "A calm counterweight in illustrations.",
   sageSoftRole: "A quiet band behind a section.",
-  dotsProgress: "Dots, progress and numbering: ink in light, yellow in dark.",
+  dotsProgress: "Blue for active tab indicators, progress and unread dots.",
   focusOutline: "Keyboard focus and the text caret.",
   enabledSent: "Enabled, sent, connected.",
   errors: "Errors and what cannot be undone.",
   pendingProgress: "Pending and in progress.",
-  secondaryText: "Secondary text, 6.9:1 on the page.",
-  chipRadius: "4px: badges",
-  controlRadius: "8px: inputs",
-  buttonRadius: "Rounded buttons",
-  markRadius: "8px: menus and popovers",
-  panelRadius: "12px: cards and sheets",
-  dialogRadius: "12px: dialogs",
+  secondaryText: "Help text, timestamps and secondary details.",
+  chipRadius: "4px chips",
+  controlRadius: "6px inputs",
+  buttonRadius: "6px buttons",
+  markRadius: "8px menus and popovers",
+  panelRadius: "10px cards and sheets",
+  dialogRadius: "10px dialogs",
   controlShadow: "Raised buttons and switch thumbs.",
   panelShadow: "Panels: none, layering comes from borders.",
   popoverShadow: "Floating surfaces.",
@@ -152,8 +152,8 @@ export const defaultCopy = {
   radii: "Radii",
   shadows: "Shadows",
   type: "Type",
-  headingFont: "Bricolage Grotesque for public titles and the wordmark",
-  interfaceFont: "Manrope for everything you read in a product, headings included, with Chinese fallbacks chained in.",
+  headingFont: "Manrope for headings and controls",
+  interfaceFont: "Body text also uses Manrope, with system fonts for Chinese.",
   codeFont: "IBM Plex Mono for code, identifiers and time codes",
   pangram: "The quick brown fox",
   motion: "Motion",
@@ -290,7 +290,7 @@ export default function ThemeDemo({ copy: overrides = {} }: { copy?: Partial<typ
           {sizes.map((size) => (
             <p
               key={size}
-              className={`${size} flex items-baseline gap-3 ${size.startsWith("text-display") ? "font-heading font-bold" : ""}`}
+              className={`${size} flex items-baseline gap-3 ${size.startsWith("text-display") ? "font-display font-bold" : ""}`}
             >
               <code className="w-16 shrink-0 font-mono text-xs text-muted-foreground">{size}</code>
               {copy.pangram}

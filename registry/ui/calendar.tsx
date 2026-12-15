@@ -76,13 +76,13 @@ function toSdk(value: string | DateRange | null | undefined): SdkValue {
  * button that would leave is marked aria-disabled, so it keeps the focus. Each day is a grid cell named by its full
  * date; today carries aria-current="date" and the chosen day aria-selected; the month name is a live region, so
  * changing month with the buttons is announced.
- * The chosen day is the highlighter, today is bold with a dot under it. Every month shows six weeks, so the height
+ * The chosen day uses the primary fill. Today is bold with a dot under it. Every month shows six weeks, so the height
  * never changes from one month to the next.
  * A range takes and returns { from, to }. The first day chosen is one end, and onValueChange hears it with `to: null`;
  * until the second is chosen the days from it to the one under the pointer, or under the keyboard focus, show as the
  * range to come. The second choice closes the range, in order whichever end came first, and the same day twice is a
  * range of one day. The grid is then aria-multiselectable and every day of the range is aria-selected; the two ends
- * are the highlighter and the days between them its pale band. `min`, `max` and `isDateDisabled` say which days can
+ * use the primary fill and the days between them use the selection tint. `min`, `max` and `isDateDisabled` say which days can
  * be an end: a range may still run across a day that cannot be chosen, so check the days inside it where that
  * matters, as for bookings.
  * With `monthLabel` and `yearLabel` the caption is two lists that jump to any month and year, for a date far from
@@ -196,9 +196,9 @@ function CalendarMonth({
           {(cell) => (
             <CalendarPrimitive.CalendarDay
               value={cell.date}
-              // The chosen day, or a range's ends, is the highlighter and the days between its pale band; today is bold
+              // The chosen day or range ends have a solid fill. Today is bold
               // with a dot under it. A day that cannot be chosen is struck through but stays reachable by the keyboard.
-              className="relative size-9 cursor-default rounded-control p-0 text-center text-base text-foreground transition-colors duration-100 after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 hover:bg-control focus-visible:z-1 focus-visible:outline-offset-0 data-disabled:cursor-not-allowed data-disabled:text-muted-foreground/60 not-data-outside:data-disabled:line-through data-disabled:hover:bg-transparent data-outside:text-muted-foreground/40 data-outside:hover:bg-transparent data-range-middle:rounded-none data-range-middle:bg-highlight-muted data-preview:bg-highlight-muted data-range-start:rounded-e-none data-range-end:rounded-s-none data-range-start:data-range-end:rounded-control data-selected:not-data-range-middle:bg-highlight data-selected:not-data-range-middle:font-semibold data-selected:not-data-range-middle:text-highlight-foreground data-today:font-semibold data-today:after:opacity-100"
+              className="relative size-9 cursor-default rounded-control p-0 text-center text-base text-foreground transition-colors duration-100 after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 hover:bg-control focus-visible:z-1 focus-visible:outline-offset-0 data-disabled:cursor-not-allowed data-disabled:text-muted-foreground/60 not-data-outside:data-disabled:line-through data-disabled:hover:bg-transparent data-outside:text-muted-foreground/40 data-outside:hover:bg-transparent data-range-middle:rounded-none data-range-middle:bg-selected data-preview:bg-selected data-range-start:rounded-e-none data-range-end:rounded-s-none data-range-start:data-range-end:rounded-control data-selected:not-data-range-middle:bg-primary data-selected:not-data-range-middle:font-semibold data-selected:not-data-range-middle:text-primary-foreground data-today:font-semibold data-today:after:opacity-100"
             />
           )}
         </CalendarPrimitive.CalendarWeeks>

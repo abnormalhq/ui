@@ -2,15 +2,14 @@ import { readFile } from "node:fs/promises";
 import Link from "next/link";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ComponentType } from "react";
-import { CopyButton } from "@/components/ui/copy-button";
 import { Disclosure, DisclosureContent, DisclosureTrigger } from "@/components/ui/disclosure";
-import { Marker } from "@/components/ui/marker";
-import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
+import { Eyebrow } from "@/components/ui/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
 import { catalog, getItem, items } from "~/catalog";
 import { CodeBlock } from "~/components/code-block";
+import { ColorSwatch, CopyToken } from "~/components/color-swatch";
 import BadgeDemo from "~/demos/badge";
 import ButtonDemo from "~/demos/button";
 import SwitchDemo from "~/demos/switch";
@@ -40,28 +39,16 @@ const demos: Record<string, ComponentType<DemoProps>> = {
   "empty-state": EmptyStateDemo,
 };
 const families = [
-  { name: "Newsreader · Noto Serif SC", utility: "font-serif", sample: "Aa" },
-  { name: "Bricolage Grotesque", utility: "font-heading", sample: "Aa" },
   { name: "Manrope", utility: "font-sans", sample: "Ag" },
   { name: "IBM Plex Mono", utility: "font-mono", sample: "01" },
+  { name: "Bricolage Grotesque", utility: "font-display", sample: "Aa" },
+  { name: "Newsreader · Noto Serif SC", utility: "font-serif", sample: "Aa" },
 ];
-
-async function CopyToken({ value }: { value: string }) {
-  const t = await getTranslations("Common");
-  return (
-    <CopyButton
-      text={value}
-      label={t("copyValue", { value })}
-      copiedLabel={t("copied")}
-      failedLabel={t("copyFailed")}
-    />
-  );
-}
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-3xl font-bold tracking-heading">
+      <h2 id={`${id}-title`} className="font-heading text-2xl font-semibold tracking-heading">
         {title}
       </h2>
       {children}
@@ -106,9 +93,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
       <header className="grid gap-6 border-b border-border pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <Eyebrow>Abnormal UI</Eyebrow>
-          <SectionTitle className="mt-3 font-heading font-bold md:text-display lg:text-display-lg" render={<h1 />}>
-            {t.rich("title", { marker: (chunks) => <Marker>{chunks}</Marker> })}
-          </SectionTitle>
+          <h1 className="mt-2 font-heading text-3xl font-semibold tracking-heading">{t("title")}</h1>
           <p className="mt-3 max-w-md text-lg text-muted-foreground">{t("description")}</p>
         </div>
         <nav aria-label={t("sectionsLabel")} className="flex flex-wrap gap-x-4 gap-y-2 text-sm sm:grid sm:gap-2">
@@ -117,11 +102,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
             [t("colorTokens"), "#colors"],
             [t("typography"), "#typography"],
           ].map(([label, href]) => (
-            <Link
-              key={href}
-              href={href!}
-              className="w-fit underline decoration-border underline-offset-4 hover:decoration-current"
-            >
+            <Link key={href} href={href!} className="w-fit text-indigo underline-offset-4 hover:underline">
               {label}
             </Link>
           ))}
@@ -130,7 +111,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
 
       <Section id="variants" title={t("variants")}>
         <Tabs defaultValue="button" className="gap-0 overflow-hidden rounded-panel border border-border">
-          <TabsList aria-label={t("featuredLabel")} variant="pill" className="h-auto flex-wrap bg-muted p-2">
+          <TabsList aria-label={t("featuredLabel")} className="bg-muted px-2">
             {examples.map(({ name, title }) => (
               <TabsTrigger key={name} value={name}>
                 {title}
@@ -139,7 +120,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
           </TabsList>
           {examples.map(({ name, title, Demo, source, copy }) => (
             <TabsContent key={name} value={name}>
-              <div className="flex min-h-48 items-center justify-center border-y border-border p-5 sm:p-8 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:14px_14px]">
+              <div className="flex min-h-48 items-center justify-center border-b border-border p-5 sm:p-8">
                 <Demo copy={copy} locale={locale === "zh-CN" ? "zh-CN" : "en-GB"} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
@@ -187,31 +168,16 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
       <Section id="colors" title={t("colorTokens")}>
         <p className="-mt-3 text-muted-foreground">{t("swatches")}</p>
         <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
-          {colors.map(({ name, reference, light, dark }) => (
-            <div key={name} className="min-w-0">
-              <div className="h-14 rounded-control border border-border" style={{ backgroundColor: reference }} />
-              <div className="mt-2 flex items-start justify-between gap-1">
-                <div className="min-w-0 font-mono text-xs">
-                  <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
-                  <p className="mt-0.5 text-muted-foreground">
-                    <span className="dark:hidden">{light}</span>
-                    <span className="hidden dark:inline">{dark}</span>
-                  </p>
-                </div>
-                <CopyToken value={reference} />
-              </div>
-            </div>
+          {colors.map((color) => (
+            <ColorSwatch key={color.name} color={color} />
           ))}
         </div>
       </Section>
 
       <Section id="typography" title={t("typography")}>
-        <div className="grid overflow-hidden rounded-panel border border-border sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-border bg-border md:grid-cols-4">
           {families.map(({ name, utility, sample }) => (
-            <div
-              key={utility}
-              className="grid gap-4 border-border bg-muted p-4 max-sm:border-b sm:border-r last:border-0"
-            >
+            <div key={utility} className="grid min-w-0 gap-4 bg-muted p-3 wrap-anywhere sm:p-4">
               <span aria-hidden="true" className={`${utility} text-display-lg leading-none`}>
                 {sample}
               </span>
@@ -239,7 +205,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
               </div>
               <p
                 style={{ fontSize: size, lineHeight: leading }}
-                className={`col-start-1 row-start-2 break-words sm:col-start-2 sm:row-start-1 ${name.startsWith("text-display") ? "font-heading font-bold" : "font-sans"}`}
+                className={`col-start-1 row-start-2 break-words sm:col-start-2 sm:row-start-1 ${name.startsWith("text-display") ? "font-display font-bold" : "font-sans"}`}
               >
                 Abnormal UI
               </p>

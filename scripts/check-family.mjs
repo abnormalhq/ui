@@ -8,10 +8,15 @@ const roots = process.argv.slice(2);
 if (!roots.length) throw new Error("Supply at least one product checkout, e.g. pnpm check:family ../mail");
 
 const sources = new Map(
-  ["styles/abnormal.css", "ui/theme-script.tsx", "brand/brand-mark.tsx", "brand/coast-art.tsx"].map((file) => [
-    basename(file),
-    readFileSync(new URL("../registry/" + file, import.meta.url), "utf8"),
-  ]),
+  [
+    "styles/abnormal.css",
+    "ui/theme-script.tsx",
+    "brand/brand-mark.tsx",
+    "ui/button.tsx",
+    "ui/sidebar.tsx",
+    "ui/calendar.tsx",
+    "ui/time-picker.tsx",
+  ].map((file) => [basename(file), readFileSync(new URL("../registry/" + file, import.meta.url), "utf8")]),
 );
 
 const theme = postcss.parse(sources.get("abnormal.css"));
@@ -50,10 +55,12 @@ function checkNative(path, rust) {
   }
 }
 
-// Landscapes ship as local files so clients can open offline. Compare each pair
-// across all supplied checkouts, including the site that owns the originals.
-const landscapes = new Map();
-const patterns = [...sources.keys()].map((name) => "*/" + name);
+// Only match installed components. Products can have their own Sidebar in a different source tree.
+const patterns = [...sources.keys()].flatMap((name) =>
+  ["abnormal.css", "theme-script.tsx", "brand-mark.tsx"].includes(name)
+    ? ["*/" + name]
+    : ["*/components/ui/" + name, "packages/ui/src/components/" + name],
+);
 for (const root of roots) {
   const files = execFileSync(
     "git",
@@ -67,10 +74,6 @@ for (const root of roots) {
       "--exclude-standard",
       "--",
       ...patterns,
-      "*/coast/day.webp",
-      "*/coast/night.webp",
-      "*/coast/day-mobile.webp",
-      "*/coast/night-mobile.webp",
       "*/src/theme.rs",
       "src/theme.rs",
     ],
@@ -81,19 +84,14 @@ for (const root of roots) {
   if (!files.length) mismatch(root, "No installed components or native themes found");
   for (const file of files) {
     const path = join(root, file);
-    if (file.endsWith(".webp")) {
-      const name = basename(file);
-      const first = landscapes.get(name);
-      if (!first) landscapes.set(name, path);
-      else if (!readFileSync(path).equals(readFileSync(first))) mismatch(path, "Landscape differs from " + first);
-      continue;
-    }
     const contents = readFileSync(path, "utf8");
     if (file.endsWith("theme.rs")) {
       checkNative(path, contents);
     } else {
-      // shadcn resolves the importing project's utils alias on install.
-      const normalized = contents.replace(/from "(?:~(?:\/src)?|@mailhq\/ui)\/lib\/utils"/g, 'from "@/lib/utils"');
+      // Resolve each project's shadcn aliases back to the paths in the registry source.
+      const normalized = contents
+        .replace(/from "(?:~(?:\/src)?|@mailhq\/ui)\/lib\/utils"/g, 'from "@/lib/utils"')
+        .replace(/from "(?:~(?:\/src)?\/components\/ui|@mailhq\/ui)\/(?!lib\/)/g, 'from "@/components/ui/');
       if (normalized !== sources.get(basename(file))) mismatch(path, "Differs from the registry");
     }
   }

@@ -18,11 +18,13 @@ Each entry names the items it touches, because a project installs items one by o
 - `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
 - `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.35.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
 
-- Reinstall `theme` and `theme-script` together for neutral near-black pages, charcoal panels and matching browser chrome in dark mode. Daylight colors and the yellow primary action stay the same.
+- Reinstall `theme`, `theme-script` and `brand-mark` together. Light mode pairs white content areas with cool gray navigation. Both appearances use blue indicators, aligned field and button corners, and quieter shadows. Manrope now carries headings and Bricolage Grotesque stays on the wordmark. Use the default primary action in sign-in forms and product screens.
+- Reinstall `button`, `sidebar`, `calendar` and `time-picker` for stationary actions and high-contrast counts and selections. The notes for `tabs`, `table`, `card-list`, `progress`, `slider` and `stepper` now describe the new indicators.
+- Reinstall `section-heading`, `bento` and `text-link` for consistent titles, neutral preview panels and static underlined links. The family guide now recommends starting with a product view, form or status. `coast-art` remains optional for existing illustrations.
 
 - Reinstall `turnstile` to fit narrow forms. The widget switches to compact below 300px of available space unless you set `size`. Custom hook users can apply `turnstileClassName` to the mount element.
 
-- Reinstall `theme`, `theme-script` (where used) and `brand-mark` together for the new coast palette, rounded controls and display type. Regenerate installed product icons. The family guide now reads both sets of swatches from the theme. Run `pnpm check:family` with local product paths to compare the installed files, artwork and native colors.
+- Reinstall `theme`, `theme-script` (where used) and `brand-mark` together for the current palette, rounded controls and display type. Regenerate installed product icons. The family guide now reads both sets of swatches from the theme. Run `pnpm check:family` with local product paths to compare the installed files and native colors.
 
 - `theme`: floating surfaces open from the side of their anchor, with a closer contact shadow, and close in 100ms. `ease-settle` is the curve for short, interruptible transitions. Reduced motion also covers native backdrops, and forced colors now show the keyboard highlight in `command`.
 - `button`, `toggle`, `toggle-group`, `switch`, `checkbox`, `radio-group`, `tabs`, `nav-tabs`: presses respond sooner than releases, the marks follow the choice and the tab underline travels between measured positions. The underline is visible before hydration. Reinstall these items with `theme`.

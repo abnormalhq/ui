@@ -92,7 +92,9 @@ async function request(path: string, accept?: string) {
 test("the family guide has a discoverable Markdown alternate with the shared adoption contract", async () => {
   const html = readFileSync("out/design.html", "utf8");
   const markdown = readFileSync("out/md/design.md", "utf8");
-  assert.match(html, /Paper, ink,/);
+  assert.match(html, /Interface guidelines/);
+  assert.match(markdown, /@abnormal\/brand-mark/);
+  assert.doesNotMatch(markdown, /@abnormal\/coast-art/);
   assert.match(markdown, /WorkspaceNavigation.*WorkspacePane/);
   assert.match(markdown, /density="compact"/);
   for (const file of ["out/md/index.md", "out/llms.txt"]) {
@@ -111,7 +113,7 @@ test("the gallery exports live examples and the active registry's token values",
   assert.match(html, /data-slot="button"/);
   for (const name of names) assert.ok(html.includes(`href="/components/${name}"`), name);
   // Background follows a semantic alias. Highlight inherits its light value in dark mode.
-  for (const row of ["| `var(--background)` | #fffefb | #101010 |", "| `var(--highlight)` | #ffdf4a | #ffdf4a |"]) {
+  for (const row of ["| `var(--background)` | #ffffff | #101010 |", "| `var(--highlight)` | #ffdf4a | #ffdf4a |"]) {
     assert.ok(markdown.includes(row), row);
   }
   assert.match(markdown, /`text-display-lg` — 3\.5rem \(56px\) \/ 1.2/);

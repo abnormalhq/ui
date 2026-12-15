@@ -43,12 +43,15 @@ test("static pages render their locale, page metadata and translated copy", () =
   const chineseDesign = readFileSync("out/zh/design.html", "utf8");
   assert.match(englishDesign, /<title>Family style · Abnormal UI<\/title>/);
   assert.match(chineseDesign, /<title>家族风格 · Abnormal UI<\/title>/);
-  assert.match(chineseDesign, /纸白、海蓝和/);
-  assert.match(chineseDesign, /一抹黄/);
-  assert.ok(chineseDesign.includes('href="/zh/components/coast-art"'));
-  assert.ok(englishDesign.includes('href="/components/coast-art"'));
-  for (const page of [englishDesign, chineseDesign]) {
-    assert.match(page, /#ffdf4a/i);
+  assert.match(englishDesign, /Interface guidelines/);
+  assert.match(chineseDesign, /界面设计指南/);
+  assert.ok(chineseDesign.includes('href="/zh/components/brand-mark"'));
+  assert.ok(englishDesign.includes('href="/components/brand-mark"'));
+  for (const page of [english, chinese, englishDesign, chineseDesign]) {
+    assert.doesNotMatch(page, /data-slot="(?:postage-stamp|flying-letter|marker)"/);
+    assert.match(page, /aria-label="[^"]*var\(--signal\)"/);
+    assert.match(page, /#215fa8/i);
+    assert.match(page, /#89addb/i);
     assert.match(page, /#101010/i);
   }
   assert.match(chineseDesign, /所有系统运行正常/);

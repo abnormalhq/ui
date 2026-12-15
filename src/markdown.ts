@@ -14,7 +14,7 @@ export function overviewMarkdown() {
   return [
     "# Abnormal UI",
     `Design tokens, base components and brand pieces shared by the Abnormal family, as a shadcn registry of ${items.length} items. Each one installs as source into the project.`,
-    `[Family style](${siteUrl}/md/design.md): the visual contract, palette, typography, density, product character and adoption rules. Rendered composition examples: ${siteUrl}/design.`,
+    `[Family style](${siteUrl}/md/design.md) covers colors, typography and spacing with [workspace examples](${siteUrl}/design).`,
     `[Component gallery](${siteUrl}/md/gallery.md) with live examples at ${siteUrl}/gallery.`,
     `The machine-readable index is [registry.json](${siteUrl}/r/registry.json), and each item is at \`${siteUrl}/r/{name}.json\`.`,
     "## Get started",
@@ -37,7 +37,7 @@ export function llmsTxt() {
     `Add the registry to \`components.json\` as \`"@abnormal": "${siteUrl}/r/{name}.json"\`, then install an item with \`${installCommand("button")}\`. The machine-readable index is [registry.json](${siteUrl}/r/registry.json); the overview with the setup steps is [index.md](${siteUrl}/md/index.md).`,
     "## Design direction",
     `- [Component gallery](${siteUrl}/md/gallery.md): working examples, color values and the type scale.`,
-    `- [Family style](${siteUrl}/md/design.md): the coastal palette, pixel artwork and patterns for product workspaces.`,
+    `- [Family style](${siteUrl}/md/design.md) covers theme colors, typography and workspace layouts.`,
     ...catalog.flatMap((group) => [
       `## ${group.title}`,
       group.items.map((item) => `- ${itemLink(item)}: ${item.description}`).join("\n"),

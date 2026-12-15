@@ -90,7 +90,7 @@ function TimePicker({
       {...(acrossMidnight(min, max) ? {} : { min, max })}
       data-size={size}
       className={cn(
-        "inline-flex w-fit min-w-0 items-center rounded-control border border-input bg-popover text-foreground tabular-nums transition-[border-color] duration-100 hover:border-input-hover has-focus-visible:border-input-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive aria-invalid:border-destructive [&_[data-slot=time-input-segment]]:rounded-chip [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:outline-none [&_input[data-slot=time-input-segment]]:w-[2.4ch] [&_input[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment][data-empty]]:text-muted-foreground [&_[data-slot=time-input-segment]:focus]:bg-highlight [&_[data-slot=time-input-segment]:focus]:text-highlight-foreground",
+        "inline-flex w-fit min-w-0 items-center rounded-control border border-input bg-popover text-foreground tabular-nums transition-[border-color] duration-100 hover:border-input-hover has-focus-visible:border-input-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive aria-invalid:border-destructive [&_[data-slot=time-input-segment]]:rounded-chip [&_[data-slot=time-input-segment]]:bg-transparent [&_[data-slot=time-input-segment]]:outline-none [&_input[data-slot=time-input-segment]]:w-[2.4ch] [&_input[data-slot=time-input-segment]]:text-center [&_[data-slot=time-input-segment][data-empty]]:text-muted-foreground [&_[data-slot=time-input-segment]:focus]:bg-primary [&_[data-slot=time-input-segment]:focus]:text-primary-foreground",
         TIME_PICKER_SIZES[size],
         className,
       )}

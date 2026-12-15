@@ -24,8 +24,11 @@ for (const mode of ["light", "dark"] as const) {
     for (const surface of ["background", "card", "popover", "sidebar", "canvas", "selected", "muted"]) {
       check("foreground", surface);
       check("muted-foreground", surface);
+      check("indigo", surface);
+      check("signal", surface);
     }
     check("highlight-foreground", "highlight");
+    check("foreground", "highlight-muted");
     check("primary-foreground", "primary");
   });
 }

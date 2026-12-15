@@ -14,8 +14,8 @@ type ThumbLabels<Values extends number[]> = Values extends [number, number, ...n
   : { thumbLabels?: string[] };
 
 /**
- * A value picked along a track: a quota, a volume, a price limit. The filled part is the signal color (ink in light,
- * yellow in dark), the thumb a paper disc with an ink edge, with a 24px touch area around its 16px.
+ * A value picked along a track: a quota, a volume, a price limit. The filled part uses the signal color.
+ * Each 16px thumb has a 24px touch target.
  * `value` and `defaultValue` are arrays, one number per thumb: one for a single value, two for a range.
  * Arrow keys move a thumb by `step`, Page Up and Page Down by `largeStep`, Home and End to the ends.
  * Each thumb is the slider to a screen reader, so the name goes there: aria-label or aria-labelledby on a single
