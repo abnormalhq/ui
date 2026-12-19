@@ -10,8 +10,12 @@ if (!roots.length) throw new Error("Supply at least one product checkout, e.g. p
 const sources = new Map(
   [
     "styles/abnormal.css",
+    "lib/eslint-plugin-abnormal.mjs",
+    "lib/lint-css.mjs",
+    "lib/oxlint-next.mjs",
     "ui/theme-script.tsx",
     "brand/brand-mark.tsx",
+    "ui/use-turnstile.ts",
     "ui/button.tsx",
     "ui/sidebar.tsx",
     "ui/calendar.tsx",
@@ -57,9 +61,11 @@ function checkNative(path, rust) {
 
 // Only match installed components. Products can have their own Sidebar in a different source tree.
 const patterns = [...sources.keys()].flatMap((name) =>
-  ["abnormal.css", "theme-script.tsx", "brand-mark.tsx"].includes(name)
-    ? ["*/" + name]
-    : ["components/ui/" + name, "*/components/ui/" + name, "packages/ui/src/components/" + name],
+  name.endsWith(".mjs")
+    ? ["eslint/" + name, "web/eslint/" + name]
+    : ["abnormal.css", "theme-script.tsx", "brand-mark.tsx"].includes(name)
+      ? ["*/" + name]
+      : ["components/ui/" + name, "*/components/ui/" + name, "packages/ui/src/components/" + name],
 );
 for (const root of roots) {
   const files = execFileSync(

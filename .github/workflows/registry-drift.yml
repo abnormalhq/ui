@@ -58,6 +58,27 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26.14.0
+      # shadcn resolves registry:file relative to src/ on some projects. Oxlint loads these files from
+      # eslint/ beside components.json, even when the dry run reports a new file under src/eslint/.
+      - name: Compare the root lint tools
+        env:
+          REGISTRY: ${{ inputs.registry }}
+        run: |
+          if [[ ! -d eslint ]]; then exit 0; fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const response = await fetch(new URL("eslint-plugin.json", process.env.REGISTRY));
+          if (!response.ok) throw new Error("Cannot read the eslint-plugin registry item: " + response.status);
+          const { files } = await response.json();
+          for (const name of ["eslint-plugin-abnormal.mjs", "lint-css.mjs", "oxlint-next.mjs"]) {
+            const path = "eslint/" + name;
+            const source = files.find(file => file.target === path);
+            if (!source || readFileSync(path, "utf8") !== source.content) {
+              console.error("::error file=" + path + "::Differs from @abnormal/eslint-plugin");
+              process.exitCode = 1;
+            }
+          }
+          NODE
       - name: Compare the installed copies with the registry
         env:
           REGISTRY: ${{ inputs.registry }}

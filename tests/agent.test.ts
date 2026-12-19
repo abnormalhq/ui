@@ -173,6 +173,10 @@ test("gallery CSS extraction reports alias cycles", () => {
 
 for (const [accept, served] of [
   ["text/markdown", "/md/index.md"],
+  ['application/json;profile="a,text/markdown,b", text/html;q=0.8', "/"],
+  ['application/json;profile="a;\\"b,text/markdown,c", text/html', "/"],
+  ['text/html;profile="a,b;c", text/markdown;q=0.5', "/md/index.md"],
+  ['text/markdown;q=0.2;ext="a,text/html,b", text/html;q=0.1', "/md/index.md"],
   ["TEXT/MARKDOWN", "/md/index.md"],
   ["text/markdown, text/html, */*", "/md/index.md"],
   ["text/html;q=0.5, text/markdown", "/md/index.md"],

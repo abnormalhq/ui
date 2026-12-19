@@ -479,3 +479,106 @@ test("the copy button tells the page how the copy went, with the text or the err
   assert.deepEqual(onCopyFailed.mock.calls[0], [failure]);
   assert.equal(onCopied.mock.calls.length, 1);
 });
+
+test.each(["throw", "no handle"])(
+  "Turnstile initialization failure (%s) releases the form and can retry",
+  async (mode) => {
+    let late: (value: string) => void = () => assert.fail("missing callback");
+    const render = vi.fn((container: HTMLElement, options: { callback: (value: string) => void }) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "cf-turnstile-response";
+      container.append(input);
+      if (render.mock.calls.length > 1) {
+        input.value = "fresh";
+        options.callback("fresh");
+        return "second";
+      }
+      late = options.callback;
+      if (mode === "throw") throw new Error("widget unavailable");
+      return undefined;
+    });
+    Object.defineProperty(window, "turnstile", { configurable: true, value: { render, remove: vi.fn() } });
+    const changed = vi.fn();
+    function Form() {
+      const { mount, status, waiting, reset } = useTurnstile({ siteKey: "test", onStatusChange: changed });
+      return (
+        <form>
+          <div ref={mount} />
+          <output>{status}</output>
+          <button type="button" disabled={waiting} onClick={reset}>
+            Retry
+          </button>
+        </form>
+      );
+    }
+    try {
+      await mount(<Form />);
+      await settle();
+      assert.equal(one("output").textContent, "failed");
+      assert.equal(named("Retry").hasAttribute("disabled"), false);
+      await act(async () => late("stale"));
+      assert.equal(changed.mock.calls.at(-1)?.[0], "failed");
+      await click(named("Retry"));
+      await settle();
+      assert.equal(one("output").textContent, "ready");
+      assert.equal(render.mock.calls.length, 2);
+      assert.deepEqual(new FormData(one<HTMLFormElement>("form")).getAll("cf-turnstile-response"), ["fresh"]);
+    } finally {
+      await mounted.pop()?.unmount();
+      delete (window as { turnstile?: unknown }).turnstile;
+    }
+  },
+);
+
+test("Turnstile reset keeps synchronous callbacks and replaces a broken widget", async () => {
+  const { api, widgets } = fakeTurnstile();
+  const received = vi.fn();
+  function Form() {
+    const { mount, status, reset, token } = useTurnstile({ siteKey: "test" });
+    return (
+      <>
+        <div ref={mount} />
+        <output>{status}</output>
+        <button onClick={reset}>Reset</button>
+        <button onClick={() => received(token())}>Check token</button>
+      </>
+    );
+  }
+  try {
+    await mount(<Form />);
+    await settle();
+    const { options, container } = widgets[0]!;
+    api.reset.mockImplementationOnce(() => options.callback!("fresh"));
+    await click(named("Reset"));
+    assert.equal(one("output").textContent, "ready");
+    await click(named("Check token"));
+    assert.equal(received.mock.calls[0]?.[0], "fresh");
+    api.reset.mockImplementationOnce(() => options["error-callback"]!());
+    await click(named("Reset"));
+    assert.equal(one("output").textContent, "failed");
+
+    container.append(document.createElement("input"));
+    api.reset.mockImplementationOnce(() => {
+      throw new Error("reset failed");
+    });
+    api.remove.mockImplementationOnce(() => {
+      throw new Error("remove failed");
+    });
+    await click(named("Reset"));
+    await settle();
+    assert.equal(widgets.length, 2);
+    assert.equal(container.childElementCount, 0);
+    await act(async () => {
+      options.callback!("stale");
+    });
+    assert.equal(one("output").textContent, "pending");
+    await act(async () => {
+      widgets[1]!.options.callback!("fresh");
+    });
+    assert.equal(one("output").textContent, "ready");
+  } finally {
+    await mounted.pop()?.unmount();
+    delete (window as { turnstile?: unknown }).turnstile;
+  }
+});
