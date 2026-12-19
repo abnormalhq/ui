@@ -72,7 +72,10 @@ jobs:
           const entry = registries?.["@abnormal"];
           const template = typeof entry === "string" ? entry : entry?.url;
           const item = new URL("eslint-plugin.json", process.env.REGISTRY);
-          if (template?.replace("{name}", "eslint-plugin") !== item.href) {
+          const mapped = typeof template === "string" && template.includes("{name}")
+            ? URL.parse(template.replace("{name}", "eslint-plugin"))
+            : null;
+          if (mapped?.href !== item.href) {
             throw new Error("The @abnormal registry in components.json must match the workflow registry.");
           }
           const response = await fetch(item);
