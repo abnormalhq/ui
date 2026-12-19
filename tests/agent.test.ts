@@ -179,6 +179,11 @@ for (const [accept, served] of [
   ['application/json;profile="a;\\"b,text/markdown,c", text/html', "/"],
   ['text/html;profile="a,b;c", text/markdown;q=0.5', "/md/index.md"],
   ['text/markdown;q=0.2;ext="a,text/html,b", text/html;q=0.1', "/md/index.md"],
+  // A numeric name before q constrains the response, but after q it is an extension.
+  ["text/markdown;0=foo;q=1", "/"],
+  ["text/markdown;q=1;0=foo", "/md/index.md"],
+  ['text/markdown;q=0.5, text/html;5="a,b;c";q=1', "/md/index.md"],
+  ['text/markdown;q=0.5, text/html;q=1;5="a,b;c"', "/"],
   ["TEXT/MARKDOWN", "/md/index.md"],
   ["text/markdown, text/html, */*", "/md/index.md"],
   ["text/html;q=0.5, text/markdown", "/md/index.md"],
