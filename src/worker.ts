@@ -1,5 +1,4 @@
-import { parse } from "content-type";
-import MIMEType from "whatwg-mimetype";
+import { wantsMarkdown } from "~/lib/accept.ts";
 import registry from "~/registry.json" with { type: "json" };
 
 /**
@@ -53,53 +52,6 @@ const overviewPage = {
 pages.set("/", overviewPage);
 pages.set("/zh", overviewPage);
 
-type MediaRange = { type: string; params: string[]; q: number };
-
-function parseAccept(accept: string | null): MediaRange[] {
-  const ranges: MediaRange[] = [];
-  if (!accept) return ranges;
-  for (let start = 0; start < accept.length;) {
-    // Stop at the next unquoted comma and keep explicit empty values (q= has weight zero).
-    const { type, parameters, index } = parse(accept, { comma: true, start });
-    const fields = Object.entries(parameters);
-    // Order only matters across the q boundary. MIMEType preserves numeric names in wire order,
-    // but drops malformed fields such as charset=. Keep the original fields if that would lose one.
-    const ordered =
-      parameters.q !== undefined && fields.length > 1
-        ? MIMEType.parse(accept.slice(start, index))?.parameters
-        : undefined;
-    const params: string[] = [];
-    for (const [name, value] of ordered?.size === fields.length ? ordered : fields) {
-      if (name === "q") break; // Later parameters are accept extensions.
-      params.push(name + "=" + value.toLowerCase());
-    }
-    ranges.push({ type, params, q: Number(parameters.q ?? 1) });
-    start = index + 1;
-  }
-  return ranges;
-}
-
-/**
- * The weight a range gives our response. Both responses are charset=utf-8, so ranges with other parameters do not
- * match; a range with parameters is more specific than one without (RFC 9110) and wins.
- */
-function weightOf(ranges: MediaRange[], type: string): number | undefined {
-  const matching = ranges.filter((range) => range.type === type && range.params.every((p) => p === "charset=utf-8"));
-  return (matching.find((range) => range.params.length > 0) ?? matching[0])?.q;
-}
-
-/**
- * The same rules as the website's negotiation. Markdown is only considered when text/markdown is spelled out, so
- * requests with only wildcards still get HTML. HTML takes the weight of the most specific matching range, a
- * wildcard when nothing names it; on a tie Markdown wins, since browsers never send text/markdown.
- */
-function wantsMarkdown(request: Request) {
-  const ranges = parseAccept(request.headers.get("Accept"));
-  const markdown = weightOf(ranges, "text/markdown") ?? 0;
-  const html = weightOf(ranges, "text/html") ?? weightOf(ranges, "text/*") ?? weightOf(ranges, "*/*") ?? 0;
-  return markdown > 0 && markdown >= html;
-}
-
 const worker = {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
@@ -107,7 +59,7 @@ const worker = {
     if (!page) return env.ASSETS.fetch(request);
 
     const asset = await env.ASSETS.fetch(
-      wantsMarkdown(request) ? new Request(new URL(page.markdown, url), request) : request,
+      wantsMarkdown(request.headers.get("Accept")) ? new Request(new URL(page.markdown, url), request) : request,
     );
     const response = new Response(asset.body, asset);
     response.headers.set("Link", page.link);

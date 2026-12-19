@@ -67,7 +67,15 @@ jobs:
           if [[ ! -d eslint ]]; then exit 0; fi
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
-          const response = await fetch(new URL("eslint-plugin.json", process.env.REGISTRY));
+          // The dry run resolves @abnormal through components.json. Check the same release here.
+          const { registries } = JSON.parse(readFileSync("components.json", "utf8"));
+          const entry = registries?.["@abnormal"];
+          const template = typeof entry === "string" ? entry : entry?.url;
+          const item = new URL("eslint-plugin.json", process.env.REGISTRY);
+          if (template?.replace("{name}", "eslint-plugin") !== item.href) {
+            throw new Error("The @abnormal registry in components.json must match the workflow registry.");
+          }
+          const response = await fetch(item);
           if (!response.ok) throw new Error("Cannot read the eslint-plugin registry item: " + response.status);
           const { files } = await response.json();
           for (const name of ["eslint-plugin-abnormal.mjs", "lint-css.mjs", "oxlint-next.mjs"]) {
