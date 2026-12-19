@@ -76,7 +76,7 @@ jobs:
       working-directory: . # where components.json is
 ```
 
-When the project keeps its lint tools in `eslint/` next to `components.json`, the workflow also compares the three files directly with the published `eslint-plugin` item. Some shadcn layouts put new copies under `src/eslint/`. Update the files actually loaded by Oxlint in the root directory. To compare local checkouts before publishing the registry, run `pnpm check:family ../abnormalhq ../status ../mail ../nodus ../seedance-workbench`.
+When the project keeps its lint tools in `eslint/` next to `components.json`, the workflow also compares the three files with `shadcn view @abnormal/eslint-plugin`. Both checks resolve items through the project’s `components.json`. The optional `registry` input supplies the list of item names and can point to a separate index. Some shadcn layouts put new copies under `src/eslint/`. Update the files actually loaded by Oxlint in the root directory. To compare local checkouts before publishing the registry, run `pnpm check:family ../abnormalhq ../status ../mail ../nodus ../seedance-workbench`.
 
 ## Documentation
 

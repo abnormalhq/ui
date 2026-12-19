@@ -61,26 +61,14 @@ jobs:
       # shadcn resolves registry:file relative to src/ on some projects. Oxlint loads these files from
       # eslint/ beside components.json, even when the dry run reports a new file under src/eslint/.
       - name: Compare the root lint tools
-        env:
-          REGISTRY: ${{ inputs.registry }}
         run: |
           if [[ ! -d eslint ]]; then exit 0; fi
-          node --input-type=module <<'NODE'
+          # Resolve the item exactly as the dry run does. A custom index can live at a different URL.
+          pnpm --silent dlx shadcn@4.23.0 view @abnormal/eslint-plugin > "$RUNNER_TEMP/eslint-plugin.json"
+          node --input-type=module - "$RUNNER_TEMP/eslint-plugin.json" <<'NODE'
           import { readFileSync } from "node:fs";
-          // The dry run resolves @abnormal through components.json. Check the same release here.
-          const { registries } = JSON.parse(readFileSync("components.json", "utf8"));
-          const entry = registries?.["@abnormal"];
-          const template = typeof entry === "string" ? entry : entry?.url;
-          const item = new URL("eslint-plugin.json", process.env.REGISTRY);
-          const mapped = typeof template === "string" && template.includes("{name}")
-            ? URL.parse(template.replace("{name}", "eslint-plugin"))
-            : null;
-          if (mapped?.href !== item.href) {
-            throw new Error("The @abnormal registry in components.json must match the workflow registry.");
-          }
-          const response = await fetch(item);
-          if (!response.ok) throw new Error("Cannot read the eslint-plugin registry item: " + response.status);
-          const { files } = await response.json();
+          const items = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const files = items.find(item => item.name === "eslint-plugin")?.files ?? [];
           for (const name of ["eslint-plugin-abnormal.mjs", "lint-css.mjs", "oxlint-next.mjs"]) {
             const path = "eslint/" + name;
             const source = files.find(file => file.target === path);
