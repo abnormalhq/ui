@@ -14,7 +14,7 @@ import { Progress } from "@/components/ui/progress";
 import { SearchInput } from "@/components/ui/search-input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { rowClickHandler } from "@/components/ui/table-row";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOpenCount } from "@/components/ui/use-open-count";
@@ -897,6 +897,38 @@ test("the search input attaches the caller's ref once, not on every keystroke", 
     ref.mock.calls.map(([element]) => element),
     [input],
   );
+});
+
+test.each(["plain", "default"] as const)("a %s Table pins cells with the colors of their section", async (variant) => {
+  const { container } = await mount(
+    <Table variant={variant}>
+      <TableHeader>
+        <TableRow>
+          <TableHead pinned>Balance</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell pinned>12</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell pinned>12</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>,
+  );
+  const header = container.querySelector("th")!.classList;
+  const body = container.querySelector("tbody td")!.classList;
+  const footer = container.querySelector("tfoot td")!.classList;
+  assert.ok(header.contains(variant === "plain" ? "bg-table-surface" : "bg-table-header"));
+  assert.ok(body.contains("bg-table-surface"));
+  assert.ok(footer.contains("[tfoot_&]:bg-table-header"));
+  if (variant === "plain") {
+    assert.ok(body.contains("in-data-[overflow=end]:before:to-table-surface"));
+    assert.ok(footer.contains("in-data-[overflow=end]:[tfoot_&]:before:to-table-header"));
+  }
 });
 
 test("a compact Table makes its cells closer, and a current row says so to the eye and to a screen reader", async () => {

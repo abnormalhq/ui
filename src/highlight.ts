@@ -19,25 +19,19 @@ const highlighter = createHighlighterCore({
   engine: createJavaScriptRegexEngine(),
 });
 
-/**
- * The token colors globals.css gives a class (.sk-*), each the same --shiki-* variable the theme would write inline. A span
- * takes the short class instead of style="color:var(--shiki-…)", which makes up most of a code block's markup; a color
- * without a class keeps its inline style, so nothing is drawn differently.
- */
-export const tokenClasses: Record<string, string> = Object.fromEntries(
-  [
-    "foreground",
-    "token-comment",
-    "token-punctuation",
-    "token-parameter",
-    "token-keyword",
-    "token-string",
-    "token-string-expression",
-    "token-link",
-    "token-function",
-    "token-constant",
-  ].map((name) => [`color:var(--shiki-${name})`, `sk-${name.replace(/^token-/, "")}`]),
-);
+// Keep the full utility names here for Tailwind's scanner. Unknown token colors keep Shiki's inline style.
+export const tokenClasses: Record<string, string> = {
+  "color:var(--shiki-foreground)": "sk-foreground",
+  "color:var(--shiki-token-comment)": "sk-comment",
+  "color:var(--shiki-token-punctuation)": "sk-punctuation",
+  "color:var(--shiki-token-parameter)": "sk-parameter",
+  "color:var(--shiki-token-keyword)": "sk-keyword",
+  "color:var(--shiki-token-string)": "sk-string",
+  "color:var(--shiki-token-string-expression)": "sk-string-expression",
+  "color:var(--shiki-token-link)": "sk-link",
+  "color:var(--shiki-token-function)": "sk-function",
+  "color:var(--shiki-token-constant)": "sk-constant",
+};
 
 const colorClasses: ShikiTransformer = {
   name: "abnormal:color-classes",

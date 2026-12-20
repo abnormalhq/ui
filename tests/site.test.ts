@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "vitest";
+import { compile } from "tailwindcss";
 import { groups } from "~/groups.ts";
 import { type CodeLang, highlight, tokenClasses } from "~/highlight.ts";
 import { closestItems } from "~/search.ts";
@@ -56,8 +57,12 @@ test("every code language highlights into the theme's variables", async () => {
   }
 });
 
-test("each token class draws exactly the color the theme would have written inline", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+test("each token class draws exactly the color the theme would have written inline", async () => {
+  const compiler = await compile(`${readFileSync("src/app/globals.css", "utf8")}\n@tailwind utilities;`, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  const css = compiler.build(Object.values(tokenClasses));
   for (const [style, name] of Object.entries(tokenClasses)) {
     const [property, value] = style.split(":") as [string, string];
     assert.ok(css.includes(`.${name} {\n  ${property}: ${value};\n}`), `${name}: ${style}`);
