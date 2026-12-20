@@ -15,6 +15,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- Reinstall `copy-button` to use Tailwind utilities for the hidden field used when the Clipboard API is unavailable.
 - `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
 - `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.37.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
 
@@ -32,6 +33,8 @@ Each entry names the items it touches, because a project installs items one by o
 - `empty-state`: the `default` variant takes the height left in a flex column (`flex-1`) and centers its content in it (`justify-center`), the same place a `LoadingState` sits, so a list that turns out empty does not jump from the middle to the top. In a block parent it looks as before. In a flex row it now also grows across the row's free width, and in a box taller than its content (a stretched grid cell, a flex row's item) its content now sits in the middle instead of at the top; pass `className="flex-none justify-start"` to keep the old layout there. Reinstall `empty-state`.
 
 ### Fixed
+
+- Reinstall `table` and `theme` together. Sticky headers, pinned cells and their scroll fades now match the page, card or dialog containing the table in both themes.
 
 - Reinstall `tooltip` to show hints on disabled and loading controls without making their wrappers keyboard stops. Screen readers can still read the hint on the control itself.
 

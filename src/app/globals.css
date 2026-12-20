@@ -5,7 +5,7 @@
 @import "../../registry/styles/abnormal-fonts.css";
 
 /* Syntax colors for the code blocks, at least 5.6:1 on --surface. light-dark() follows the color-scheme the theme sets. */
-:root {
+@theme static {
   --shiki-foreground: var(--text);
   --shiki-background: transparent;
   --shiki-token-comment: var(--text-secondary);
@@ -19,34 +19,7 @@
   --shiki-token-constant: light-dark(#704800, #e8b85a);
 }
 
-/* The highlighter writes each token's color as one of these classes instead of an inline style (src/highlight.ts). */
-.sk-foreground {
-  color: var(--shiki-foreground);
-}
-.sk-comment {
-  color: var(--shiki-token-comment);
-}
-.sk-punctuation {
-  color: var(--shiki-token-punctuation);
-}
-.sk-parameter {
-  color: var(--shiki-token-parameter);
-}
-.sk-keyword {
-  color: var(--shiki-token-keyword);
-}
-.sk-string {
-  color: var(--shiki-token-string);
-}
-.sk-string-expression {
-  color: var(--shiki-token-string-expression);
-}
-.sk-link {
-  color: var(--shiki-token-link);
-}
-.sk-function {
-  color: var(--shiki-token-function);
-}
-.sk-constant {
-  color: var(--shiki-token-constant);
+/* Shiki uses short classes in the highlighted HTML. Accept only token names in the palette above. */
+@utility sk-* {
+  color: --value(--shiki-*, --shiki-token-*);
 }

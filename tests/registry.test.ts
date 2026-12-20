@@ -448,7 +448,9 @@ test("dark: utilities follow the same rule as the dark tokens", async () => {
     loadStylesheet: async () => ({ path: "", base: "", content: "" }),
   });
   const css = compiler.build(["dark:bg-background"]);
-  const rules = [...css.matchAll(/\.dark\\:bg-background([^{]*)\{/g)].map(([, selector]) => selector!.trim());
+  const rules = [...css.matchAll(/\.dark\\:bg-background([^{]*)\{\s*background-color:/g)].map(([, selector]) =>
+    selector!.trim(),
+  );
   assert.deepEqual(rules, [
     ':where([data-theme="dark"], [data-theme="dark"] *)',
     ':where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *)',
@@ -456,6 +458,27 @@ test("dark: utilities follow the same rule as the dark tokens", async () => {
   // The second one only applies on a dark system, exactly like the token fallback.
   const media = css.slice(0, css.indexOf(rules[1]!));
   assert.ok(media.lastIndexOf("@media (prefers-color-scheme: dark)") > media.lastIndexOf("}"), css);
+});
+
+test("sticky table cells and scroll fades use the closest opaque surface", async () => {
+  const compiler = await compile(`${theme}\n@tailwind utilities;`, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({ path: "", base: "", content: "" }),
+  });
+  const css = compiler.build([
+    "bg-background",
+    "bg-card",
+    "bg-popover",
+    "bg-table-surface",
+    "to-table-surface",
+    "bg-table-header",
+  ]);
+  for (const surface of ["background", "card", "popover"]) {
+    assert.match(css, new RegExp(`\\.bg-${surface} \\{[^}]*--table-surface: var\\(--${surface}\\);`));
+  }
+  assert.match(css, /\.bg-table-surface \{\s*background-color: var\(--table-surface, var\(--background\)\);/);
+  assert.match(css, /\.to-table-surface \{\s*--tw-gradient-to: var\(--table-surface, var\(--background\)\);/);
+  assert.match(css, /\.bg-table-header \{[^}]*color-mix\(in oklab, var\(--muted\) 50%, var\(--table-surface,/);
 });
 
 test("the type scale is variable-based, and the compact density tightens spacing and interface type only", async () => {
