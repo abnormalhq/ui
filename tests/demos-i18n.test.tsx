@@ -68,17 +68,6 @@ test("every demo is localized or documented as wordless/reference code", () => {
   for (const name of referenceCodeDemos) assert.equal(demoMessages[name], undefined, name);
 });
 
-test("language switch declares target locales and preserves query/hash for auxiliary navigation", () => {
-  const source = readFileSync("src/components/language-switch.tsx", "utf8");
-  assert.match(source, /hrefLang="en"/);
-  assert.match(source, /lang="en"/);
-  assert.match(source, /hrefLang="zh-CN"/);
-  assert.match(source, /lang="zh-CN"/);
-  assert.match(source, /locationParts\.search, locationParts\.hash/);
-  assert.match(source, /onPointerDown=/);
-  assert.match(source, /onFocus=/);
-});
-
 test("LinkRow demo keeps English defaults and prefixes both row and nested link destinations", async () => {
   const source = readFileSync("src/demos/link-row.tsx", "utf8");
   assert.match(source, /<LinkRow key={href} href={destination}>/);

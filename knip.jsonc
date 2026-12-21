@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreExportsUsedInFile": true,
   "entry": [
     // Every registry item is published through registry.json; projects install them, so nothing here imports most of them.
     "registry/**/*.{ts,tsx,mjs}",

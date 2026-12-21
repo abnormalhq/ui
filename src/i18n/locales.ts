@@ -1,6 +1,4 @@
-export const locales = ["en", "zh-CN"] as const;
-
-export type Locale = (typeof locales)[number];
+export type Locale = "en" | "zh-CN";
 
 export function isLocale(value: string | undefined): value is Locale {
   return value === "en" || value === "zh-CN";

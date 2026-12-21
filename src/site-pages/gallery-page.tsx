@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
 import { catalog, getItem, items } from "~/catalog";
+import { GuideSection } from "~/components/guide-section";
 import { CodeBlock } from "~/components/code-block";
 import { ColorSwatch, CopyToken } from "~/components/color-swatch";
 import BadgeDemo from "~/demos/badge";
@@ -25,7 +26,7 @@ import { featured, galleryTokens } from "~/gallery";
 import { registryCopy } from "~/registry-copy";
 
 type DemoProps = { copy?: Record<string, string>; locale?: string };
-const demos: Record<string, ComponentType<DemoProps>> = {
+const demos: Record<(typeof featured)[number], ComponentType<DemoProps>> = {
   button: ButtonDemo,
   badge: BadgeDemo,
   switch: SwitchDemo,
@@ -45,17 +46,6 @@ const families = [
   { name: "Newsreader · Noto Serif SC", utility: "font-serif", sample: "Aa" },
 ];
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-2xl font-semibold tracking-heading">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 export default async function GalleryPage({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "GalleryPage" });
   const catalogT = await getTranslations({ locale, namespace: "Catalog" });
@@ -65,9 +55,8 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
   // One ordered scale: names that are the same step (text-xs and text-2xs) share a row, and the fixed sizes run from
   // small to large, so text-4xl shows where it sits among the display sizes. The fluid landing-page sizes follow.
   const rem = (size: string) => (/^[\d.]+rem$/.test(size) ? Number.parseFloat(size) : Number.POSITIVE_INFINITY);
-  const scale = [...sizes]
-    .map((entry, index) => ({ ...entry, index }))
-    .sort((a, b) => rem(a.size) - rem(b.size) || a.index - b.index)
+  const scale = sizes
+    .toSorted((a, b) => rem(a.size) - rem(b.size))
     .reduce<{ name: string; names: string[]; size: string; leading: string }[]>((rows, entry) => {
       // Same size and same leading: text-md and text-lg share 1rem but not their line height, so they keep their own rows.
       const same = rows.find(
@@ -75,14 +64,14 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
           row.size === entry.size && row.leading === entry.leading && rem(entry.size) !== Number.POSITIVE_INFINITY,
       );
       if (same) same.names.push(entry.name);
-      else rows.push({ name: entry.name, names: [entry.name], size: entry.size, leading: entry.leading });
+      else rows.push({ ...entry, names: [entry.name] });
       return rows;
     }, []);
   const examples = await Promise.all(
     featured.map(async (name) => ({
       name,
       title: registryCopy(locale, getItem(name)!).title.replace(/^Abnormal /, ""),
-      Demo: demos[name]!,
+      Demo: demos[name],
       copy: demoCopies?.[name],
       source: await readFile(`src/demos/${name}.tsx`, "utf8"),
     })),
@@ -109,7 +98,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
         </nav>
       </header>
 
-      <Section id="variants" title={t("variants")}>
+      <GuideSection id="variants" title={t("variants")}>
         <Tabs defaultValue="button" className="gap-0 overflow-hidden rounded-panel border border-border">
           <TabsList aria-label={t("featuredLabel")} className="bg-muted px-2">
             {examples.map(({ name, title }) => (
@@ -163,18 +152,18 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
             ))}
           </DisclosureContent>
         </Disclosure>
-      </Section>
+      </GuideSection>
 
-      <Section id="colors" title={t("colorTokens")}>
+      <GuideSection id="colors" title={t("colorTokens")}>
         <p className="-mt-3 text-muted-foreground">{t("swatches")}</p>
         <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
           {colors.map((color) => (
             <ColorSwatch key={color.name} color={color} />
           ))}
         </div>
-      </Section>
+      </GuideSection>
 
-      <Section id="typography" title={t("typography")}>
+      <GuideSection id="typography" title={t("typography")}>
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-border bg-border md:grid-cols-4">
           {families.map(({ name, utility, sample }) => (
             <div key={utility} className="grid min-w-0 gap-4 bg-muted p-3 wrap-anywhere sm:p-4">
@@ -215,7 +204,7 @@ export default async function GalleryPage({ locale }: { locale: Locale }) {
             </div>
           ))}
         </div>
-      </Section>
+      </GuideSection>
     </article>
   );
 }
