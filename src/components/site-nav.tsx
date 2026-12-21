@@ -35,10 +35,11 @@ function NavLink({
   locale: Locale;
   onNavigate?: () => void;
 }) {
-  const current = usePathname() === localeHref(locale, href);
+  const localizedHref = localeHref(locale, href);
+  const current = usePathname() === localizedHref;
   return (
     <Link
-      href={localeHref(locale, href)}
+      href={localizedHref}
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
@@ -75,14 +76,13 @@ export function SiteNav({
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   // Every word has to appear in the item's name, its group, its description or the words people search it by
   // (src/search.ts), so "menu over" finds the overlay menus and "modal" finds the dialogs.
-  const matches = (group: NavGroup, item: NavGroup["items"][number]) =>
-    words.every((word) =>
-      `${shortTitle(item.title)} ${item.name} ${group.title} ${item.description ?? ""} ${searchAliases[item.name] ?? ""}`
-        .toLowerCase()
-        .includes(word),
-    );
+  const matches = (group: NavGroup, item: NavGroup["items"][number]) => {
+    const text =
+      `${shortTitle(item.title)} ${item.name} ${group.title} ${item.description ?? ""} ${searchAliases[item.name] ?? ""}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  };
   const shown = groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => matches(group, item)) }))
+    .map((group) => (words.length ? { ...group, items: group.items.filter((item) => matches(group, item)) } : group))
     .filter((group) => group.items.length > 0);
   const count = shown.reduce((total, group) => total + group.items.length, 0);
   const closest =
