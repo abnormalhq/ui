@@ -465,10 +465,11 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * One row: an icon, a name, and at the end a count or a dot. `current` marks the page being shown
- * (aria-current="page") with the sidebar's accent (the paper, raised a little off the canvas) and the ink text. A button unless `render`
+ * One row: a name, and at the end a count or a dot. The row is words alone; its icon stands in for the name on the
+ * rail, unless `showIcon` keeps it beside the name, for a picture that tells rows apart: a label's color, an account's
+ * avatar. `current` marks the page being shown (aria-current="page") in bold ink, with no fill behind it. A button unless `render`
  * gives another element, such as the router's link: `<SidebarItem render={<Link href="/inbox" />} icon={…} label="Inbox" />`.
- * `count` is a quiet number, or any short text such as "3/10"; with `attention` it is a compact count in the primary color,
+ * `count` is a quiet number, or any short text such as "3/10"; with `attention` it is set in bold ink,
  * for something waiting on the person (unread, pending). `countLabel` is how it is read ("12 unread"), in place of the
  * bare number. `dot` marks the row without a number. On the rail the row is its icon, the name and count move to a
  * tooltip and stay in its accessible name, and `attention` or `dot` shows as a dot on the icon.
@@ -478,6 +479,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
  */
 function SidebarItem({
   icon,
+  showIcon = false,
   label,
   count,
   countLabel,
@@ -490,9 +492,11 @@ function SidebarItem({
   children,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> & {
-  /** The row's icon; it is hidden from assistive technology, which reads `label`. */
+  /** The row's icon, shown on the rail; it is hidden from assistive technology, which reads `label`. */
   icon: React.ReactNode;
-  /** The row's name, shown beside the icon and, on the rail, in the tooltip. */
+  /** Keeps the icon beside the name while the sidebar is expanded. */
+  showIcon?: boolean;
+  /** The row's name: the row itself, and on the rail the tooltip. */
   label: string;
   count?: React.ReactNode;
   /** How the count is read, such as "12 unread"; without it the count is read as shown. */
@@ -536,17 +540,21 @@ function SidebarItem({
       // Nor its description while the tooltip is off: an expanded row without a hint has nothing to describe it.
       "aria-describedby": tooltipShown ? undefined : null,
       className: cn(
-        "group/sidebar-item relative flex h-8 shrink-0 items-center gap-2 rounded-control text-left text-base text-muted-foreground hover:bg-control hover:text-foreground focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-current:bg-sidebar-accent data-current:font-medium data-current:text-foreground data-current:shadow-control data-current:hover:bg-sidebar-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        collapsed ? "size-9 justify-center px-0" : "w-full px-3",
+        "group/sidebar-item relative flex h-8 shrink-0 items-center gap-2 rounded-control text-left text-base text-muted-foreground hover:bg-control hover:text-foreground focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-current:font-semibold data-current:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        collapsed
+          ? "size-9 justify-center px-0 data-current:bg-sidebar-accent data-current:shadow-control data-current:hover:bg-sidebar-accent"
+          : "w-full px-3",
         attention && "text-foreground",
         className,
       ),
       ...props,
       children: (
         <>
-          <span aria-hidden="true" data-slot="sidebar-item-icon" className="inline-flex shrink-0">
-            {icon}
-          </span>
+          {(collapsed || showIcon) && (
+            <span aria-hidden="true" data-slot="sidebar-item-icon" className="inline-flex shrink-0">
+              {icon}
+            </span>
+          )}
           <span data-slot="sidebar-item-label" className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>
             {label}
           </span>
@@ -561,7 +569,7 @@ function SidebarItem({
                     ? "hidden"
                     : "sr-only"
                   : attention
-                    ? "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums"
+                    ? "text-xs font-semibold text-foreground tabular-nums"
                     : "text-xs text-muted-foreground tabular-nums",
               )}
             >
@@ -574,7 +582,7 @@ function SidebarItem({
               aria-hidden="true"
               data-slot="sidebar-item-dot"
               className={cn(
-                "size-1.5 shrink-0 rounded-full bg-signal",
+                "size-1.5 shrink-0 rounded-full bg-unread",
                 collapsed &&
                   "absolute top-1.5 right-1.5 size-2 ring-2 ring-sidebar group-data-current/sidebar-item:ring-sidebar-accent",
               )}

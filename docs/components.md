@@ -24,9 +24,9 @@ Patterns are the pieces the projects kept rewriting: they hold no product state 
 
 ## Family style and workspace compositions
 
-Show the task first. Start a sign-in page with its form, an overview with current status and controls, and a website with the product itself. Use the same neutral surfaces at the entrance and inside a workspace. Give the main action a solid `primary` fill. Pair a secondary action with an outline or a plain text link. Use a blue `signal` for small indicators such as the current tab, unread dots and progress. Service health and destructive actions keep their semantic colors and a visible label or icon.
+Show the task first. Start a sign-in page with its form, an overview with current status and controls, and a website with the product itself. Use the same neutral surfaces at the entrance and inside a workspace. Give the main action a solid `primary` fill. Pair a secondary action with an outline or a plain text link. Mark the current item with ink and weight: `signal` is ink, for the line under a tab and for progress. Gold `unread` dots sit beside bold text. Yellow `highlight` is for the one action a sheet is about, such as Reply. Service health and destructive actions keep their semantic colors and a visible label or icon.
 
-Use 4px corners for chips, 6px for fields and buttons, 8px for menus and 10px for panels and dialogs. Group related content with spacing, alignment and fine rules. Reserve shadows for separating layers. Hover and press feedback should keep targets in place. Preserve keyboard focus and reduced-motion behavior.
+Use 6px corners for chips, 10px for fields, pills for buttons, 14px for menus and list cards, 20px for panels and 24px for dialogs. The canvas is near-white and the working sheet is white: one soft shadow lifts it (`shadow-sheet`), and the open row of a list beside it is a smaller piece of the same paper (`shadow-card`). Group related content with spacing, alignment and fine rules. Hover and press feedback should keep targets in place. Preserve keyboard focus and reduced-motion behavior.
 
 The [family guide](https://ui.abnormalhq.com/design) contains the palette's roles, type hierarchy, density and responsive rules, and working composition examples. Agents can read the same contract at [/md/design.md](https://ui.abnormalhq.com/md/design.md).
 
