@@ -74,7 +74,7 @@ test("each token class draws exactly the color the theme would have written inli
 test("the item pages read the design notes and the cva variants out of the sources", async () => {
   const { designNotes, variantsOf } = await import("~/notes.ts");
   const button = readFileSync("registry/ui/button.tsx", "utf8");
-  assert.match(designNotes(button)[0]!, /^A uniform 32px height/);
+  assert.match(designNotes(button)[0]!, /^A pill, 32px tall/);
   assert.deepEqual(variantsOf(button), [
     {
       name: "variant",
@@ -100,7 +100,7 @@ test("the item pages read the design notes and the cva variants out of the sourc
   // Every page and its Markdown show them.
   const html = readFileSync("out/components/button.html", "utf8");
   assert.match(html, /Design notes/);
-  assert.match(html, /A uniform 32px height/);
+  assert.match(html, /A pill, 32px tall/);
   assert.match(
     readFileSync("out/md/components/button.md", "utf8"),
     /## Variants\n\n- `variant`: `default`, `highlight`, `outline`/,

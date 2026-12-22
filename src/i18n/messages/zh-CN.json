@@ -894,7 +894,7 @@
       "dialogOverlay": "对话框和抽屉背后的遮罩。",
       "inputBorders": "输入框边框与滚动条。",
       "primaryAction": "主按钮在浅色主题中使用墨色，在深色主题中使用近白色。",
-      "chromaticBrand": "品牌标志和局部强调使用的黄色。",
+      "chromaticBrand": "黄色用于品牌标志、搜索命中，以及一张纸面上唯一的主要动作。",
       "selectedRows": "选中行、按下的切换按钮和分页器当前页，底色比悬停状态更醒目。",
       "turnedOn": "搜索命中的内容使用柔和底色。",
       "supporting": "辅助色",
@@ -906,19 +906,22 @@
       "claySoftRole": "暖色色带或引文。",
       "sageRole": "插画里沉静的平衡色。",
       "sageSoftRole": "区块背后安静的色带。",
-      "dotsProgress": "蓝色用于指示当前标签页、进度和未读状态。",
+      "dotsProgress": "墨色用于指示当前标签页和进度。",
+      "unreadDot": "金色用于未读圆点，旁边总有加粗文字或标签。",
       "focusOutline": "键盘焦点轮廓与文本插入光标。",
       "enabledSent": "已启用、已发送、已连接。",
       "errors": "错误与不可撤销的操作。",
       "pendingProgress": "待处理与进行中。",
       "secondaryText": "帮助信息、时间戳与次要说明。",
-      "chipRadius": "标签 4px",
-      "controlRadius": "输入框 6px",
-      "buttonRadius": "按钮 6px",
-      "markRadius": "菜单和弹出层 8px",
-      "panelRadius": "卡片和面板 10px",
-      "dialogRadius": "对话框 10px",
+      "chipRadius": "标签 6px",
+      "controlRadius": "输入框 10px",
+      "buttonRadius": "胶囊按钮",
+      "markRadius": "菜单和弹出层 14px",
+      "panelRadius": "卡片和面板 20px",
+      "dialogRadius": "对话框 24px",
       "controlShadow": "凸起的按钮和开关滑块。",
+      "cardShadow": "画布上列表中打开的那一行。",
+      "sheetShadow": "画布上唯一的那张纸面。",
       "panelShadow": "面板不使用阴影，层次由边框体现。",
       "popoverShadow": "浮动表面。",
       "surfaces": "表面",
@@ -1244,7 +1247,7 @@
     "principles": [
       {
         "title": "明确下一步操作",
-        "text": "进入页面后，直接展示登录表单、当前状态或正在处理的内容。将实心主按钮放在相关信息旁，黄色留给品牌标志和局部强调。"
+        "text": "进入页面后，直接展示登录表单、当前状态或正在处理的内容。将实心主按钮放在相关信息旁，黄色留给品牌标志、搜索命中，以及一张纸面上唯一的那个动作。"
       },
       {
         "title": "用排版区分层级",
@@ -1268,13 +1271,14 @@
       "muted": "代码示例、表头等次要区域的底色。",
       "border": "分隔分组、列表行和面板的细线。",
       "selected": "选中的行、按下的切换按钮和分页器的当前页。",
-      "signal": "当前标签页的指示线、进度条和未读圆点。",
+      "signal": "当前标签页的指示线和进度条。",
+      "unread": "未读圆点，旁边总有加粗文字或标签。",
       "foreground": "标题、正文和图标。",
       "primary": "当前界面的主要操作，文字搭配 primary-foreground。",
       "muted-foreground": "帮助信息、时间戳和次要说明。",
       "ink": "两种主题下都保持深色的可选导航背景。",
       "indigo": "正文中的链接和键盘焦点。",
-      "highlight": "品牌黄色，用于局部强调。黄色底上的文字使用 highlight-foreground。",
+      "highlight": "品牌黄色，用于搜索命中和一张纸面上唯一的主要动作。黄色底上的文字使用 highlight-foreground。",
       "highlight-muted": "搜索命中内容的浅底色，文字使用 foreground。"
     },
     "typography": [
@@ -1348,7 +1352,7 @@
       },
       {
         "title": "圆角与层次",
-        "description": "标签圆角为 4px，输入框和按钮为 6px，面板和对话框为 10px。面板之间用细线分隔，浮动控件使用浅阴影。"
+        "description": "标签圆角为 6px，输入框为 10px，按钮为胶囊形，面板为 20px，对话框为 24px。用一层柔和的阴影把工作纸面从画布上托起，纸面内部用细线和留白分隔。"
       },
       {
         "title": "窄屏",

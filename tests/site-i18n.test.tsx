@@ -55,8 +55,8 @@ test("static pages render their locale, page metadata and translated copy", () =
   for (const page of [english, chinese, englishDesign, chineseDesign]) {
     assert.doesNotMatch(page, /data-slot="(?:postage-stamp|flying-letter|marker)"/);
     assert.match(page, /aria-label="[^"]*var\(--signal\)"/);
-    assert.match(page, /#215fa8/i);
-    assert.match(page, /#89addb/i);
+    assert.match(page, /#111a26/i);
+    assert.match(page, /#fafafa/i);
     assert.match(page, /#101010/i);
   }
   assert.match(chineseDesign, /所有系统运行正常/);
@@ -65,7 +65,7 @@ test("static pages render their locale, page metadata and translated copy", () =
   const chineseButton = readFileSync("out/zh/components/button.html", "utf8");
   assert.match(englishButton, /<title>Button · Abnormal UI<\/title>/);
   assert.match(chineseButton, /<title>按钮 · Abnormal UI<\/title>/);
-  assert.match(chineseButton, /高度为 32px 的按钮/);
+  assert.match(chineseButton, /胶囊形按钮，高度 32px/);
 
   const englishGallery = readFileSync("out/gallery.html", "utf8");
   const chineseGallery = readFileSync("out/zh/gallery.html", "utf8");

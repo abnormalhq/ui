@@ -4,7 +4,7 @@ import { galleryTokens } from "~/gallery";
 export const principles = [
   {
     title: "Show the next action",
-    text: "Start with the sign-in form, current status or work in progress. Keep one solid primary button near the information it acts on. Reserve yellow for the brand mark and small highlights.",
+    text: "Start with the sign-in form, current status or work in progress. Keep one solid primary button near the information it acts on. Reserve yellow for the brand mark, search matches and the one action a sheet is about, such as Reply.",
   },
   {
     title: "Use type to show hierarchy",
@@ -30,13 +30,15 @@ const roles = {
   muted: "Secondary surfaces, including code samples and table headers.",
   border: "Fine dividers between groups, rows and panes.",
   selected: "Selected rows, pressed toggles and the current page of a pager.",
-  signal: "Active tab indicators, progress and unread dots.",
+  signal: "Active tab indicators and progress.",
+  unread: "Unread dots, always beside bold text or a label.",
   foreground: "Titles, body text and icons.",
   primary: "The main action in a view. Pair it with primary-foreground.",
   "muted-foreground": "Help text, timestamps and secondary details.",
   ink: "An optional navigation background that stays dark in both themes.",
   indigo: "Links in running text and keyboard focus.",
-  highlight: "Brand yellow for small accents. Use highlight-foreground for text on this fill.",
+  highlight:
+    "Brand yellow for search matches and the one main action of a sheet. Use highlight-foreground for text on this fill.",
   "highlight-muted": "A soft background for search matches. Pair it with foreground.",
 };
 
@@ -112,7 +114,7 @@ export const implementationRules = [
   ],
   [
     "Corners and depth",
-    "Use 4px corners for chips, 6px for fields and buttons, and 10px for panels and dialogs. Separate panels with thin borders and use soft shadows on floating controls.",
+    "Use 6px corners for chips, 10px for fields, pills for buttons, 20px for panels and 24px for dialogs. Lift the working sheet off the canvas with one soft shadow, and divide what is on it with space and fine rules.",
   ],
   [
     "Narrow screens",
