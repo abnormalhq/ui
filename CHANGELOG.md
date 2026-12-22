@@ -15,6 +15,7 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- `chart` now installs `@tanstack/charts@1.5.1`.
 - White porcelain look. Reinstall `theme`, `utils`, `button`, `card-list`, `app-frame` and `sidebar` together. In light mode the canvas is near-white (`#f6f7f9`) and the working sheet is white, lifted by one soft shadow; type is ink `#111a26`. Buttons are pills, fields have 10px corners, menus 14px, panels 20px and dialogs 24px. Dark mode keeps its neutral near-black surfaces and takes the new corners.
 - `theme`: `signal` is ink (near-white in dark) instead of blue, so the current item is told by weight. New tokens: `unread`, the gold of an unread dot, and `shadow-card`, the open row of a list on the canvas. `utils` registers `shadow-card`.
 - `sidebar`: an expanded `SidebarItem` is its name alone, the current one in bold ink with no fill, and an `attention` count is bold ink instead of a pill. The icon shows on the collapsed rail; `showIcon` keeps it beside the name where it tells rows apart, such as a label's color.
