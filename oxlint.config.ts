@@ -17,7 +17,7 @@ export default defineConfig({
     {
       // A few type-aware rules, as abnormalhq runs: awaiting something that is not a promise, promises that are neither
       // awaited nor handled, promises passed where a void callback is expected, and type assertions the types already
-      // make pointless. oxlint-tsgolint runs them with the TypeScript compiler.
+      // make pointless, and APIs their authors marked @deprecated. oxlint-tsgolint runs them with the TypeScript compiler.
       files: ["**/*.{ts,tsx,mts}"],
       rules: {
         "typescript/await-thenable": "error",
@@ -28,6 +28,7 @@ export default defineConfig({
             allowForKnownSafeCalls: [{ from: "package", package: "vitest", name: ["test", "it", "describe", "suite"] }],
           },
         ],
+        "typescript/no-deprecated": "error",
         "typescript/no-misused-promises": "error",
         "typescript/no-unnecessary-type-assertion": "error",
       },
