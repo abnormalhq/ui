@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * A list of small cards on the canvas, one per thing, with a little air between them instead of lines: conversations,
  * tickets, tasks. Each card has a first line (who or what, and a time at the end), and under it a line or two in the
- * page's words. The selected card matches the sheet beside it, with a blue line along its leading edge.
+ * page's words. The selected card is a piece of the sheet beside it: paper, lifted off the canvas by a soft shadow.
  * Use ItemList for rows inside a border and Table for aligned columns.
  */
 function CardList({ className, ...props }: React.ComponentProps<"ul">) {
@@ -18,8 +18,8 @@ function CardListItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 /**
- * The card. As a link or a button (`render`) the whole card takes the pointer and the focus. `selected` lays it on
- * paper and draws the mark; it is visual only, so the page gives aria-current on a link or aria-pressed on a button.
+ * The card. As a link or a button (`render`) the whole card takes the pointer and the focus. `selected` lifts it
+ * onto paper; it is visual only, so the page gives aria-current on a link or aria-pressed on a button.
  * `unread` sets the first line in bold and lights its dot (CardListDot), whose `label` says so to a screen reader.
  */
 function CardListCard({
@@ -36,11 +36,9 @@ function CardListCard({
       "data-selected": selected || undefined,
       "data-unread": unread || undefined,
       className: cn(
-        "group/card relative grid w-full min-w-0 gap-0.5 rounded-mark border border-transparent px-2.5 py-2 text-left text-sm",
+        "group/card relative grid w-full min-w-0 gap-0.5 rounded-mark border border-transparent px-3 py-2.5 text-left text-sm",
         "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:transition-[background-color,border-color,box-shadow] [&:is(a,button)]:duration-100 motion-reduce:transition-none [&:is(a,button)]:focus-visible:-outline-offset-2 [&:is(a,button)]:disabled:pointer-events-none [&:is(a,button)]:disabled:opacity-50",
-        selected
-          ? "bg-background before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-signal"
-          : "[&:is(a,button)]:hover:bg-control",
+        selected ? "bg-card shadow-card" : "[&:is(a,button)]:hover:bg-control",
         className,
       ),
       ...props,
@@ -66,7 +64,7 @@ function CardListTitle({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 /**
- * A small dot before the title, in the signal color while the card is unread and hidden once it is read. The dot is
+ * A small dot before the title, in the unread gold while the card is unread and hidden once it is read. The dot is
  * decoration; `label` ("Unread") is read out in its place while the card is unread, so the state is not only a look.
  */
 function CardListDot({
@@ -82,7 +80,7 @@ function CardListDot({
       <span
         aria-hidden="true"
         data-slot="card-list-dot"
-        className={cn("hidden size-1.5 shrink-0 rounded-full bg-signal group-data-unread/card:inline-block", className)}
+        className={cn("hidden size-1.5 shrink-0 rounded-full bg-unread group-data-unread/card:inline-block", className)}
         {...props}
       />
       {label && <span className="sr-only hidden group-data-unread/card:inline">{label}</span>}

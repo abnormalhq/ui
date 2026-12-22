@@ -6,22 +6,12 @@ import { StatusLabel } from "@/components/ui/status-label";
 import type { Locale } from "~/i18n/locales";
 import { localeHref } from "~/i18n/locale-path";
 import { installCommand } from "~/catalog";
+import { GuideSection } from "~/components/guide-section";
 import { CodeBlock } from "~/components/code-block";
 import { ColorSwatch } from "~/components/color-swatch";
 import { DataPreview, StatusPreview } from "~/components/pattern-previews";
 import { ReadingPreview } from "~/components/reading-preview";
 import { implementationRules, familyPalette, principles, productGuidance, typography } from "~/design";
-
-function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-20 gap-5">
-      <h2 id={`${id}-title`} className="font-heading text-2xl font-semibold tracking-heading">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 function Rules({ rows }: { rows: readonly (readonly string[])[] }) {
   return (
@@ -45,15 +35,9 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
   const dataT = locale === "zh-CN" ? await getTranslations({ locale, namespace: "DesignData" }) : null;
   const messages = await getMessages();
   const principlesContent = dataT
-    ? principles.map((entry, index) => ({
-        title: dataT("principles." + index + ".title"),
-        text: dataT("principles." + index + ".text"),
-      }))
-    : principles;
-  const paletteContent = (await familyPalette()).map((entry) => ({
-    ...entry,
-    role: dataT ? dataT("paletteRoles." + entry.name) : entry.role,
-  }));
+    ? principles.map((_, index) => [dataT(`principles.${index}.title`), dataT(`principles.${index}.text`)])
+    : principles.map(({ title, text }) => [title, text]);
+  const palette = await familyPalette();
   const typographyContent = dataT
     ? typography.map(
         (entry, index) =>
@@ -107,15 +91,17 @@ export default async function DesignPage({ locale }: { locale: Locale }) {
         ))}
       </nav>
       <GuideSection id="principles" title={t("principlesTitle")}>
-        <Rules rows={principlesContent.map(({ title, text }) => [title, text])} />
+        <Rules rows={principlesContent} />
       </GuideSection>
       <GuideSection id="palette" title={t("paletteTitle")}>
         <p className="text-muted-foreground">{t("paletteDescription")}</p>
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-          {paletteContent.map((color) => (
+          {palette.map((color) => (
             <div key={color.name} className="grid content-start gap-2">
               <ColorSwatch color={color} />
-              <p className="text-sm text-muted-foreground">{color.role}</p>
+              <p className="text-sm text-muted-foreground">
+                {dataT ? dataT("paletteRoles." + color.name) : color.role}
+              </p>
             </div>
           ))}
         </div>

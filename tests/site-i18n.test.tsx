@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "vitest";
 import { act } from "react";
 import { NextIntlClientProvider } from "next-intl";
+import { LanguageSwitch } from "~/components/language-switch";
 import { SiteNav } from "~/components/site-nav";
 import { localeHref, localeSwitchHref } from "~/i18n/locale-path";
 
@@ -54,8 +55,8 @@ test("static pages render their locale, page metadata and translated copy", () =
   for (const page of [english, chinese, englishDesign, chineseDesign]) {
     assert.doesNotMatch(page, /data-slot="(?:postage-stamp|flying-letter|marker)"/);
     assert.match(page, /aria-label="[^"]*var\(--signal\)"/);
-    assert.match(page, /#215fa8/i);
-    assert.match(page, /#89addb/i);
+    assert.match(page, /#111a26/i);
+    assert.match(page, /#fafafa/i);
     assert.match(page, /#101010/i);
   }
   assert.match(chineseDesign, /所有系统运行正常/);
@@ -64,7 +65,7 @@ test("static pages render their locale, page metadata and translated copy", () =
   const chineseButton = readFileSync("out/zh/components/button.html", "utf8");
   assert.match(englishButton, /<title>Button · Abnormal UI<\/title>/);
   assert.match(chineseButton, /<title>按钮 · Abnormal UI<\/title>/);
-  assert.match(chineseButton, /高度为 32px 的按钮/);
+  assert.match(chineseButton, /胶囊形按钮，高度 32px/);
 
   const englishGallery = readFileSync("out/gallery.html", "utf8");
   const chineseGallery = readFileSync("out/zh/gallery.html", "utf8");
@@ -109,9 +110,37 @@ test("locale links preserve app paths without prefixing reference and fragment U
   assert.equal(localeHref("zh-CN", "/source/button.tsx"), "/source/button.tsx");
   assert.equal(localeHref("zh-CN", "/md/design.md"), "/md/design.md");
   assert.equal(localeHref("zh-CN", "#palette"), "#palette");
+  assert.equal(localeHref("zh-CN", "/design?tab=palette#type"), "/zh/design?tab=palette#type");
+  assert.equal(localeHref("zh-CN", "//example.com/path"), "//example.com/path");
+  assert.equal(localeHref("zh-CN", "relative/path?key=1"), "relative/path?key=1");
   assert.equal(localeHref("zh-CN", "https://example.com/design"), "https://example.com/design");
   assert.equal(localeSwitchHref("zh-CN", "/design", "?tab=palette", "#type"), "/zh/design?tab=palette#type");
   assert.equal(localeSwitchHref("en", "/zh/design", "?tab=palette", "#type"), "/design?tab=palette#type");
+});
+
+test("language links declare their locale and preserve the current search and hash on focus and pointer down", async () => {
+  const messages = JSON.parse(readFileSync("src/i18n/messages/en.json", "utf8"));
+  const view = await render(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ SiteHeader: messages.SiteHeader }}>
+      <LanguageSwitch locale="en" />
+    </NextIntlClientProvider>,
+  );
+  mounted.push(view);
+  const previous = window.location.href;
+  try {
+    for (const [lang, path, event] of [
+      ["en", "/design", "focusin"],
+      ["zh-CN", "/zh/design", "pointerdown"],
+    ] as const) {
+      const link = view.container.querySelector<HTMLAnchorElement>(`a[lang="${lang}"][hreflang="${lang}"]`)!;
+      assert.equal(link.getAttribute("aria-current"), lang === "en" ? "page" : null);
+      window.history.replaceState(null, "", "/design?tab=palette#type");
+      link.dispatchEvent(new Event(event, { bubbles: true }));
+      assert.equal(link.href, window.location.origin + path + "?tab=palette#type");
+    }
+  } finally {
+    window.history.replaceState(null, "", previous);
+  }
 });
 
 test("Chinese client search matches translated titles and group labels, and keeps registry identifiers searchable", async () => {

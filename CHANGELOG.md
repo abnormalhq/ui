@@ -15,9 +15,15 @@ Each entry names the items it touches, because a project installs items one by o
 
 ### Changed
 
+- White porcelain look. Reinstall `theme`, `utils`, `button`, `card-list`, `app-frame` and `sidebar` together. In light mode the canvas is near-white (`#f6f7f9`) and the working sheet is white, lifted by one soft shadow; type is ink `#111a26`. Buttons are pills, fields have 10px corners, menus 14px, panels 20px and dialogs 24px. Dark mode keeps its neutral near-black surfaces and takes the new corners.
+- `theme`: `signal` is ink (near-white in dark) instead of blue, so the current item is told by weight. New tokens: `unread`, the gold of an unread dot, and `shadow-card`, the open row of a list on the canvas. `utils` registers `shadow-card`.
+- `sidebar`: an expanded `SidebarItem` is its name alone, the current one in bold ink with no fill, and an `attention` count is bold ink instead of a pill. The icon shows on the collapsed rail; `showIcon` keeps it beside the name where it tells rows apart, such as a label's color.
+- `card-list`: the selected card is lifted off the canvas by `shadow-card` instead of a line on its edge, and the unread dot is gold.
+- `avatar`: `toneKey` gives the initials a color of their own, the same for the same key, from the category hues shaded for white text (new token `--avatar-shade`). Reinstall `avatar` with `theme`.
+- `page-header` and `not-found`: titles are bold in the text face; the 404 page no longer sets its title in the serif.
 - Reinstall `copy-button` to use Tailwind utilities for the hidden field used when the Clipboard API is unavailable.
 - `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
-- `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.37.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
+- `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^1.0.1`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.
 
 - Reinstall `theme`, `theme-script` and `brand-mark` together. Light mode pairs white content areas with cool gray navigation. Both appearances use blue indicators, aligned field and button corners, and quieter shadows. Manrope now carries headings and Bricolage Grotesque stays on the wordmark. Use the default primary action in sign-in forms and product screens.
 - Reinstall `button`, `sidebar`, `calendar` and `time-picker` for stationary actions and high-contrast counts and selections. The notes for `tabs`, `table`, `card-list`, `progress`, `slider` and `stepper` now describe the new indicators.

@@ -50,7 +50,7 @@ function PageHeaderTitle({ className, render, ...props }: React.ComponentProps<"
     "h1",
     {
       "data-slot": "page-header-title",
-      className: cn("min-w-0 text-3xl font-semibold tracking-[-0.025em] text-pretty wrap-anywhere", className),
+      className: cn("min-w-0 text-3xl font-bold tracking-[-0.025em] text-pretty wrap-anywhere", className),
       ...props,
     },
     render,

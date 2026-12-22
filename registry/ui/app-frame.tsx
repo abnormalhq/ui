@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * A product's window drawn as one canvas: the navigation, a list and a narrow rail sit straight on it, and the work in
- * hand is a single sheet set into it, with a status bar along the bottom. The canvas follows the page's theme (the
- * surface in light, the sidebar in dark), so the sheet in the page color stands out without a border of its own.
+ * hand is a single sheet set into it, with a status bar along the bottom. The canvas follows the page's theme (near
+ * white in light, near black in dark), and a soft shadow lifts the sheet off it, without a border of its own.
  * A Sidebar on the canvas drops its own fill. The frame takes no height or scrolling: give it `h-dvh` or the place it
  * fills, and let each column or the sheet scroll on its own. Use Workspace instead for the ink frame.
  */
@@ -29,7 +29,7 @@ function AppFrameBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="app-frame-body"
-      className={cn("flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-1.5 md:flex-row", className)}
+      className={cn("flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 md:flex-row", className)}
       {...props}
     />
   );

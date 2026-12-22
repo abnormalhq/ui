@@ -37,6 +37,13 @@ export default function AvatarDemo({ copy: overrides = {} }: { copy?: Partial<ty
           </AvatarFallback>
         </Avatar>
       </div>
+      <div className="flex items-center gap-4">
+        {["lin@example.com", "maya@example.com", "studio@example.com", "ada@example.com"].map((address) => (
+          <Avatar key={address} size="lg" toneKey={address}>
+            <AvatarFallback>{address[0]!.toUpperCase()}</AvatarFallback>
+          </Avatar>
+        ))}
+      </div>
       <div className="flex items-center gap-3">
         <AvatarGroup>
           <Avatar>

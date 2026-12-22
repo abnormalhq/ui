@@ -92,7 +92,7 @@ test("the canvas frame keeps the sheet out of the ink scope and clips without sc
   assert.doesNotMatch(html, /\bink\b|overflow-hidden|overflow-auto|h-dvh/);
 });
 
-test("a selected card is lifted with the bar and an unread one lights its dot, without adding semantics", () => {
+test("a selected card is lifted off the canvas and an unread one lights its dot, without adding semantics", () => {
   const html = renderToStaticMarkup(
     <CardListCard selected unread render={<a href="#one" aria-current="true" />}>
       <CardListDot />
@@ -103,7 +103,7 @@ test("a selected card is lifted with the bar and an unread one lights its dot, w
     html,
     /^<a href="#one" aria-current="true" data-slot="card-list-card" data-selected="true" data-unread="true"/,
   );
-  assert.match(html, /before:bg-signal/);
+  assert.match(html, /\bbg-card shadow-card\b/);
   // The card names its group, or the dot and the bold title inside it would never see data-unread.
   assert.match(html, /class="group\/card /);
   assert.match(html, /group-data-unread\/card:inline-block/);

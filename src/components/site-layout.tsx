@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { preload } from "react-dom";
 import type { Locale } from "~/i18n/locales";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -12,7 +12,6 @@ import { registryCopy } from "~/registry-copy";
 const fontOptions = { as: "font", type: "font/woff2", crossOrigin: "anonymous" } as const;
 
 export async function SiteLayout({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  setRequestLocale(locale);
   preload("/fonts/Manrope-Variable.woff2", fontOptions);
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
   preload("/fonts/IBMPlexMono-400.woff2", fontOptions);

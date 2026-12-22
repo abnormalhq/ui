@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
+import { satisfies } from "semver";
 import { test } from "vitest";
 import { compile } from "tailwindcss";
 import { cn } from "@/lib/utils.ts";
 import ts from "@typescript/typescript6";
-import { satisfies } from "./support/semver.ts";
 
 type File = { path: string; type: string; target?: string };
 type Item = {
@@ -320,7 +320,9 @@ function runtimeImportsOf(path: string, text: string) {
   const specifiers: string[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      const typeOnly = ts.isImportDeclaration(node) ? node.importClause?.isTypeOnly : node.isTypeOnly;
+      const typeOnly = ts.isImportDeclaration(node)
+        ? node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword
+        : node.isTypeOnly;
       if (!typeOnly && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
         specifiers.push(node.moduleSpecifier.text);
       }

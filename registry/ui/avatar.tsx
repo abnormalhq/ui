@@ -19,10 +19,29 @@ const AVATAR_SIZES = {
   xl: "size-14 text-xl",
 };
 
+// Whole class names, so Tailwind finds them. Gray is left out: it is how an avatar without a `toneKey` looks.
+const AVATAR_TONES = [
+  "bg-category-blue",
+  "bg-category-orange",
+  "bg-category-green",
+  "bg-category-purple",
+  "bg-category-red",
+  "bg-category-teal",
+  "bg-category-yellow",
+];
+
+// The same key gives the same tone, on the server and in every browser.
+function toneOf(key: string) {
+  let hash = 0;
+  for (const char of key.toLowerCase()) hash = (hash * 31 + char.codePointAt(0)!) >>> 0;
+  return AVATAR_TONES[hash % AVATAR_TONES.length];
+}
+
 /**
  * A person or a workspace as a circle: its picture, and its initials until the picture has loaded or when it cannot.
  * The size is fixed before anything loads, so nothing shifts. `square` is for a workspace or a brand, which are
- * tiles rather than faces.
+ * tiles rather than faces. `toneKey` gives the initials a color of their own, always the same for the same key, so
+ * people in a list are told apart before their names are read: pass what stays the same, such as the address.
  * It fetches nothing of its own. The picture is a plain <img> with the `src` the page gives, so it is in the
  * server-rendered markup, loads once, and shows without JavaScript; there is no lookup of a picture from an address
  * or a name. The initials are the caller's too: how to shorten a name depends on the language.
@@ -31,8 +50,14 @@ function Avatar({
   className,
   size = "default",
   square = false,
+  toneKey,
   ...props
-}: React.ComponentProps<"span"> & { size?: keyof typeof AVATAR_SIZES; square?: boolean }) {
+}: React.ComponentProps<"span"> & {
+  size?: keyof typeof AVATAR_SIZES;
+  square?: boolean;
+  /** What picks the color behind the initials, such as the person's address; gray without it. */
+  toneKey?: string;
+}) {
   const [status, setStatus] = React.useState<ImageStatus>("none");
   const context = React.useMemo(() => ({ status, setStatus }), [status]);
   return (
@@ -43,6 +68,8 @@ function Avatar({
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-muted align-middle font-medium text-muted-foreground select-none",
           square ? "rounded-control" : "rounded-full",
+          // abnormal-allow: white initials on a shaded hue, at least 4.5:1 in both themes (tests/family-contrast.test.ts).
+          toneKey && ["bg-(image:--avatar-shade) font-semibold text-white", toneOf(toneKey)],
           AVATAR_SIZES[size],
           className,
         )}

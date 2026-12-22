@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import postcss from "postcss";
+import postcss, { type Declaration } from "postcss";
 
 /** The items the gallery shows live, one tab each: the controls and the status pieces every product reaches for first. */
 export const featured = [
@@ -20,9 +20,9 @@ export function galleryTokensFromCss(css: string) {
   const root = postcss.parse(css);
   const light = new Map<string, string>();
   const overrides = new Map<string, string>();
-  let theme: (typeof root.nodes)[number] | undefined;
+  let hasInlineTheme = false;
   // The type scale sits in a plain @theme (so a density can change it) and the colors in @theme inline: read both.
-  const themes: (typeof root.nodes)[number][] = [];
+  const declarations: Declaration[] = [];
 
   for (const node of root.nodes) {
     // The derived mixes are declared on ":root, .ink" together, so a selector list that names :root counts as :root.
@@ -33,16 +33,15 @@ export function galleryTokensFromCss(css: string) {
         if (child.type === "decl") values.set(child.prop, child.value.trim());
       }
     } else if (node.type === "atrule" && node.name === "theme") {
-      themes.push(node);
-      if (!theme && node.params.trim() === "inline") theme = node;
+      if (node.params.trim() === "inline") hasInlineTheme = true;
+      for (const child of node.nodes ?? []) {
+        if (child.type === "decl") declarations.push(child);
+      }
     }
   }
 
   const dark = new Map([...light, ...overrides]);
-  if (!theme || theme.type !== "atrule") throw new Error("Missing @theme inline block");
-  const declarations = themes.flatMap((block) =>
-    block.type === "atrule" ? (block.nodes ?? []).filter((node) => node.type === "decl") : [],
-  );
+  if (!hasInlineTheme) throw new Error("Missing @theme inline block");
 
   function resolve(name: string, values: Map<string, string>) {
     const seen = new Set<string>();

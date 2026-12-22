@@ -25,43 +25,35 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
     };
   }, [pathname]);
 
-  function preserveLocation(target: Locale, event: React.SyntheticEvent<HTMLAnchorElement>) {
-    if (typeof window === "undefined") return;
-    event.currentTarget.href = new URL(
-      localeSwitchHref(target, window.location.pathname, window.location.search, window.location.hash),
-      window.location.origin,
-    ).href;
+  function languageLink(target: Locale, label: string) {
+    function preserveLocation(event: React.SyntheticEvent<HTMLAnchorElement>) {
+      const { pathname, search, hash, origin } = window.location;
+      event.currentTarget.href = new URL(localeSwitchHref(target, pathname, search, hash), origin).href;
+    }
+
+    return (
+      <a
+        href={localeSwitchHref(target, pathname, locationParts.search, locationParts.hash)}
+        lang={target}
+        hrefLang={target}
+        aria-current={locale === target ? "page" : undefined}
+        onClick={preserveLocation}
+        onPointerDown={preserveLocation}
+        onFocus={preserveLocation}
+        className={linkClass}
+      >
+        {label}
+      </a>
+    );
   }
 
   return (
     <nav aria-label={t("languageLabel")} className="flex shrink-0 items-center gap-1 text-sm whitespace-nowrap">
-      <a
-        href={localeSwitchHref("en", pathname, locationParts.search, locationParts.hash)}
-        lang="en"
-        hrefLang="en"
-        aria-current={locale === "en" ? "page" : undefined}
-        onClick={(event) => preserveLocation("en", event)}
-        onPointerDown={(event) => preserveLocation("en", event)}
-        onFocus={(event) => preserveLocation("en", event)}
-        className={linkClass}
-      >
-        English
-      </a>
+      {languageLink("en", "English")}
       <span aria-hidden="true" className="text-border max-[26rem]:hidden">
         /
       </span>
-      <a
-        href={localeSwitchHref("zh-CN", pathname, locationParts.search, locationParts.hash)}
-        lang="zh-CN"
-        hrefLang="zh-CN"
-        aria-current={locale === "zh-CN" ? "page" : undefined}
-        onClick={(event) => preserveLocation("zh-CN", event)}
-        onPointerDown={(event) => preserveLocation("zh-CN", event)}
-        onFocus={(event) => preserveLocation("zh-CN", event)}
-        className={linkClass}
-      >
-        中文
-      </a>
+      {languageLink("zh-CN", "中文")}
     </nav>
   );
 }
