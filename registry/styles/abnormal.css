@@ -157,7 +157,7 @@
    * its -soft fill. They are drawn towards the chart colors and the paper, so a row of them still reads as one brand.
    */
   /* Laid over a category hue behind an avatar's initials: light from the top left, dark enough in the middle for white text. */
-  --avatar-shade: linear-gradient(145deg, #00000000 0%, #00000073 100%);
+  --avatar-shade: linear-gradient(145deg, #00000000 0%, #0000005c 100%);
   --category-gray: #77776d;
   --category-gray-soft: #e6e6df;
   --category-gray-ink: #3d3d38;
@@ -368,7 +368,7 @@
 /*
  * The ink shell: a navigation column, or the frame around a product's content, in the brand ink in both themes, so the
  * content reads as a sheet of paper set into it. Inside .ink the dark values apply whatever the page's theme: the
- * primary button is paper with ink text, the current item is gray and indicators are blue. control is a step
+ * primary button is paper with ink text, the current item is gray and indicators are near-white. control is a step
  * stronger than the dark theme's, because here it sits on the darkest surface there is.
  * The shadcn names are mapped again because a custom property that refers to another is resolved where it is declared
  * (:root), not where it is used. Paper inside the shell is a sibling of the .ink element, never a descendant of it.

@@ -20,6 +20,7 @@ Each entry names the items it touches, because a project installs items one by o
 - `sidebar`: an expanded `SidebarItem` is its name alone, the current one in bold ink with no fill, and an `attention` count is bold ink instead of a pill. The icon shows on the collapsed rail; `showIcon` keeps it beside the name where it tells rows apart, such as a label's color.
 - `card-list`: the selected card is lifted off the canvas by `shadow-card` instead of a line on its edge, and the unread dot is gold.
 - `avatar`: `toneKey` gives the initials a color of their own, the same for the same key, from the category hues shaded for white text (new token `--avatar-shade`). Reinstall `avatar` with `theme`.
+- `page-header` and `not-found`: titles are bold in the text face; the 404 page no longer sets its title in the serif.
 - Reinstall `copy-button` to use Tailwind utilities for the hidden field used when the Clipboard API is unavailable.
 - `theme` and all items built on UI SDK now pin `@ui-sdk/core` and, where used, `@ui-sdk/react` to `0.1.0-beta.25`. Update both packages together so React has the matching core peer.
 - `sidebar`, `list-navigation` and `kbd` now require `@tanstack/react-hotkeys@^0.37.0`. The `fonts` item installs Newsreader 5.3.1 and Noto Serif SC 5.3.2.

@@ -595,7 +595,7 @@
   },
   "not-found": {
     "The status code (\"404\", \"404 · Page not found\") in the mono label, led by a signal-colored dot.": "状态码（“404”“404 · Page not found”）用等宽小标签显示，前面有一个信号色圆点。",
-    "The page's h1: one short line that says the page is not here, in the editorial serif of the public pages at weight 500 (Bricolage Grotesque is kept for the wordmark).": "页面的 h1：一句简短的话，说明这个页面不在，使用公开页面的编辑衬线体、500 字重（Bricolage Grotesque 只用于字标）。",
+    "The page's h1: one short line that says the page is not here, in the text face, large and bold.": "页面的 h1：一句简短的话说明页面不在这里，用正文字体，大号加粗。",
     "A sentence or two on why the page may be missing and what to try.": "一两句话：页面为什么可能不见了，可以怎么做。",
     "The way back and any other next step, as buttons.": "返回入口和其他下一步，以按钮呈现。",
     "Under a rule: links to the pages a lost visitor most likely meant, or the same words in the other language.": "分隔线下方：迷路的访客最可能要找的页面链接，或另一种语言的同样内容。",
