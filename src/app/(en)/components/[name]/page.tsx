@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
 import ComponentPage, { componentMetadata } from "~/site-pages/component-page";
 import { items } from "~/catalog";
 
@@ -16,7 +15,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  setRequestLocale("en");
   const { name } = await params;
   return <ComponentPage name={name} locale="en" />;
 }

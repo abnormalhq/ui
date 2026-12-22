@@ -378,6 +378,7 @@ test("a Command moves the highlight with the arrows, past disabled options and a
   await press(input, "Enter", { isComposing: true });
   assert.equal(onSelect.mock.calls.length, 1);
   // Safari can deliver it after compositionend, with isComposing false but the keyCode of a composition key.
+  // oxlint-disable-next-line typescript/no-deprecated
   await press(input, "Enter", { keyCode: 229 });
   assert.equal(onSelect.mock.calls.length, 1);
 
