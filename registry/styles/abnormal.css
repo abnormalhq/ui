@@ -156,6 +156,8 @@
    * Category hues. The dot is at least 3:1 on the page, a popover and the ink shell; the -ink text is at least 6:1 on
    * its -soft fill. They are drawn towards the chart colors and the paper, so a row of them still reads as one brand.
    */
+  /* Laid over a category hue behind an avatar's initials: light from the top left, dark enough in the middle for white text. */
+  --avatar-shade: linear-gradient(145deg, #00000000 0%, #00000073 100%);
   --category-gray: #77776d;
   --category-gray-soft: #e6e6df;
   --category-gray-ink: #3d3d38;
@@ -235,6 +237,7 @@
   --chart-2: #d95926;
   --chart-3: #199e70;
   --chart-4: #c98500;
+  --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
   --category-gray: #8f8f85;
   --category-gray-soft: #33332e;
   --category-gray-ink: #d6d6cc;
@@ -315,6 +318,7 @@
     --chart-2: #d95926;
     --chart-3: #199e70;
     --chart-4: #c98500;
+    --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
     --category-gray: #8f8f85;
     --category-gray-soft: #33332e;
     --category-gray-ink: #d6d6cc;
@@ -412,6 +416,7 @@
   --sage: #8ebf9e;
   --sage-soft: #1b2b22;
   --sage-ink: #bfe0c9;
+  --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
   --category-gray: #8f8f85;
   --category-gray-soft: #33332e;
   --category-gray-ink: #d6d6cc;
