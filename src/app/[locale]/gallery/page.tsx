@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
 import GalleryPage from "~/site-pages/gallery-page";
 import { pageMetadata } from "~/metadata";
 
@@ -8,6 +7,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  setRequestLocale("zh-CN");
   return <GalleryPage locale="zh-CN" />;
 }
